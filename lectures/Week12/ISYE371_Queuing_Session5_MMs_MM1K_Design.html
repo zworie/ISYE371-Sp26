@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14: Queuing systems – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_Session5_MMs_MM1K_Design.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_Session5_MMs_MM1K_Design.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="queuing-systems-session-5-mms-mm1k-engineering-design">Queuing Systems — Session 5: M/M/<span class="math inline">\(s\)</span>, M/M/1/<span class="math inline">\(K\)</span> &amp; Engineering Design</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-4">Quick Recap from Session 4</h3>
+<p>We fully analyzed the <strong>M/M/1 queue</strong>: derived <span class="math inline">\(P_n = (1-\rho)\rho^n\)</span>, obtained closed-form formulas for <span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span>, and saw the dramatic nonlinear explosion of congestion as <span class="math inline">\(\rho \to 1\)</span>.</p>
+<p><strong>Today’s agenda:</strong> 1. <strong>M/M/<span class="math inline">\(s\)</span></strong> — multiple servers with a shared queue (the pooled system) 2. <strong>M/M/1/<span class="math inline">\(K\)</span></strong> — finite system capacity (customers turned away when full) 3. <strong>Engineering design applications</strong> — capacity planning and system optimization</p>
+<hr />
+<h2 id="the-mms-queue-multiple-servers">1 The M/M/<span class="math inline">\(s\)</span> Queue: Multiple Servers</h2>
+<h3 id="why-multi-server">1.1 Why Multi-Server?</h3>
+<p>In Session 1, we saw that a single serpentine line feeding multiple servers outperforms separate lines. The M/M/<span class="math inline">\(s\)</span> model captures this <strong>pooled</strong> setup:</p>
+<ul>
+<li>Customers arrive following a Poisson process with rate <span class="math inline">\(\lambda\)</span></li>
+<li>Service times are exponential with rate <span class="math inline">\(\mu\)</span> per server</li>
+<li>There are <span class="math inline">\(s\)</span> identical servers working in parallel</li>
+<li>A single shared queue feeds all servers (FCFS)</li>
+<li>Infinite capacity, infinite population</li>
+</ul>
+<h3 id="birth-death-setup">1.2 Birth-Death Setup</h3>
+<p>The number of customers in the system <span class="math inline">\(N(t)\)</span> is still a birth-death process, but now the death rate depends on how many servers are busy:</p>
+<ul>
+<li><strong>Birth rates:</strong> <span class="math inline">\(\lambda_n = \lambda\)</span> for all <span class="math inline">\(n\)</span> (constant arrivals)</li>
+<li><strong>Death rates:</strong> <span class="math inline">\(\mu_n = \begin{cases} n\mu &amp; \text{if } n \leq s \\ s\mu &amp; \text{if } n &gt; s \end{cases}\)</span></li>
+</ul>
+<p>When <span class="math inline">\(n \leq s\)</span>, all <span class="math inline">\(n\)</span> customers are being served simultaneously, so departures occur at rate <span class="math inline">\(n\mu\)</span>. When <span class="math inline">\(n &gt; s\)</span>, all <span class="math inline">\(s\)</span> servers are busy and departures occur at rate <span class="math inline">\(s\mu\)</span>.</p>
+<pre><code>        λ         λ         λ         λ         λ         λ
+   ──────►   ──────►   ──────►   ──────►   ──────►   ──────►
+  (0)       (1)       (2)      ...(s)      (s+1)     (s+2)   ...
+   ◄──────   ◄──────   ◄──────      ◄──────   ◄──────   ◄──────
+        μ        2μ        3μ        sμ        sμ        sμ</code></pre>
+<p>The utilization per server is:</p>
+<p><span class="math display">\[\rho = \frac{\lambda}{s\mu}\]</span></p>
+<p><strong>Stability condition:</strong> <span class="math inline">\(\rho &lt; 1\)</span>, i.e., <span class="math inline">\(\lambda &lt; s\mu\)</span>.</p>
+<h3 id="steady-state-probabilities">1.3 Steady-State Probabilities</h3>
+<p>Using the birth-death solution from Session 2:</p>
+<p><span class="math display">\[P_n = \begin{cases} \displaystyle\frac{(s\rho)^n}{n!} P_0 &amp; \text{if } 0 \leq n \leq s \\[10pt] \displaystyle\frac{(s\rho)^n}{s! \cdot s^{n-s}} P_0 = \frac{s^s \rho^n}{s!} P_0 &amp; \text{if } n &gt; s \end{cases}\]</span></p>
+<p>where <span class="math inline">\(P_0\)</span> is found from normalization:</p>
+<p><span class="math display">\[P_0 = \left[ \sum_{n=0}^{s-1} \frac{(s\rho)^n}{n!} + \frac{(s\rho)^s}{s!} \cdot \frac{1}{1-\rho} \right]^{-1}\]</span></p>
+<blockquote>
+<p><strong>Don’t memorize this formula.</strong> Understand the structure: for <span class="math inline">\(n \leq s\)</span> (all customers in service), rates increase as more servers activate. For <span class="math inline">\(n &gt; s\)</span> (queue is building), all <span class="math inline">\(s\)</span> servers are busy and the geometric pattern kicks in.</p>
+</blockquote>
+<h3 id="the-erlang-c-formula">1.4 The Erlang C Formula</h3>
+<p>The probability that an arriving customer must <strong>wait</strong> (all <span class="math inline">\(s\)</span> servers are busy) is called the <strong>Erlang C formula</strong>:</p>
+<p><span class="math display">\[C(s, \lambda/\mu) = P(N \geq s) = \frac{(s\rho)^s}{s!(1-\rho)} \cdot P_0\]</span></p>
+<p>This is the key quantity for call center staffing, hospital bed planning, and other capacity decisions.</p>
+<h3 id="performance-metrics-for-mms">1.5 Performance Metrics for M/M/<span class="math inline">\(s\)</span></h3>
+<p><span class="math display">\[L_q = C(s, \lambda/\mu) \cdot \frac{\rho}{1-\rho}\]</span></p>
+<p><span class="math display">\[W_q = \frac{L_q}{\lambda} \quad \text{(Little&#39;s Law)}\]</span></p>
+<p><span class="math display">\[W = W_q + \frac{1}{\mu}\]</span></p>
+<p><span class="math display">\[L = \lambda W\]</span></p>
+<h3 id="worked-example-bank-with-3-tellers">1.6 Worked Example: Bank with 3 Tellers</h3>
+<p>Customers arrive at <span class="math inline">\(\lambda = 10\)</span>/hour. Each teller serves at rate <span class="math inline">\(\mu = 4\)</span>/hour. There are <span class="math inline">\(s = 3\)</span> tellers.</p>
+<p><span class="math inline">\(\rho = \lambda/(s\mu) = 10/(3 \times 4) = 10/12 = 0.833\)</span></p>
+<p>Note: A single server at rate 4/hr could not handle <span class="math inline">\(\lambda = 10\)</span> (would need <span class="math inline">\(\mu &gt; 10\)</span>). But 3 servers at rate 4/hr each give total capacity of 12/hr, which handles 10/hr with 83.3% utilization per server.</p>
+<p>We’ll compute the exact metrics in the Colab notebook. The key takeaway: <strong>pooling multiple servers creates a dramatic improvement</strong> over the equivalent number of independent single-server queues.</p>
+<h3 id="mms-vs.-s-independent-mm1-queues">1.7 M/M/<span class="math inline">\(s\)</span> vs. <span class="math inline">\(s\)</span> Independent M/M/1 Queues</h3>
+<p>Consider two bank designs, both with 2 tellers and total arrival rate <span class="math inline">\(\lambda = 6\)</span>/hr, <span class="math inline">\(\mu = 4\)</span>/hr per teller:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 48%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>2 × M/M/1 (separate lines)</th>
+<th>M/M/2 (shared line)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\rho\)</span> per server</td>
+<td><span class="math inline">\(\lambda_{\text{each}}/\mu = 3/4 = 0.75\)</span></td>
+<td><span class="math inline">\(\lambda/(s\mu) = 6/8 = 0.75\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(W_q\)</span></td>
+<td>9.0 min</td>
+<td>2.6 min</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L_q\)</span></td>
+<td>2.25</td>
+<td>0.26</td>
+</tr>
+<tr>
+<td><span class="math inline">\(P(\text{wait})\)</span></td>
+<td>75%</td>
+<td>32%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Same utilization, but the pooled system has one-third the wait time.</strong> This is the <strong>pooling effect</strong> we previewed in Session 1 — now quantified.</p>
+<hr />
+<h2 id="the-mm1k-queue-finite-capacity">2 The M/M/1/<span class="math inline">\(K\)</span> Queue: Finite Capacity</h2>
+<h3 id="motivation">2.1 Motivation</h3>
+<p>Not all systems can let the queue grow indefinitely. Examples:</p>
+<ul>
+<li>A parking garage with <span class="math inline">\(K\)</span> spaces</li>
+<li>A hospital with <span class="math inline">\(K\)</span> beds</li>
+<li>A manufacturing buffer that holds at most <span class="math inline">\(K\)</span> parts</li>
+<li>A web server that drops requests when the buffer is full</li>
+</ul>
+<p>When the system is full (has <span class="math inline">\(K\)</span> customers), new arrivals are <strong>lost</strong> — they leave without service.</p>
+<h3 id="birth-death-setup-1">2.2 Birth-Death Setup</h3>
+<p>The birth-death rates are:</p>
+<p><span class="math display">\[\lambda_n = \begin{cases} \lambda &amp; \text{if } n &lt; K \\ 0 &amp; \text{if } n = K \end{cases}, \qquad \mu_n = \mu \quad \text{for } n \geq 1\]</span></p>
+<p>The transition diagram has a finite number of states:</p>
+<pre><code>        λ        λ        λ              
+   ──────►  ──────►  ──────►  ···   
+  (0)      (1)      (2)            (K)
+   ◄──────  ◄──────  ◄──────  ···   
+        μ        μ        μ              </code></pre>
+<h3 id="steady-state-probabilities-1">2.3 Steady-State Probabilities</h3>
+<p>Using the same approach as M/M/1, but the sum is finite:</p>
+<p><span class="math display">\[P_n = \rho^n P_0, \quad n = 0, 1, \ldots, K\]</span></p>
+<p><span class="math display">\[P_0 = \left(\sum_{n=0}^{K} \rho^n\right)^{-1} = \frac{1 - \rho}{1 - \rho^{K+1}}\]</span></p>
+<p>If <span class="math inline">\(\rho = 1\)</span> (arrival rate equals service rate): <span class="math inline">\(P_n = \frac{1}{K+1}\)</span> for all <span class="math inline">\(n\)</span> (uniform distribution!).</p>
+<blockquote>
+<p><strong>Key difference from M/M/1:</strong> The M/M/1/<span class="math inline">\(K\)</span> queue is stable for <em>any</em> value of <span class="math inline">\(\rho\)</span>, even <span class="math inline">\(\rho \geq 1\)</span>, because the finite capacity prevents the queue from growing without bound.</p>
+</blockquote>
+<h3 id="performance-metrics">2.4 Performance Metrics</h3>
+<p><strong>Expected number in system:</strong></p>
+<p><span class="math display">\[L = \sum_{n=0}^{K} n P_n = \frac{\rho}{1-\rho} - \frac{(K+1)\rho^{K+1}}{1-\rho^{K+1}}\]</span></p>
+<p>For <span class="math inline">\(\rho = 1\)</span>: <span class="math inline">\(L = K/2\)</span>.</p>
+<p><strong>Loss probability (blocking probability):</strong></p>
+<p><span class="math display">\[P_K = \frac{(1-\rho)\rho^K}{1-\rho^{K+1}}\]</span></p>
+<p>This is the fraction of arrivals that are <strong>turned away</strong>. It’s a critical metric for system design.</p>
+<p><strong>Effective arrival rate:</strong> Not all arrivals enter the system. The effective rate is:</p>
+<p><span class="math display">\[\lambda_{\text{eff}} = \lambda(1 - P_K)\]</span></p>
+<p><strong>Little’s Law</strong> still holds, but with <span class="math inline">\(\lambda_{\text{eff}}\)</span>:</p>
+<p><span class="math display">\[L = \lambda_{\text{eff}} \cdot W, \qquad L_q = \lambda_{\text{eff}} \cdot W_q\]</span></p>
+<h3 id="worked-example-manufacturing-buffer">2.5 Worked Example: Manufacturing Buffer</h3>
+<p>Parts arrive at a workstation at rate <span class="math inline">\(\lambda = 8\)</span>/hour. Service rate <span class="math inline">\(\mu = 10\)</span>/hour. The buffer holds at most 4 parts (total capacity <span class="math inline">\(K = 5\)</span> including the one in service).</p>
+<p><span class="math inline">\(\rho = 8/10 = 0.8\)</span></p>
+<p><span class="math display">\[P_0 = \frac{1 - 0.8}{1 - 0.8^6} = \frac{0.2}{1 - 0.2621} = \frac{0.2}{0.7379} = 0.2711\]</span></p>
+<p><span class="math display">\[P_5 = 0.8^5 \times 0.2711 = 0.3277 \times 0.2711 = 0.0889\]</span></p>
+<p>About <strong>8.9% of parts are lost</strong> (turned away). The effective arrival rate is:</p>
+<p><span class="math display">\[\lambda_{\text{eff}} = 8 \times (1 - 0.0889) = 7.29 \text{ parts/hour}\]</span></p>
+<p><strong>Design question:</strong> How large should the buffer be to keep the loss rate below 1%? We’ll solve this computationally in the notebook.</p>
+<hr />
+<h2 id="engineering-design-applications">3 Engineering Design Applications</h2>
+<h3 id="staffing-a-call-center-mms">3.1 Staffing a Call Center (M/M/<span class="math inline">\(s\)</span>)</h3>
+<p><strong>Problem:</strong> A call center receives <span class="math inline">\(\lambda = 50\)</span> calls/hour. Each call takes on average 6 minutes (<span class="math inline">\(\mu = 10\)</span>/hour). How many agents <span class="math inline">\(s\)</span> are needed to ensure that <span class="math inline">\(W_q \leq 1\)</span> minute?</p>
+<p><strong>Approach:</strong> 1. Compute <span class="math inline">\(\rho = \lambda/(s\mu) = 50/(10s) = 5/s\)</span> 2. Need <span class="math inline">\(s \geq 6\)</span> for stability (<span class="math inline">\(\rho &lt; 1\)</span>) 3. For each candidate <span class="math inline">\(s = 6, 7, 8, \ldots\)</span>, compute <span class="math inline">\(W_q\)</span> until the target is met</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><span class="math inline">\(s\)</span></th>
+<th><span class="math inline">\(\rho\)</span></th>
+<th><span class="math inline">\(W_q\)</span> (min)</th>
+<th>Meets target?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>0.833</td>
+<td>5.1</td>
+<td>No</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.714</td>
+<td>1.4</td>
+<td>No</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.625</td>
+<td>0.5</td>
+<td><strong>Yes</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Answer:</strong> 8 agents. Note that going from 6 to 8 (adding 33% capacity) reduces <span class="math inline">\(W_q\)</span> by 90%.</p>
+<h3 id="sizing-a-manufacturing-buffer-mm1k">3.2 Sizing a Manufacturing Buffer (M/M/1/<span class="math inline">\(K\)</span>)</h3>
+<p><strong>Problem:</strong> A workstation has <span class="math inline">\(\lambda = 8\)</span>/hour, <span class="math inline">\(\mu = 10\)</span>/hour. Find the minimum buffer size <span class="math inline">\(K\)</span> such that fewer than 1% of parts are lost.</p>
+<p><strong>Approach:</strong> Compute <span class="math inline">\(P_K\)</span> for increasing values of <span class="math inline">\(K\)</span>:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><span class="math inline">\(K\)</span></th>
+<th><span class="math inline">\(P_K\)</span> (loss rate)</th>
+<th>Meets target?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>14.1%</td>
+<td>No</td>
+</tr>
+<tr>
+<td>5</td>
+<td>8.9%</td>
+<td>No</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2.3%</td>
+<td>No</td>
+</tr>
+<tr>
+<td>15</td>
+<td>0.6%</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.15%</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>A buffer of 14–15 (total capacity including server) keeps the loss rate under 1%.</p>
+<h3 id="the-cost-trade-off-framework">3.3 The Cost Trade-Off Framework</h3>
+<p>In practice, we optimize a <strong>total cost</strong>:</p>
+<p><span class="math display">\[\text{Total Cost} = \text{Cost of Service Capacity} + \text{Cost of Waiting}\]</span></p>
+<p><span class="math display">\[TC(s) = c_s \cdot s + c_w \cdot L\]</span></p>
+<p>where <span class="math inline">\(c_s\)</span> is the cost per server per unit time and <span class="math inline">\(c_w\)</span> is the cost per customer per unit time of being in the system.</p>
+<p><strong>Example:</strong> A hospital outpatient clinic has <span class="math inline">\(\lambda = 20\)</span> patients/hour, <span class="math inline">\(\mu = 8\)</span> patients/hour per doctor.</p>
+<ul>
+<li>Cost per doctor: $150/hour</li>
+<li>Cost of patient waiting: $50/hour (considering patient satisfaction, follow-up appointments, etc.)</li>
+</ul>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 12%" />
+<col style="width: 7%" />
+<col style="width: 18%" />
+<col style="width: 19%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th># Doctors (<span class="math inline">\(s\)</span>)</th>
+<th><span class="math inline">\(\rho\)</span></th>
+<th><span class="math inline">\(L\)</span></th>
+<th>Server cost</th>
+<th>Waiting cost</th>
+<th><strong>Total</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>0.833</td>
+<td>6.0</td>
+<td>$450</td>
+<td>$300</td>
+<td>$750</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.625</td>
+<td>2.9</td>
+<td>$600</td>
+<td>$145</td>
+<td><strong>$745</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.500</td>
+<td>2.6</td>
+<td>$750</td>
+<td>$130</td>
+<td>$880</td>
+</tr>
+</tbody>
+</table></div>
+<p>The optimal number of doctors is <strong>4</strong> — balancing capacity cost against patient waiting cost.</p>
+<hr />
+<h2 id="summary-which-model-when">4 Summary: Which Model When?</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 33%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Use when</th>
+<th>Key feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M/M/1</strong></td>
+<td>Single server, infinite queue</td>
+<td>Simplest; <span class="math inline">\(L = \rho/(1-\rho)\)</span></td>
+</tr>
+<tr>
+<td><strong>M/M/<span class="math inline">\(s\)</span></strong></td>
+<td>Multiple servers, shared queue</td>
+<td>Pooling reduces waits; Erlang C for staffing</td>
+</tr>
+<tr>
+<td><strong>M/M/1/<span class="math inline">\(K\)</span></strong></td>
+<td>Single server, finite capacity</td>
+<td>Customers lost when full; always stable</td>
+</tr>
+<tr>
+<td><strong>M/M/<span class="math inline">\(s\)</span>/<span class="math inline">\(K\)</span></strong></td>
+<td>Multi-server, finite capacity</td>
+<td>Combines both features</td>
+</tr>
+<tr>
+<td><strong>M/G/1</strong></td>
+<td>General (non-exponential) service</td>
+<td>Pollaczek-Khinchine formula (beyond our scope)</td>
+</tr>
+<tr>
+<td><strong>G/G/1</strong></td>
+<td>General arrivals and service</td>
+<td>Only approximations available</td>
+</tr>
+</tbody>
+</table></div>
+<p>For this course, M/M/1, M/M/<span class="math inline">\(s\)</span>, and M/M/1/<span class="math inline">\(K\)</span> are the core models. The key lesson is not to memorize formulas, but to understand:</p>
+<ol type="1">
+<li><strong>How to set up the birth-death model</strong> (identify states, rates)</li>
+<li><strong>How to find steady-state probabilities</strong> (balance equations)</li>
+<li><strong>How to compute metrics</strong> (<span class="math inline">\(L \to W \to W_q \to L_q\)</span> via Little’s Law)</li>
+<li><strong>How to use metrics for design</strong> (cost trade-offs, capacity planning)</li>
+</ol>
+<hr />
+<h2 id="practice-problems">5 Practice Problems</h2>
+<p><strong>Problem 1 — M/M/<span class="math inline">\(s\)</span> metrics.</strong> A hospital emergency department has <span class="math inline">\(s = 4\)</span> doctors. Patients arrive at <span class="math inline">\(\lambda = 10\)</span>/hour (Poisson). Each doctor’s consultation time is exponential with mean 20 minutes (<span class="math inline">\(\mu = 3\)</span>/hour per doctor).</p>
+<ol type="a">
+<li><p>Compute <span class="math inline">\(\rho\)</span>. Is the system stable?</p></li>
+<li><p>Use the Colab notebook to compute <span class="math inline">\(P_0\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W_q\)</span>, <span class="math inline">\(L\)</span>, and <span class="math inline">\(W\)</span>.</p></li>
+<li><p>What fraction of patients must wait before seeing a doctor?</p></li>
+<li><p>If the hospital adds a 5th doctor, how do the metrics change?</p></li>
+</ol>
+<p><strong>Problem 2 — M/M/1/<span class="math inline">\(K\)</span> design.</strong> A small parking lot has <span class="math inline">\(K = 20\)</span> spaces. Cars arrive at <span class="math inline">\(\lambda = 15\)</span>/hour and stay an average of 1 hour (<span class="math inline">\(\mu = 1\)</span>/hour per space). Model this as M/M/1/<span class="math inline">\(K\)</span> with <span class="math inline">\(\mu\)</span> being the overall departure rate when <span class="math inline">\(n\)</span> cars are present (<span class="math inline">\(\mu_n = n\mu\)</span> — each car departs independently).</p>
+<p><em>(Note: this is actually M/M/<span class="math inline">\(\infty\)</span>/<span class="math inline">\(K\)</span> but think about what changes.)</em></p>
+<ol type="a">
+<li><p>What fraction of arriving cars find the lot full?</p></li>
+<li><p>On average, how many spaces are occupied?</p></li>
+</ol>
+<p><strong>Problem 3 — System comparison.</strong> A company can choose between two IT support configurations:</p>
+<ul>
+<li><strong>Option A:</strong> 1 senior technician who resolves tickets at rate <span class="math inline">\(\mu = 8\)</span>/hour. Cost: $80/hour.</li>
+<li><strong>Option B:</strong> 2 junior technicians, each resolving at rate <span class="math inline">\(\mu = 4\)</span>/hour. Cost: $45/hour each.</li>
+</ul>
+<p>Tickets arrive at <span class="math inline">\(\lambda = 6\)</span>/hour. Waiting cost is $30 per ticket per hour.</p>
+<ol type="a">
+<li><p>Compute <span class="math inline">\(L\)</span>, <span class="math inline">\(W\)</span>, and total cost for each option.</p></li>
+<li><p>Which option is better? Why does pooling help even though total capacity is the same?</p></li>
+</ol>
+<p><strong>Problem 4 — Conceptual.</strong> Without computing, rank these three systems from shortest to longest <span class="math inline">\(W_q\)</span>. Then verify with the notebook.</p>
+<ul>
+<li>System A: M/M/1, <span class="math inline">\(\lambda = 4\)</span>, <span class="math inline">\(\mu = 5\)</span></li>
+<li>System B: M/M/2, <span class="math inline">\(\lambda = 8\)</span>, <span class="math inline">\(\mu = 5\)</span> per server</li>
+<li>System C: M/M/4, <span class="math inline">\(\lambda = 16\)</span>, <span class="math inline">\(\mu = 5\)</span> per server</li>
+</ul>
+<p>(All have <span class="math inline">\(\rho = 0.8\)</span>. What’s different?)</p>
+<hr />
+<blockquote>
+<p><strong>This concludes our queuing systems unit.</strong> You now have the tools to model, analyze, and design queuing systems using M/M/1, M/M/<span class="math inline">\(s\)</span>, and M/M/1/<span class="math inline">\(K\)</span> models. The key takeaways: congestion is nonlinear, pooling servers is powerful, and queuing theory quantifies the cost-capacity trade-off that drives engineering design decisions.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>The M/M/s and M/M/1/K queues and capacity design: Hillier &amp; Lieberman, §17.6 (Queueing Models Based on the Birth-and-Death Process); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

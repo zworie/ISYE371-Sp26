@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 4–5: Decision analysis – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Decision_Analysis_Lecture.pdf" download>PDF</a> <a class="pill" href="ISYE371_Decision_Analysis_Lecture.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h1 id="decision-analysis-making-decisions-under-uncertainty"><strong>DECISION ANALYSIS — Making Decisions Under Uncertainty</strong></h1>
+<p><strong>Northern Illinois University</strong> · Department of Industrial and Systems Engineering · Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this lecture, you will be able to:</p>
+<ol type="1">
+<li>Understand the fundamental elements of a decision problem: alternatives, states of nature, and payoffs</li>
+<li>Apply decision-making criteria (Maximin, Maximax, Maximum Likelihood, Bayes’ Decision Rule)</li>
+<li>Use Bayesian inference to update probabilities with new information (experimentation)</li>
+<li>Calculate the Expected Value of Perfect Information (EVPI) and Expected Value of Experimentation (EVE)</li>
+<li>Construct and analyze decision trees for sequential decision problems</li>
+</ol>
+<p><em>Reference: Hillier &amp; Lieberman, Introduction to Operations Research, Chapter 16</em></p>
+<hr />
+<h2 id="a-prototype-example-the-goferbroke-company">1. A Prototype Example: The Goferbroke Company</h2>
+<h3 id="the-scenario">1.1 The Scenario</h3>
+<p>The <strong>Goferbroke Company</strong> owns a tract of land that may contain oil. A consulting geologist has provided an estimate that there is <strong>one chance in four (25%)</strong> of finding oil.</p>
+<p>Because of this prospect, another oil company has offered to purchase the land for <strong>$90,000</strong>. However, Goferbroke is considering holding the land to drill for oil itself:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Scenario</th>
+<th style="text-align: left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>If oil is found:</strong></td>
+<td style="text-align: left;">Revenue = $800,000; Cost of drilling = $100,000</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Net profit if oil:</strong></td>
+<td style="text-align: left;"><strong>$700,000</strong> = $800,000 − $100,000</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>If land is dry:</strong></td>
+<td style="text-align: left;"><strong>−$100,000</strong> (drilling cost is lost)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>If land is sold:</strong></td>
+<td style="text-align: left;"><strong>$90,000</strong> guaranteed, regardless of oil</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The question:</strong> Should Goferbroke drill for oil or sell the land?</p>
+<h3 id="decision-analysis-terminology">1.2 Decision Analysis Terminology</h3>
+<p>As we discuss this problem, several key concepts emerge naturally:</p>
+<blockquote>
+<p><strong>📖 Key Terminology</strong></p>
+<p><strong>Decision Maker:</strong> The individual or group responsible for making the decision (Goferbroke’s management).</p>
+<p><strong>Alternatives (Actions):</strong> The options available to the decision maker. Here: (1) Drill for oil, or (2) Sell the land.</p>
+<p><strong>States of Nature:</strong> The possible outcomes of the uncertain event that affect the payoff. Here: (1) Oil (land contains oil), or (2) Dry (land has no oil). The decision maker does <em>not</em> control these.</p>
+<p><strong>Payoff:</strong> The resulting profit/loss for each combination of alternative and state of nature.</p>
+<p><strong>Prior Probabilities:</strong> Initial probability estimates for each state of nature before any experimentation. Here: P(Oil) = 1/4, P(Dry) = 3/4.</p>
+<p><strong>Payoff Table:</strong> A table that organizes the payoffs for each alternative–state combination.</p>
+</blockquote>
+<p><em>Table 1. Prospective Profits for the Goferbroke Company (in $thousands)</em></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: center;">Oil</th>
+<th style="text-align: center;">Dry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Drill for oil</td>
+<td style="text-align: center;">$700</td>
+<td style="text-align: center;">−$100</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sell the land</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Prior Probability</strong></td>
+<td style="text-align: center;"><strong>0.25 (1 in 4)</strong></td>
+<td style="text-align: center;"><strong>0.75 (3 in 4)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="decision-making-without-experimentation">2. Decision Making Without Experimentation</h2>
+<p>Given only the payoff table and prior probabilities, how should we decide? We present four classical criteria.</p>
+<h3 id="maximin-payoff-criterion-conservative-pessimistic">2.1 Maximin Payoff Criterion (Conservative / Pessimistic)</h3>
+<p><strong>Philosophy:</strong> Protect against the worst case. For each alternative, identify the <strong>minimum</strong> payoff across all states of nature, then choose the alternative with the <strong>maximum</strong> of these minimums.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: center;">Oil</th>
+<th style="text-align: center;">Dry</th>
+<th style="text-align: center;">Minimum Payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Drill for oil</td>
+<td style="text-align: center;">$700</td>
+<td style="text-align: center;">−$100</td>
+<td style="text-align: center;">−$100</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sell the land</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;"><strong>$90 ← Maximum</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision: Sell the land.</strong> The worst case for selling ($90K) is better than the worst case for drilling (−$100K).</p>
+<p><em>Critique: This criterion completely ignores the probabilities and the potential upside of drilling. It is very conservative.</em></p>
+<h3 id="maximax-payoff-criterion-optimistic">2.2 Maximax Payoff Criterion (Optimistic)</h3>
+<p><strong>Philosophy:</strong> Go for the best possible outcome. For each alternative, identify the <strong>maximum</strong> payoff, then choose the alternative with the <strong>maximum</strong> of these maximums.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: center;">Oil</th>
+<th style="text-align: center;">Dry</th>
+<th style="text-align: center;">Maximum Payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Drill for oil</td>
+<td style="text-align: center;">$700</td>
+<td style="text-align: center;">−$100</td>
+<td style="text-align: center;"><strong>$700 ← Maximum</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Sell the land</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision: Drill for oil.</strong> The best possible outcome from drilling ($700K) far exceeds the best from selling ($90K).</p>
+<p><em>Critique: This criterion also ignores probabilities and the significant downside risk. It is overly optimistic.</em></p>
+<h3 id="maximum-likelihood-criterion">2.3 Maximum Likelihood Criterion</h3>
+<p><strong>Philosophy:</strong> Focus on the <strong>most likely</strong> state of nature and choose the best alternative for that state.</p>
+<p>The most probable state is <strong>Dry</strong> with P(Dry) = 0.75. Given this state:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: center;">Payoff if Dry (most likely)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Drill for oil</td>
+<td style="text-align: center;">−$100</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sell the land</td>
+<td style="text-align: center;"><strong>$90 ← Best</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision: Sell the land.</strong></p>
+<p><em>Critique: This ignores all information about less likely states. What if Oil had P = 0.49? It would still be ignored under this rule.</em></p>
+<h3 id="bayes-decision-rule-expected-value-criterion">2.4 Bayes’ Decision Rule (Expected Value Criterion)</h3>
+<blockquote>
+<p><strong>📖 Bayes’ Decision Rule</strong></p>
+<p>For each alternative, compute the <strong>expected payoff (EP)</strong> by weighting each payoff by the prior probability of its corresponding state of nature. Then choose the alternative with the largest expected payoff.</p>
+<p><strong>EP(alternative) = Σ [Payoff × P(state)]</strong></p>
+</blockquote>
+<p><strong>Calculation:</strong></p>
+<p><span class="math display">\[\text{EP(Drill)} = (0.25)(700) + (0.75)(-100) = 175 - 75 = \$100 \text{ thousand}\]</span></p>
+<p><span class="math display">\[\text{EP(Sell)} = (0.25)(90) + (0.75)(90) = 22.5 + 67.5 = \$90 \text{ thousand}\]</span></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: center;">Oil (p=0.25)</th>
+<th style="text-align: center;">Dry (p=0.75)</th>
+<th style="text-align: center;">Expected Payoff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Drill for oil</td>
+<td style="text-align: center;">$700</td>
+<td style="text-align: center;">−$100</td>
+<td style="text-align: center;"><strong>$100 ← Maximum</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Sell the land</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision: Drill for oil.</strong> The expected payoff of drilling ($100K) exceeds that of selling ($90K) by $10K.</p>
+<p><em>Note: Bayes’ decision rule uses ALL information—both the payoffs and the probabilities. It is optimal in the long run if the same type of decision were repeated many times.</em></p>
+<h3 id="summary-comparing-the-criteria">2.5 Summary: Comparing the Criteria</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Criterion</th>
+<th style="text-align: center;">Decision</th>
+<th style="text-align: left;">Philosophy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Maximin</td>
+<td style="text-align: center;">Sell</td>
+<td style="text-align: left;">Pessimistic (worst-case protection)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Maximax</td>
+<td style="text-align: center;">Drill</td>
+<td style="text-align: left;">Optimistic (best-case pursuit)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Maximum Likelihood</td>
+<td style="text-align: center;">Sell</td>
+<td style="text-align: left;">Focus on most probable state</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bayes’ Decision Rule</td>
+<td style="text-align: center;">Drill</td>
+<td style="text-align: left;">Maximize long-run expected payoff</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="the-value-of-information">3. The Value of Information</h2>
+<h3 id="expected-value-of-perfect-information-evpi">3.1 Expected Value of Perfect Information (EVPI)</h3>
+<p>Before spending money on experimentation, we should ask: <em>how much is information worth?</em></p>
+<blockquote>
+<p><strong>📖 Expected Value of Perfect Information (EVPI)</strong></p>
+<p>EVPI tells us the maximum amount a rational decision maker should be willing to pay for perfect information about the true state of nature.</p>
+<p><strong>EVPI = EP(with perfect info) − EP(without perfect info)</strong></p>
+</blockquote>
+<p><strong>Step 1: EP with perfect information</strong></p>
+<p>If we knew the state of nature before deciding, we would always choose the best action for that state:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">State of Nature</th>
+<th style="text-align: center;">Best Alternative</th>
+<th style="text-align: center;">Payoff</th>
+<th style="text-align: center;">Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Oil</td>
+<td style="text-align: center;">Drill</td>
+<td style="text-align: center;">$700</td>
+<td style="text-align: center;">0.25</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dry</td>
+<td style="text-align: center;">Sell</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">0.75</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="math display">\[\text{EP(with perfect info)} = (0.25)(700) + (0.75)(90) = 175 + 67.5 = \$242.5 \text{ thousand}\]</span></p>
+<p><strong>Step 2: EP without perfect information</strong></p>
+<p>From Bayes’ Decision Rule: EP(Drill) = <strong>$100 thousand</strong></p>
+<p><strong>Step 3: EVPI</strong></p>
+<p><span class="math display">\[\text{EVPI} = 242.5 - 100 = \$142.5 \text{ thousand}\]</span></p>
+<p><strong>Interpretation:</strong> We should never pay more than $142,500 for any information about the state of nature.</p>
+<hr />
+<h2 id="decision-making-with-experimentation">4. Decision Making with Experimentation</h2>
+<h3 id="the-seismic-survey-option">4.1 The Seismic Survey Option</h3>
+<p>Goferbroke can conduct a <strong>seismic survey</strong> at a cost of <strong>$30,000</strong> before deciding whether to drill or sell. The survey produces one of two findings:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Finding</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>USS</strong> (Unfavorable Seismic Soundings)</td>
+<td style="text-align: left;">Oil is fairly unlikely</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FSS</strong> (Favorable Seismic Soundings)</td>
+<td style="text-align: left;">Oil is fairly likely</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Conditional (Likelihood) Probabilities from historical data:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: center;">P(USS | State)</th>
+<th style="text-align: center;">P(FSS | State)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">State = Oil</td>
+<td style="text-align: center;">0.4</td>
+<td style="text-align: center;">0.6</td>
+</tr>
+<tr>
+<td style="text-align: left;">State = Dry</td>
+<td style="text-align: center;">0.8</td>
+<td style="text-align: center;">0.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read carefully: If there <em>is</em> oil, the survey gives an unfavorable reading 40% of the time (it’s not perfect!). If the land <em>is</em> dry, the survey correctly gives an unfavorable reading 80% of the time.</p>
+<h3 id="computing-posterior-probabilities-via-bayes-theorem">4.2 Computing Posterior Probabilities via Bayes’ Theorem</h3>
+<p>We want to <strong>reverse the direction of conditioning</strong>: given the survey result, what is the updated probability of Oil vs. Dry?</p>
+<blockquote>
+<p><strong>📖 Bayes’ Theorem</strong></p>
+<p><span class="math display">\[P(\text{State} \mid \text{Finding}) = \frac{P(\text{Finding} \mid \text{State}) \times P(\text{State})}{P(\text{Finding})}\]</span></p>
+<p>where <span class="math inline">\(P(\text{Finding}) = \sum_{\text{all states}} P(\text{Finding} \mid \text{State}) \times P(\text{State})\)</span></p>
+</blockquote>
+<h4 id="case-1-given-uss-unfavorable-seismic-soundings">Case 1: Given USS (Unfavorable Seismic Soundings)</h4>
+<p><em>Table 2. Posterior Probability Computation Given USS</em></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">State</th>
+<th style="text-align: center;">Prior P(State)</th>
+<th style="text-align: center;">Likelihood P(USS|State)</th>
+<th style="text-align: center;">Joint Probability</th>
+<th style="text-align: center;">Posterior P(State|USS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Oil</td>
+<td style="text-align: center;">0.25</td>
+<td style="text-align: center;">0.4</td>
+<td style="text-align: center;">0.25 × 0.4 = 0.10</td>
+<td style="text-align: center;">0.10 / 0.70 = 1/7 ≈ 0.143</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dry</td>
+<td style="text-align: center;">0.75</td>
+<td style="text-align: center;">0.8</td>
+<td style="text-align: center;">0.75 × 0.8 = 0.60</td>
+<td style="text-align: center;">0.60 / 0.70 = 6/7 ≈ 0.857</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><strong>P(USS) = 0.70</strong></td>
+<td style="text-align: center;"><strong>1.000</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>After an unfavorable survey result, the probability of oil <strong>drops from 25% to about 14.3%</strong>. The survey significantly reduces our belief in oil being present.</p>
+<h4 id="case-2-given-fss-favorable-seismic-soundings">Case 2: Given FSS (Favorable Seismic Soundings)</h4>
+<p><em>Table 3. Posterior Probability Computation Given FSS</em></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">State</th>
+<th style="text-align: center;">Prior P(State)</th>
+<th style="text-align: center;">Likelihood P(FSS|State)</th>
+<th style="text-align: center;">Joint Probability</th>
+<th style="text-align: center;">Posterior P(State|FSS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Oil</td>
+<td style="text-align: center;">0.25</td>
+<td style="text-align: center;">0.6</td>
+<td style="text-align: center;">0.25 × 0.6 = 0.15</td>
+<td style="text-align: center;">0.15 / 0.30 = 1/2 = 0.500</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dry</td>
+<td style="text-align: center;">0.75</td>
+<td style="text-align: center;">0.2</td>
+<td style="text-align: center;">0.75 × 0.2 = 0.15</td>
+<td style="text-align: center;">0.15 / 0.30 = 1/2 = 0.500</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><strong>P(FSS) = 0.30</strong></td>
+<td style="text-align: center;"><strong>1.000</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>After a favorable survey result, the probability of oil <strong>increases from 25% to 50%</strong>. Now it’s a coin flip!</p>
+<h3 id="optimal-policy-with-experimentation">4.3 Optimal Policy with Experimentation</h3>
+<p>Now apply Bayes’ Decision Rule using the posterior probabilities for each survey outcome:</p>
+<p><strong>If USS (unfavorable):</strong></p>
+<p><span class="math display">\[\text{EP(Drill} \mid \text{USS)} = \tfrac{1}{7}(700) + \tfrac{6}{7}(-100) = 100 - 85.71 = \$14.29\text{K}\]</span></p>
+<p><span class="math display">\[\text{EP(Sell} \mid \text{USS)} = \tfrac{1}{7}(90) + \tfrac{6}{7}(90) = \$90\text{K}\]</span></p>
+<p><strong>Optimal action if USS: Sell the land</strong> (EP = $90K)</p>
+<p><strong>If FSS (favorable):</strong></p>
+<p><span class="math display">\[\text{EP(Drill} \mid \text{FSS)} = \tfrac{1}{2}(700) + \tfrac{1}{2}(-100) = 350 - 50 = \$300\text{K}\]</span></p>
+<p><span class="math display">\[\text{EP(Sell} \mid \text{FSS)} = \tfrac{1}{2}(90) + \tfrac{1}{2}(90) = \$90\text{K}\]</span></p>
+<p><strong>Optimal action if FSS: Drill for oil</strong> (EP = $300K)</p>
+<p><em>Table 4. Optimal Policy with Experimentation</em></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Survey Finding</th>
+<th style="text-align: center;">Optimal Action</th>
+<th style="text-align: center;">EP (excl. survey cost)</th>
+<th style="text-align: center;">EP (incl. survey cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">USS (P = 0.70)</td>
+<td style="text-align: center;">Sell the land</td>
+<td style="text-align: center;">$90</td>
+<td style="text-align: center;">$90 − $30 = $60</td>
+</tr>
+<tr>
+<td style="text-align: left;">FSS (P = 0.30)</td>
+<td style="text-align: center;">Drill for oil</td>
+<td style="text-align: center;">$300</td>
+<td style="text-align: center;">$300 − $30 = $270</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="expected-value-of-experimentation-eve">4.4 Expected Value of Experimentation (EVE)</h3>
+<p>Is the $30,000 survey worth it?</p>
+<p><strong>EP with experimentation (before subtracting survey cost):</strong></p>
+<p><span class="math display">\[= P(\text{USS}) \times \text{EP(optimal} \mid \text{USS)} + P(\text{FSS}) \times \text{EP(optimal} \mid \text{FSS)}\]</span></p>
+<p><span class="math display">\[= (0.70)(90) + (0.30)(300) = 63 + 90 = \$153 \text{ thousand}\]</span></p>
+<p><strong>EP without experimentation:</strong> $100 thousand (from Bayes’ Rule in Section 2.4)</p>
+<blockquote>
+<p><strong>Expected Value of Experimentation (EVE)</strong></p>
+<p><span class="math display">\[\text{EVE} = \text{EP(with experimentation)} - \text{EP(without experimentation)} = 153 - 100 = \$53\text{K}\]</span></p>
+<p>Since EVE ($53K) &gt; cost of survey ($30K), <strong>the survey is worth conducting!</strong></p>
+<p>Net gain from experimentation = $53K − $30K = <strong>$23K</strong></p>
+</blockquote>
+<p><strong>Overall expected payoff with the survey strategy:</strong></p>
+<p><span class="math display">\[\text{EP} = \$153\text{K} - \$30\text{K (survey cost)} = \$123 \text{ thousand}\]</span></p>
+<p>(compared to $100K without the survey)</p>
+<hr />
+<h2 id="decision-trees">5. Decision Trees</h2>
+<h3 id="components-of-a-decision-tree">5.1 Components of a Decision Tree</h3>
+<blockquote>
+<p><strong>📖 Decision Tree Elements</strong></p>
+<p><strong>■ Decision Node (Square):</strong> A point where the decision maker chooses an action.</p>
+<p><strong>● Event/Chance Node (Circle):</strong> A point where a random event occurs (nature “chooses” the state).</p>
+<p><strong>─ Branch:</strong> A line representing an alternative (from decision node) or an outcome (from chance node).</p>
+<p><strong>Payoff:</strong> The value at each terminal node (rightmost endpoint).</p>
+<p><strong>Backward Induction:</strong> Solve right-to-left: at chance nodes compute expected value; at decision nodes pick the maximum. Dashed lines indicate rejected branches.</p>
+</blockquote>
+<h3 id="decision-tree-first-goferbroke-problem-no-survey">5.2 Decision Tree — First Goferbroke Problem (No Survey)</h3>
+<p>The simple decision tree for the first problem (drill vs. sell without the survey option):</p>
+<p><img src="tree_simple.png" alt="Decision Tree — Simple (No Survey)" /></p>
+<p>The backward induction yields EP = $100K at the decision node, confirming the Bayes’ Rule result: <strong>Drill.</strong></p>
+<h3 id="decision-tree-full-goferbroke-problem-with-survey-option">5.3 Decision Tree — Full Goferbroke Problem (With Survey Option)</h3>
+<p>The complete decision tree includes the survey option at the first decision node:</p>
+<p><img src="tree_full.png" alt="Decision Tree — Full (With Survey)" /></p>
+<p><strong>Reading the tree (backward induction):</strong></p>
+<ol type="1">
+<li><strong>Rightmost chance nodes:</strong> Compute expected payoffs at each Oil/Dry chance node using posterior probabilities.</li>
+<li><strong>Decision nodes after survey:</strong> At each USS/FSS decision node, pick the action with the higher EP. The rejected branch is shown as a dashed line.</li>
+<li><strong>Survey chance node:</strong> Compute EP = P(USS) × EP(best|USS) + P(FSS) × EP(best|FSS) = (0.70)(60) + (0.30)(270) = <strong>$123K</strong>.</li>
+<li><strong>Root decision node:</strong> Compare Survey ($123K) vs. No Survey ($100K). <strong>Survey wins.</strong></li>
+</ol>
+<p><strong>Optimal Policy:</strong> Conduct the seismic survey. If USS → Sell the land. If FSS → Drill for oil. <strong>Expected payoff = $123K.</strong></p>
+<hr />
+<h2 id="practice-exercises">6. Practice Exercises</h2>
+<h3 id="exercise-1-techstart-investment-decision">✍ Exercise 1: TechStart Investment Decision</h3>
+<p>A startup (TechStart) must decide whether to develop Product A (high-risk, high-reward) or Product B (safe, moderate return). A market research firm offers a study for $20,000.</p>
+<p><strong>Payoff table (in $thousands):</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: center;">Hot Market</th>
+<th style="text-align: center;">Cold Market</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Product A</td>
+<td style="text-align: center;">$500</td>
+<td style="text-align: center;">−$200</td>
+</tr>
+<tr>
+<td style="text-align: left;">Product B</td>
+<td style="text-align: center;">$150</td>
+<td style="text-align: center;">$100</td>
+</tr>
+<tr>
+<td style="text-align: left;">Prior Probability</td>
+<td style="text-align: center;">0.40</td>
+<td style="text-align: center;">0.60</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Market research likelihoods:</strong></p>
+<p><span class="math display">\[P(\text{Positive report} \mid \text{Hot Market}) = 0.7 \qquad P(\text{Positive report} \mid \text{Cold Market}) = 0.2\]</span></p>
+<p><strong>(a)</strong> Apply all four decision criteria (Maximin, Maximax, Maximum Likelihood, Bayes’ Rule).</p>
+<p><strong>(b)</strong> Calculate the EVPI.</p>
+<p><strong>(c)</strong> Compute the posterior probabilities given a Positive and a Negative market report.</p>
+<p><strong>(d)</strong> Determine the optimal policy with experimentation and the EVE.</p>
+<p><strong>(e)</strong> Should TechStart pay for the market research? Justify.</p>
+<p><strong>(f)</strong> Draw the complete decision tree and verify your answer using backward induction.</p>
+<hr />
+<h3 id="exercise-2-sensitivity-analysis-goferbroke">✍ Exercise 2: Sensitivity Analysis (Goferbroke)</h3>
+<p>Return to the Goferbroke Company problem.</p>
+<p><strong>(a)</strong> At what prior probability of oil, <span class="math inline">\(p\)</span>, does Bayes’ Decision Rule switch from “Sell” to “Drill”? <em>(Hint: set EP(Drill) = EP(Sell) and solve for p.)</em></p>
+<p><strong>(b)</strong> Suppose the cost of the seismic survey increases to $60,000. Would it still be worth conducting? Show your calculation.</p>
+<p><strong>(c)</strong> If the geologist revised the prior probability of oil to 10% (instead of 25%), what would the new EVPI be? Would the seismic survey still pass the EVPI screen?</p>
+<hr />
+<h3 id="exercise-3-quick-concept-checks">✍ Exercise 3: Quick Concept Checks</h3>
+<p><strong>(a)</strong> In your own words, explain the difference between prior and posterior probabilities.</p>
+<p><strong>(b)</strong> Why is the EVPI always ≥ EVE?</p>
+<p><strong>(c)</strong> A decision maker uses the Maximin criterion and another uses Bayes’ Decision Rule. They disagree on the best action. Which one would you follow if you could repeat this exact decision 1,000 times? Why?</p>
+<p><strong>(d)</strong> Can a seismic survey with cost greater than the EVPI ever be worthwhile? Explain.</p>
+<hr />
+<h2 id="key-takeaways">7. Key Takeaways</h2>
+<ol type="1">
+<li><p><strong>Decision analysis</strong> provides a structured framework for making decisions under uncertainty by identifying alternatives, states of nature, and payoffs.</p></li>
+<li><p><strong>Different criteria</strong> (Maximin, Maximax, Maximum Likelihood, Bayes’ Rule) reflect different attitudes toward risk and use of available information.</p></li>
+<li><p><strong>Bayes’ Decision Rule</strong> is the gold standard for expected-value maximizers — it uses all available information (both payoffs and probabilities).</p></li>
+<li><p><strong>EVPI</strong> provides an upper bound on how much we should pay for any information.</p></li>
+<li><p><strong>Bayesian updating</strong> (posterior probabilities) allows us to formally incorporate new evidence into our decision process.</p></li>
+<li><p><strong>Decision trees</strong> provide a powerful visual tool for organizing and solving sequential decision problems using backward induction.</p></li>
+<li><p><strong>EVE</strong> tells us the actual (expected) value of an experiment, which we compare against its cost to decide whether to conduct it.</p></li>
+</ol>
+<hr />
+<p><em>— End of Lecture Notes —</em></p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Decision making under uncertainty, the value of information, Bayesian updating and decision trees: Hillier &amp; Lieberman, §§16.1–16.4 (A Prototype Example; Decision Making without Experimentation; Decision Making with Experimentation; Decision Trees); Taha, Ch. 15 (Decision Analysis and Games).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>The Goferbroke Company example follows the prototype example of Hillier &amp; Lieberman, §16.1, and its continuation in §§16.2–16.4. The classroom framing, discussion prompts and Python implementation are the instructor’s.</li>
+<li>The lab notebook uses NumPy (Harris et al., 2020), pandas (McKinney, 2010) and Matplotlib (Hunter, 2007).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

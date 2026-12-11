@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 5–7: Markov chains – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_DTMC_Session2_nStep.pdf" download>PDF</a> <a class="pill" href="ISYE371_DTMC_Session2_nStep.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="session-2-multi-step-transition-probabilities-a-glimpse-of-the-long-run">Session 2: Multi-Step Transition Probabilities &amp; a Glimpse of the Long Run</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-1">Quick Recap from Session 1</h3>
+<p>We established three building blocks for a DTMC:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Symbol</th>
+<th>What It Captures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State space</td>
+<td><span class="math inline">\(S\)</span></td>
+<td>All possible system states</td>
+</tr>
+<tr>
+<td>One-step transition matrix</td>
+<td><span class="math inline">\(P\)</span></td>
+<td><span class="math inline">\(p_{ij}\)</span> = probability of moving from state <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span> in <em>one</em> step</td>
+</tr>
+<tr>
+<td>Initial distribution</td>
+<td><span class="math inline">\(\pi_0\)</span></td>
+<td>Where the chain starts</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Today’s question:</strong> What if we want to know where the system is <em>two</em> steps from now? Or <em>ten</em>? Or <em>a hundred</em>?</p>
+<hr />
+<h2 id="two-step-probabilities-the-3d-printer-revisited">1 Two-Step Probabilities: The 3D Printer Revisited</h2>
+<h3 id="the-scenario">The Scenario</h3>
+<p>Recall the 3D print farm from Session 1. After every print job, Printer #3 is classified as <strong>Optimal (O)</strong>, <strong>Degraded (D)</strong>, or <strong>Down (X)</strong>. From the maintenance logs, the one-step transition matrix is:</p>
+<p><span class="math display">\[
+P = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}
+\]</span></p>
+<p>where the rows/columns are ordered (O, D, X).</p>
+<p>The printer just finished a job in <strong>Optimal</strong> condition. <strong>What is the probability it will be Down two jobs from now?</strong></p>
+<h3 id="thinking-it-through">Thinking It Through</h3>
+<p>We can’t jump directly from now to two steps ahead — the chain doesn’t give us a “two-step shortcut” by default. But we <em>can</em> break the journey into two one-step pieces.</p>
+<p>To go from Optimal to Down in two steps, the printer must pass through <em>some</em> intermediate state <span class="math inline">\(k\)</span> after the first job. That intermediate state could be anything in <span class="math inline">\(S\)</span>:</p>
+<p><span class="math display">\[
+\text{Optimal} \xrightarrow{\text{job 1}} k \xrightarrow{\text{job 2}} \text{Down}
+\]</span></p>
+<p>where <span class="math inline">\(k \in \{O, D, X\}\)</span>.</p>
+<h3 id="the-calculation">The Calculation</h3>
+<p>By the <strong>law of total probability</strong>, we condition on the intermediate state:</p>
+<p><span class="math display">\[
+P(X_2 = X \mid X_0 = O) = \sum_{k \in S} P(X_1 = k \mid X_0 = O) \cdot P(X_2 = X \mid X_1 = k)
+\]</span></p>
+<p>Working it out path by path:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Step 1: <span class="math inline">\(O \to k\)</span></th>
+<th>Step 2: <span class="math inline">\(k \to X\)</span></th>
+<th>Product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(O \to O \to X\)</span></td>
+<td>0.7</td>
+<td>0.1</td>
+<td>0.070</td>
+</tr>
+<tr>
+<td><span class="math inline">\(O \to D \to X\)</span></td>
+<td>0.2</td>
+<td>0.2</td>
+<td>0.040</td>
+</tr>
+<tr>
+<td><span class="math inline">\(O \to X \to X\)</span></td>
+<td>0.1</td>
+<td>0.5</td>
+<td>0.050</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong>0.160</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>So: even though only 10% of the time the printer goes directly from Optimal to Down in one job, the two-step probability rises to 16% because there are <em>multiple paths</em> through intermediate states.</p>
+<h3 id="why-this-works">Why This Works</h3>
+<p>The key insight is <strong>conditioning on the first step</strong>. The Markov property guarantees that once we know the intermediate state <span class="math inline">\(k\)</span>, the second step depends <em>only</em> on <span class="math inline">\(k\)</span> — not on the original state Optimal. This is exactly what lets us multiply the one-step probabilities.</p>
+<blockquote>
+<p><strong>Two-Step Transition Probability.</strong> <span class="math inline">\(p_{ij}^{(2)} = P(X_2 = j \mid X_0 = i) = \displaystyle\sum_{k \in S} p_{ik} \cdot p_{kj}\)</span></p>
+</blockquote>
+<p>If this formula looks familiar — it should. It’s a <strong>dot product</strong>. Specifically, <span class="math inline">\(p_{ij}^{(2)}\)</span> is the dot product of row <span class="math inline">\(i\)</span> of <span class="math inline">\(P\)</span> with column <span class="math inline">\(j\)</span> of <span class="math inline">\(P\)</span>.</p>
+<hr />
+<h2 id="the-matrix-connection">2 The Matrix Connection</h2>
+<h3 id="from-dot-products-to-matrix-multiplication">From Dot Products to Matrix Multiplication</h3>
+<p>Let’s compute <em>all</em> two-step probabilities, not just <span class="math inline">\(p_{OX}^{(2)}\)</span>.</p>
+<p>For each pair <span class="math inline">\((i, j)\)</span>, we take row <span class="math inline">\(i\)</span> dotted with column <span class="math inline">\(j\)</span>. That’s exactly the definition of <strong>matrix multiplication</strong>:</p>
+<p><span class="math display">\[
+P^{(2)} = P \times P = P^2
+\]</span></p>
+<p>Let’s verify with our 3D printer:</p>
+<p><span class="math display">\[
+P^2 = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix} \times \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}
+\]</span></p>
+<p>Computing row by row:</p>
+<p><strong>Row 1</strong> (starting from Optimal):</p>
+<ul>
+<li><span class="math inline">\(p_{OO}^{(2)} = (0.7)(0.7) + (0.2)(0.3) + (0.1)(0.2) = 0.49 + 0.06 + 0.02 = 0.57\)</span></li>
+<li><span class="math inline">\(p_{OD}^{(2)} = (0.7)(0.2) + (0.2)(0.5) + (0.1)(0.3) = 0.14 + 0.10 + 0.03 = 0.27\)</span></li>
+<li><span class="math inline">\(p_{OX}^{(2)} = (0.7)(0.1) + (0.2)(0.2) + (0.1)(0.5) = 0.07 + 0.04 + 0.05 = 0.16\)</span> ✓ matches!</li>
+</ul>
+<p><strong>Full result:</strong></p>
+<p><span class="math display">\[
+P^2 = \begin{pmatrix} 0.570 &amp; 0.270 &amp; 0.160 \\ 0.400 &amp; 0.370 &amp; 0.230 \\ 0.330 &amp; 0.340 &amp; 0.330 \end{pmatrix}
+\]</span></p>
+<p><strong>Check:</strong> Every row still sums to 1. This isn’t a coincidence — the product of row-stochastic matrices is always row-stochastic.</p>
+<h3 id="reading-the-matrix">Reading the Matrix</h3>
+<p><span class="math inline">\(P^2\)</span> answers <em>every</em> “where will the printer be in 2 jobs?” question simultaneously:</p>
+<ul>
+<li>Starting Optimal: 57% chance of Optimal, 27% Degraded, 16% Down</li>
+<li>Starting Degraded: 40% Optimal, 37% Degraded, 23% Down</li>
+<li>Starting Down: 33% Optimal, 34% Degraded, 33% Down</li>
+</ul>
+<p>Notice something: after just two steps, the <em>starting state matters less</em>. The rows of <span class="math inline">\(P^2\)</span> are more similar to each other than the rows of <span class="math inline">\(P\)</span>. We’ll come back to this.</p>
+<hr />
+<h2 id="the-general-case-n-step-transition-probabilities">3 The General Case: <span class="math inline">\(n\)</span>-Step Transition Probabilities</h2>
+<h3 id="extending-the-idea">Extending the Idea</h3>
+<p>The same conditioning argument works for any number of steps. To go from state <span class="math inline">\(i\)</span> to state <span class="math inline">\(j\)</span> in <span class="math inline">\(n\)</span> steps, we can break the journey at <em>any</em> intermediate point <span class="math inline">\(m\)</span> (where <span class="math inline">\(0 &lt; m &lt; n\)</span>):</p>
+<p><span class="math display">\[
+p_{ij}^{(n)} = \sum_{k \in S} p_{ik}^{(m)} \cdot p_{kj}^{(n-m)}
+\]</span></p>
+<p>This is the <strong>Chapman-Kolmogorov equation</strong>.</p>
+<blockquote>
+<p><strong>Chapman-Kolmogorov Equation.</strong> For any <span class="math inline">\(0 &lt; m &lt; n\)</span>: <span class="math display">\[P^{(n)} = P^{(m)} \cdot P^{(n-m)}\]</span> or equivalently: <span class="math inline">\(p_{ij}^{(n)} = \displaystyle\sum_{k \in S} p_{ik}^{(m)} \cdot p_{kj}^{(n-m)}\)</span></p>
+</blockquote>
+<p><strong>Special case:</strong> Setting <span class="math inline">\(m = 1\)</span> and applying repeatedly:</p>
+<p><span class="math display">\[
+P^{(n)} = P^{(1)} \cdot P^{(n-1)} = P \cdot P^{(n-1)} = \underbrace{P \cdot P \cdot \ldots \cdot P}_{n \text{ times}} = P^n
+\]</span></p>
+<p>This is beautiful: <strong>to find the <span class="math inline">\(n\)</span>-step transition probabilities, just raise <span class="math inline">\(P\)</span> to the <span class="math inline">\(n\)</span>-th power.</strong></p>
+<h3 id="why-chapman-kolmogorov-is-more-than-just-pn">Why Chapman-Kolmogorov is More Than Just “<span class="math inline">\(P^n\)</span>”</h3>
+<p>You might wonder: if the answer is always <span class="math inline">\(P^n\)</span>, why bother with the general equation? Two reasons:</p>
+<ol type="1">
+<li><p><strong>Computational efficiency.</strong> To compute <span class="math inline">\(P^{100}\)</span>, you don’t need 99 multiplications. By Chapman-Kolmogorov: <span class="math inline">\(P^{100} = P^{50} \cdot P^{50}\)</span>, so compute <span class="math inline">\(P^{50}\)</span> first, then square it. Similarly, <span class="math inline">\(P^{50} = P^{25} \cdot P^{25}\)</span>. This is called <strong>repeated squaring</strong> and it’s how computers actually do it.</p></li>
+<li><p><strong>Conceptual power.</strong> The equation lets you break a long journey at <em>any</em> intermediate time and reason about the chain’s behavior in stages. This flexibility is critical for proofs and more advanced analysis.</p></li>
+</ol>
+<hr />
+<h2 id="computing-pn-in-practice">4 Computing <span class="math inline">\(P^n\)</span> in Practice</h2>
+<h3 id="by-hand-no-thanks.">By Hand? No Thanks.</h3>
+<p>For a <span class="math inline">\(3 \times 3\)</span> matrix, computing <span class="math inline">\(P^2\)</span> by hand is manageable (we just did it). <span class="math inline">\(P^3\)</span>? Tedious. <span class="math inline">\(P^{10}\)</span>? Forget about it.</p>
+<p>This is a job for a computer. See the accompanying <strong>Google Colab notebook</strong> where we:</p>
+<ul>
+<li>Compute <span class="math inline">\(P^n\)</span> for any <span class="math inline">\(n\)</span> with one line of NumPy code</li>
+<li>Verify our hand calculations</li>
+<li>Visualize how transition probabilities evolve as <span class="math inline">\(n\)</span> grows</li>
+<li>Experiment with different starting matrices</li>
+</ul>
+<p><strong>Key Python idea</strong> (preview):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> np.array([[<span class="fl">0.7</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>],</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>              [<span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.2</span>],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>              [<span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>]])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>P_n <span class="op">=</span> np.linalg.matrix_power(P, n)</span></code></pre></div>
+<p>That’s it. One function call. The math is deep; the code is simple.</p>
+<hr />
+<h2 id="what-happens-when-n-gets-big">5 What Happens When <span class="math inline">\(n\)</span> Gets Big?</h2>
+<p>This is the most important question of today’s session. We’ll explore it through four examples — three with convergence to a balanced equilibrium, and one where the behavior is fundamentally different.</p>
+<h3 id="example-1-3d-printer-long-run-behavior">Example 1: 3D Printer Long-Run Behavior</h3>
+<p>Let’s compute <span class="math inline">\(P^n\)</span> for increasing values of <span class="math inline">\(n\)</span> and watch what happens:</p>
+<p><span class="math display">\[
+P^5 \approx \begin{pmatrix} 0.474 &amp; 0.313 &amp; 0.213 \\ 0.458 &amp; 0.319 &amp; 0.222 \\ 0.449 &amp; 0.322 &amp; 0.229 \end{pmatrix}
+\]</span></p>
+<p><span class="math display">\[
+P^{10} \approx \begin{pmatrix} 0.4636 &amp; 0.3170 &amp; 0.2194 \\ 0.4633 &amp; 0.3171 &amp; 0.2196 \\ 0.4631 &amp; 0.3172 &amp; 0.2197 \end{pmatrix}
+\]</span></p>
+<p><span class="math display">\[
+P^{20} \approx \begin{pmatrix} 0.4634 &amp; 0.3171 &amp; 0.2195 \\ 0.4634 &amp; 0.3171 &amp; 0.2195 \\ 0.4634 &amp; 0.3171 &amp; 0.2195 \end{pmatrix}
+\]</span></p>
+<p>The rows are <strong>converging to the same vector</strong>: approximately <span class="math inline">\((0.463, 0.317, 0.220)\)</span>.</p>
+<h3 id="example-2-chronic-disease-progression">Example 2: Chronic Disease Progression</h3>
+<p>Recall the diabetes patient model from Session 1 with states Well-Controlled (W), Moderate (M), Severe (S), Hospitalized (H):</p>
+<p><span class="math display">\[
+P = \begin{pmatrix} 0.80 &amp; 0.15 &amp; 0.04 &amp; 0.01 \\ 0.30 &amp; 0.45 &amp; 0.20 &amp; 0.05 \\ 0.05 &amp; 0.25 &amp; 0.50 &amp; 0.20 \\ 0.01 &amp; 0.04 &amp; 0.25 &amp; 0.70 \end{pmatrix}
+\]</span></p>
+<p>Computing <span class="math inline">\(P^{50}\)</span>:</p>
+<p><span class="math display">\[
+P^{50} \approx \begin{pmatrix} 0.384 &amp; 0.215 &amp; 0.211 &amp; 0.190 \\ 0.384 &amp; 0.215 &amp; 0.211 &amp; 0.190 \\ 0.384 &amp; 0.215 &amp; 0.211 &amp; 0.190 \\ 0.384 &amp; 0.215 &amp; 0.211 &amp; 0.190 \end{pmatrix}
+\]</span></p>
+<p>Same phenomenon: identical rows. <strong>No matter what health state the patient starts in, after enough months the long-run probabilities are the same.</strong></p>
+<h3 id="example-3-ride-share-driver">Example 3: Ride-Share Driver</h3>
+<p>From Session 1, the ride-share driver in Chicago transitions between <strong>Surge (S)</strong>, <strong>Normal (N)</strong>, and <strong>Quiet (Q)</strong> zones after each trip. Suppose from her trip logs:</p>
+<p><span class="math display">\[
+P = \begin{pmatrix} 0.5 &amp; 0.4 &amp; 0.1 \\ 0.2 &amp; 0.5 &amp; 0.3 \\ 0.1 &amp; 0.3 &amp; 0.6 \end{pmatrix}
+\]</span></p>
+<p>After many trips (<span class="math inline">\(P^{30}\)</span>):</p>
+<p><span class="math display">\[
+P^{30} \approx \begin{pmatrix} 0.234 &amp; 0.404 &amp; 0.362 \\ 0.234 &amp; 0.404 &amp; 0.362 \\ 0.234 &amp; 0.404 &amp; 0.362 \end{pmatrix}
+\]</span></p>
+<p>Long-run zone distribution: about 23.4% Surge, 40.4% Normal, 36.2% Quiet — regardless of where the driver starts her shift. A driver could use this to estimate long-run earnings: if Surge pays $25/trip, Normal $15/trip, and Quiet $8/trip, the long-run average is approximately <span class="math inline">\(0.234(25) + 0.404(15) + 0.362(8) = \$14.81\)</span> per trip.</p>
+<h3 id="the-pattern-so-far">The Pattern (So Far)</h3>
+<p>In all three examples, the same thing happens:</p>
+<ol type="1">
+<li><strong>The rows of <span class="math inline">\(P^n\)</span> become increasingly similar</strong> as <span class="math inline">\(n\)</span> grows</li>
+<li><strong>They converge to a common row vector</strong> <span class="math inline">\(\pi = (\pi_1, \pi_2, \ldots, \pi_m)\)</span></li>
+<li><strong>The starting state stops mattering</strong> — the chain “forgets” where it began</li>
+</ol>
+<p>This vector <span class="math inline">\(\pi\)</span> is called the <strong>steady-state distribution</strong> (or stationary distribution, or equilibrium distribution).</p>
+<blockquote>
+<p><strong>Steady-State Distribution (Preview).</strong> A probability vector <span class="math inline">\(\pi\)</span> such that: <span class="math display">\[\pi = \pi P \quad \text{and} \quad \sum_j \pi_j = 1\]</span> Meaning: if the chain’s state distribution is <span class="math inline">\(\pi\)</span> at some time, it stays <span class="math inline">\(\pi\)</span> forever. The system has reached equilibrium.</p>
+</blockquote>
+<h3 id="what-the-steady-state-tells-us">What the Steady State Tells Us</h3>
+<p>For the 3D printer, <span class="math inline">\(\pi \approx (0.463, 0.317, 0.220)\)</span> means:</p>
+<ul>
+<li><strong>In the long run, the printer is in Optimal condition about 46.3% of jobs</strong> — regardless of its initial condition</li>
+<li>The print farm manager can plan: expect the printer to need major repair (Down state) about 22.0% of the time</li>
+<li>If a job costs $5 in materials when Optimal, $8 when Degraded (rework, slower speed), and $20 when Down (failed print + repair), the long-run average cost per job is approximately: <span class="math inline">\(0.463(5) + 0.317(8) + 0.220(20) = \$9.25\)</span></li>
+</ul>
+<h3 id="example-4-employee-career-trajectory-a-different-long-run-story">Example 4: Employee Career Trajectory — A Different Long-Run Story</h3>
+<p>Now consider the employee career model from Session 1 with states Junior (J), Senior (S), Manager (M), Departed (X):</p>
+<p><span class="math display">\[
+P = \begin{pmatrix} 0.50 &amp; 0.30 &amp; 0.00 &amp; 0.20 \\ 0.00 &amp; 0.60 &amp; 0.15 &amp; 0.25 \\ 0.00 &amp; 0.05 &amp; 0.70 &amp; 0.25 \\ 0.00 &amp; 0.00 &amp; 0.00 &amp; 1.00 \end{pmatrix}
+\]</span></p>
+<p>Let’s see what happens as <span class="math inline">\(n\)</span> grows:</p>
+<p><span class="math display">\[
+P^{10} \approx \begin{pmatrix} 0.001 &amp; 0.024 &amp; 0.043 &amp; 0.933 \\ 0.000 &amp; 0.016 &amp; 0.040 &amp; 0.944 \\ 0.000 &amp; 0.013 &amp; 0.043 &amp; 0.944 \\ 0.000 &amp; 0.000 &amp; 0.000 &amp; 1.000 \end{pmatrix}
+\]</span></p>
+<p><span class="math display">\[
+P^{30} \approx \begin{pmatrix} 0.000 &amp; 0.000 &amp; 0.001 &amp; 0.999 \\ 0.000 &amp; 0.000 &amp; 0.001 &amp; 0.999 \\ 0.000 &amp; 0.000 &amp; 0.001 &amp; 0.999 \\ 0.000 &amp; 0.000 &amp; 0.000 &amp; 1.000 \end{pmatrix}
+\]</span></p>
+<p><span class="math display">\[
+P^{50} \approx \begin{pmatrix} 0 &amp; 0 &amp; 0 &amp; 1 \\ 0 &amp; 0 &amp; 0 &amp; 1 \\ 0 &amp; 0 &amp; 0 &amp; 1 \\ 0 &amp; 0 &amp; 0 &amp; 1 \end{pmatrix}
+\]</span></p>
+<p><strong>This is fundamentally different.</strong> The rows still converge to the same vector, but that vector is <span class="math inline">\((0, 0, 0, 1)\)</span> — every employee eventually ends up in the absorbing state <strong>Departed</strong>. The chain doesn’t settle into a balanced mix of states; it gets <em>absorbed</em>.</p>
+<p><strong>Why?</strong> Departed has <span class="math inline">\(p_{XX} = 1\)</span> — once entered, the chain stays there forever. Since every other state has a nonzero probability of eventually reaching Departed (directly or through intermediate states), the chain is guaranteed to be absorbed in the long run. The “steady state” here is not a distribution over all states — it’s <strong>certainty</strong> of being in the absorbing state.</p>
+<p><strong>HR interpretation:</strong> Given enough time, every employee will eventually leave the company. The interesting questions are not <em>whether</em> they leave, but <em>how long</em> it takes and <em>which path they follow</em>. After 10 years, roughly 93–94% of employees have departed depending on starting role. These are questions about <strong>absorption times</strong> and <strong>absorption probabilities</strong> — topics we’ll cover in a later session.</p>
+<h3 id="summary-of-long-run-behaviors">Summary of Long-Run Behaviors</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Chain Type</th>
+<th>Long-Run Behavior</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No absorbing states, all states communicate</td>
+<td>Rows of <span class="math inline">\(P^n\)</span> converge to <span class="math inline">\(\pi &gt; 0\)</span></td>
+<td>3D printer, diabetes, ride-share</td>
+</tr>
+<tr>
+<td>Has absorbing state(s), all other states can reach it</td>
+<td>Rows of <span class="math inline">\(P^n\)</span> converge to <span class="math inline">\((0, \ldots, 0, 1, \ldots)\)</span> concentrated on absorbing states</td>
+<td>Employee career</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both types “converge,” but the interpretation is completely different. In the first, the system reaches a <em>dynamic equilibrium</em> — it keeps moving but with stable long-run frequencies. In the second, the system eventually <em>stops moving</em>.</p>
+<h3 id="questions-to-think-about-for-next-session">Questions to Think About (For Next Session)</h3>
+<ul>
+<li>Does the steady-state <span class="math inline">\(\pi\)</span> <em>always</em> exist?</li>
+<li>Does it always converge <em>regardless of starting state</em>?</li>
+<li>How do we compute <span class="math inline">\(\pi\)</span> <em>without</em> raising <span class="math inline">\(P\)</span> to a huge power?</li>
+<li>What conditions on the chain guarantee convergence?</li>
+</ul>
+<p>These are the questions we’ll answer in <strong>Session 3</strong> when we formally study steady-state behavior and solve <span class="math inline">\(\pi P = \pi\)</span> directly.</p>
+<hr />
+<h2 id="summary">Summary</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Key Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two-step probability <span class="math inline">\(p_{ij}^{(2)}\)</span></td>
+<td>Condition on the intermediate state; sum over all paths</td>
+</tr>
+<tr>
+<td>Matrix form</td>
+<td><span class="math inline">\(P^{(2)} = P^2\)</span> — matrix multiplication does the conditioning automatically</td>
+</tr>
+<tr>
+<td>Chapman-Kolmogorov</td>
+<td><span class="math inline">\(P^{(n)} = P^{(m)} \cdot P^{(n-m)}\)</span> — break the journey at any intermediate time</td>
+</tr>
+<tr>
+<td><span class="math inline">\(n\)</span>-step matrix</td>
+<td><span class="math inline">\(P^{(n)} = P^n\)</span> — just raise the matrix to the <span class="math inline">\(n\)</span>-th power</td>
+</tr>
+<tr>
+<td>Computational tool</td>
+<td><code>np.linalg.matrix_power(P, n)</code> — one line in Python</td>
+</tr>
+<tr>
+<td>Long-run: no absorbing states</td>
+<td>Rows of <span class="math inline">\(P^n\)</span> converge to steady-state distribution <span class="math inline">\(\pi\)</span></td>
+</tr>
+<tr>
+<td>Long-run: with absorbing state</td>
+<td>Rows of <span class="math inline">\(P^n\)</span> converge to certainty of absorption</td>
+</tr>
+<tr>
+<td>Steady-state (preview)</td>
+<td><span class="math inline">\(\pi P = \pi\)</span> — the distribution that the chain “settles into”</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Coming Next (Session 3):</strong> Formal treatment of steady-state distributions. Solving <span class="math inline">\(\pi P = \pi\)</span> analytically. Conditions for convergence (irreducibility, aperiodicity). State classification: transient vs. recurrent states, communicating classes. Absorption probabilities and expected absorption times.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>n-step transition probabilities: Hillier &amp; Lieberman, §28.3 (Chapman-Kolmogorov Equations); Taha, Ch. 16 (Markov Chains).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Matrix computations in the notebook use NumPy (Harris et al., 2020).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 5–7: Markov chains – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_DTMC_Session4_FirstPassage_Absorption.pdf" download>PDF</a> <a class="pill" href="ISYE371_DTMC_Session4_FirstPassage_Absorption.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="session-4-first-passage-and-absorption-analysis">Session 4: First Passage and Absorption Analysis</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-3">Quick Recap from Session 3</h3>
+<p>Last session, we answered the question <em>where does the chain end up in the long run?</em> by computing the steady-state distribution <span class="math inline">\(\pi\)</span> and using it to calculate long-run costs and mean return times.</p>
+<p>For the 3D printer we found <span class="math inline">\(\pi \approx (0.463,\ 0.317,\ 0.220)\)</span>, meaning the printer is Optimal about 46% of the time in the long run. We also noted that <span class="math inline">\(m_j = 1/\pi_j\)</span> gives the mean time to return to state <span class="math inline">\(j\)</span>.</p>
+<p>But for the <strong>employee career model</strong>, the chain doesn’t reach a balanced equilibrium — it eventually gets absorbed into “Departed.” We flagged that the interesting questions there are not <em>where does the chain end up</em> (we know: absorbed) but rather <em>how long until it gets there</em> and <em>into which absorbing state?</em></p>
+<p><strong>Today’s agenda:</strong> 1. <em>When will the chain first reach a given state?</em> → <strong>Mean First Passage Time</strong> 2. <em>How long until absorption, and which absorbing state?</em> → <strong>Absorption Analysis</strong></p>
+<hr />
+<h2 id="mean-first-passage-time">1 Mean First Passage Time</h2>
+<h3 id="starting-with-an-example">1.1 Starting with an Example</h3>
+<p>The 3D printer’s transition matrix from Session 1:</p>
+<p><span class="math display">\[P = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix} \qquad S = \{O,\ D,\ X\}\]</span></p>
+<p>The print farm manager knows the printer is currently in <strong>Optimal</strong> condition. She wants to plan a maintenance window and asks: <strong>on average, how many jobs until the printer first goes Down?</strong></p>
+<p>This is not a long-run frequency question — it is a question about the <em>first</em> time a specific state is reached.</p>
+<p>Let <span class="math inline">\(m_{OX}\)</span> = expected number of jobs to first reach Down, starting from Optimal. Let <span class="math inline">\(m_{DX}\)</span> = expected jobs from Degraded to Down.</p>
+<p>We find <span class="math inline">\(m_{OX}\)</span> by thinking carefully about what happens on the <strong>very first job</strong>:</p>
+<ul>
+<li>With probability 0.1, the printer goes <strong>directly to Down</strong> → the journey took exactly 1 job. Done.</li>
+<li>With probability 0.7, the printer <strong>stays Optimal</strong> → 1 job has passed, but we’re still in Optimal and still need <span class="math inline">\(m_{OX}\)</span> more jobs on average.</li>
+<li>With probability 0.2, the printer moves to <strong>Degraded</strong> → 1 job has passed, and now we need <span class="math inline">\(m_{DX}\)</span> more jobs on average.</li>
+</ul>
+<p>Combining all three branches (each contributes the 1 job just taken, plus any remaining expected journey):</p>
+<p><span class="math display">\[m_{OX} = 0.1 \cdot 1 + 0.7 \cdot (1 + m_{OX}) + 0.2 \cdot (1 + m_{DX})\]</span></p>
+<p>Expanding and simplifying:</p>
+<p><span class="math display">\[m_{OX} = 1 + 0.7\, m_{OX} + 0.2\, m_{DX}\]</span></p>
+<p>The same argument from Degraded (where going to Down means 1 job and we’re done, so only the non-Down branches survive):</p>
+<p><span class="math display">\[m_{DX} = 1 + 0.3\, m_{OX} + 0.5\, m_{DX}\]</span></p>
+<p><strong>Solving.</strong> From the second equation:</p>
+<p><span class="math display">\[0.5\, m_{DX} = 1 + 0.3\, m_{OX} \implies m_{DX} = 2 + 0.6\, m_{OX}\]</span></p>
+<p>Substituting into the first:</p>
+<p><span class="math display">\[m_{OX} = 1 + 0.7\, m_{OX} + 0.2(2 + 0.6\, m_{OX}) = 1.4 + 0.82\, m_{OX}\]</span> <span class="math display">\[0.18\, m_{OX} = 1.4 \implies \boxed{m_{OX} \approx 7.78 \text{ jobs}}\]</span></p>
+<p>And: <span class="math inline">\(m_{DX} = 2 + 0.6 \times 7.78 \approx 6.67\)</span> jobs.</p>
+<p><strong>Interpretation:</strong> A printer in Optimal condition takes nearly 8 jobs on average before its first Down event — even though the direct one-step probability <span class="math inline">\(p_{OX} = 0.1\)</span> seems small. The multiple indirect paths through Degraded and back add up to a lot of expected time. A printer already in Degraded condition is closer to failure at about 6.7 jobs.</p>
+<h3 id="the-general-setup">1.2 The General Setup</h3>
+<p>The reasoning above generalizes to any target state <span class="math inline">\(j\)</span> in any chain. For each starting state <span class="math inline">\(i \neq j\)</span>, we condition on the first step: one step is always paid, and then we account for where we might land and the remaining expected journey from there.</p>
+<blockquote>
+<p><strong>Mean First Passage Time Equations.</strong> Fix a target state <span class="math inline">\(j\)</span>. For every other state <span class="math inline">\(i \neq j\)</span>: <span class="math display">\[m_{ij} = 1 + \sum_{k \neq j} p_{ik} \cdot m_{kj}\]</span></p>
+<p>This is a system of linear equations — one equation per starting state <span class="math inline">\(i\)</span> — solved simultaneously. The target <span class="math inline">\(j\)</span> does not appear in the sum because stepping directly into <span class="math inline">\(j\)</span> ends the journey with no additional steps needed.</p>
+</blockquote>
+<p>To find first passage times to a different target, set up and solve a new system. The Colab notebook automates this using the <span class="math inline">\(Z\)</span>-matrix method, which computes the entire MFPT table in one step.</p>
+<h3 id="mean-recurrence-time">1.3 Mean Recurrence Time</h3>
+<p>What if the chain is already <em>in</em> state <span class="math inline">\(i\)</span> — how long until it <em>returns</em> to <span class="math inline">\(i\)</span>?</p>
+<p>We know from Session 3 that <span class="math inline">\(m_{ii} = 1/\pi_i\)</span>. Now we can see why this must be true. If the chain visits state <span class="math inline">\(i\)</span> a fraction <span class="math inline">\(\pi_i\)</span> of all steps in the long run, it must return to <span class="math inline">\(i\)</span> on average every <span class="math inline">\(1/\pi_i\)</span> steps — otherwise the long-run frequency couldn’t work out. The first passage perspective and the steady-state perspective are telling the same story.</p>
+<p><strong>3D Printer:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th><span class="math inline">\(\pi_j\)</span></th>
+<th>Mean recurrence time <span class="math inline">\(m_{jj}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal</td>
+<td>0.463</td>
+<td><span class="math inline">\(1/0.463 \approx 2.16\)</span> jobs</td>
+</tr>
+<tr>
+<td>Degraded</td>
+<td>0.317</td>
+<td><span class="math inline">\(1/0.317 \approx 3.15\)</span> jobs</td>
+</tr>
+<tr>
+<td>Down</td>
+<td>0.220</td>
+<td><span class="math inline">\(1/0.220 \approx 4.55\)</span> jobs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Optimal is visited most often (highest <span class="math inline">\(\pi\)</span>) so it returns fastest. Down is visited least often, so there are about 4–5 jobs between consecutive Down events on average.</p>
+<hr />
+<h2 id="absorption-analysis">2 Absorption Analysis</h2>
+<h3 id="shifting-the-question">2.1 Shifting the Question</h3>
+<p>Now we return to chains with <strong>absorbing states</strong> — states that, once entered, are never left. The chain will eventually be absorbed; that much is certain. But two practical questions remain open:</p>
+<ul>
+<li><strong>How many steps</strong> does the journey through the transient states take?</li>
+<li><strong>Which absorbing state</strong> does the chain end up in when there are multiple?</li>
+</ul>
+<p>We work through the <strong>Gambler’s Ruin</strong> — a small, concrete example that illustrates every idea.</p>
+<h3 id="the-gamblers-ruin-setup">2.2 The Gambler’s Ruin: Setup</h3>
+<p>A gambler enters a casino with <strong>$2</strong>. She plays a simple game each round:</p>
+<ul>
+<li>Win $1 with probability <span class="math inline">\(p = 0.4\)</span></li>
+<li>Lose $1 with probability <span class="math inline">\(q = 0.6\)</span></li>
+</ul>
+<p>The game ends when she reaches <strong>$0</strong> (broke) or <strong>$4</strong> (goal — she walks away). Her wealth {0, 1, 2, 3, 4} is the state space. States $0 and $4 are <strong>absorbing</strong>; states $1, $2, $3 are <strong>transient</strong>.</p>
+<p><span class="math display">\[\$0 \xleftarrow{0.6} \$1 \underset{0.6}{\stackrel{0.4}{\rightleftharpoons}} \$2 \underset{0.6}{\stackrel{0.4}{\rightleftharpoons}} \$3 \xrightarrow{0.4} \$4\]</span></p>
+<h3 id="how-long-does-the-game-last-building-the-equations">2.3 How Long Does the Game Last? — Building the Equations</h3>
+<p>Let <span class="math inline">\(t_1\)</span>, <span class="math inline">\(t_2\)</span>, <span class="math inline">\(t_3\)</span> be the expected total rounds until the game ends, starting from $1, $2, $3 respectively.</p>
+<p>We build the equation for each state by conditioning on the first round — the same logic we used for the printer. One round always passes first; then we add the expected remaining time from wherever we land.</p>
+<p><strong>From $1:</strong> - With prob 0.4 → move to $2. One round passes, then <span class="math inline">\(t_2\)</span> more expected rounds. - With prob 0.6 → move to $0 (absorbed). Game over — exactly 1 round total.</p>
+<p><span class="math display">\[t_1 = 0.4 \cdot (1 + t_2) + 0.6 \cdot (1) = 1 + 0.4\, t_2\]</span></p>
+<p><strong>From $2:</strong> - With prob 0.4 → move to $3. One round passes, then <span class="math inline">\(t_3\)</span> more. - With prob 0.6 → move to $1. One round passes, then <span class="math inline">\(t_1\)</span> more. - (No direct absorption from $2 in one step — she can only reach $0 or $4 after at least two more rounds from here.)</p>
+<p><span class="math display">\[t_2 = 0.4 \cdot (1 + t_3) + 0.6 \cdot (1 + t_1) = 1 + 0.4\, t_3 + 0.6\, t_1\]</span></p>
+<p><strong>From $3:</strong> - With prob 0.4 → move to $4 (absorbed). Game over — exactly 1 round. - With prob 0.6 → move to $2. One round passes, then <span class="math inline">\(t_2\)</span> more.</p>
+<p><span class="math display">\[t_3 = 0.4 \cdot (1) + 0.6 \cdot (1 + t_2) = 1 + 0.6\, t_2\]</span></p>
+<h3 id="solving-the-system">2.4 Solving the System</h3>
+<p>We now have three equations in three unknowns. From the first and third equations:</p>
+<p><span class="math display">\[t_1 = 1 + 0.4\, t_2 \qquad \text{and} \qquad t_3 = 1 + 0.6\, t_2\]</span></p>
+<p>Substitute both into the equation for <span class="math inline">\(t_2\)</span>:</p>
+<p><span class="math display">\[t_2 = 1 + 0.4\,(1 + 0.6\, t_2) + 0.6\,(1 + 0.4\, t_2)\]</span> <span class="math display">\[t_2 = 1 + 0.4 + 0.24\, t_2 + 0.6 + 0.24\, t_2\]</span> <span class="math display">\[t_2 = 2 + 0.48\, t_2\]</span> <span class="math display">\[0.52\, t_2 = 2 \implies \boxed{t_2 = \frac{2}{0.52} \approx 3.85 \text{ rounds}}\]</span></p>
+<p>Then back-substituting: <span class="math display">\[t_1 = 1 + 0.4(3.85) \approx 2.54 \text{ rounds}, \qquad t_3 = 1 + 0.6(3.85) \approx 3.31 \text{ rounds}\]</span></p>
+<p><strong>Interpretation:</strong> Starting with $2, the game lasts about 3–4 rounds on average. Starting at $1 ends fastest because the gambler is just one loss away from $0; starting at $3 also ends relatively quickly because she is one win away from $4.</p>
+<h3 id="the-fundamental-matrix-and-why-it-agrees">2.5 The Fundamental Matrix — and Why It Agrees</h3>
+<p>The hand calculation works cleanly here because the chain is small. For larger chains, we would not want to solve a growing system by hand for each question. The <strong>fundamental matrix</strong> packages all of this into a single formula — and it gives <em>exactly the same answer</em>.</p>
+<p>We extract the transitions <strong>among transient states only</strong> into the submatrix <span class="math inline">\(Q\)</span>:</p>
+<p><span class="math display">\[Q = \begin{pmatrix} 0 &amp; 0.4 &amp; 0 \\ 0.6 &amp; 0 &amp; 0.4 \\ 0 &amp; 0.6 &amp; 0 \end{pmatrix}\]</span></p>
+<p>Rows and columns correspond to transient states $1, $2, $3. Each entry <span class="math inline">\(q_{ij}\)</span> is the probability of stepping from transient state <span class="math inline">\(i\)</span> to transient state <span class="math inline">\(j\)</span> in one round. Notice that <span class="math inline">\(Q\)</span> captures <em>only</em> moves that stay within the transient states — the exits to $0 and $4 are handled separately in <span class="math inline">\(R\)</span>.</p>
+<p>The <strong>fundamental matrix</strong> is:</p>
+<p><span class="math display">\[N = (I - Q)^{-1} = \begin{pmatrix} 1.4615 &amp; 0.7692 &amp; 0.3077 \\ 1.1538 &amp; 1.9231 &amp; 0.7692 \\ 0.6923 &amp; 1.1538 &amp; 1.4615 \end{pmatrix}\]</span></p>
+<p><strong>What does each entry mean?</strong> Entry <span class="math inline">\(n_{ij}\)</span> is the <strong>expected number of times the chain visits transient state <span class="math inline">\(j\)</span> before being absorbed, starting from transient state <span class="math inline">\(i\)</span>.</strong></p>
+<p>Starting from $2 (row 2), the gambler expects to visit: - $1 a total of 1.1538 times - $2 a total of 1.9231 times (she returns to $2 multiple times during the game) - $3 a total of 0.7692 times</p>
+<p>She bounces around among the three states repeatedly before the game finally ends. The row sum gives the total expected number of rounds:</p>
+<p><span class="math display">\[t_2 = 1.1538 + 1.9231 + 0.7692 = \mathbf{3.8461} \text{ rounds}\]</span></p>
+<p>This matches our hand calculation of <span class="math inline">\(t_2 = 2/0.52 \approx 3.8462\)</span> — <strong>they are the same answer</strong>, to within rounding. The full table:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Starting State</th>
+<th>Expected visits to $1</th>
+<th>Expected visits to $2</th>
+<th>Expected visits to $3</th>
+<th><strong>Total rounds</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1</td>
+<td>1.4615</td>
+<td>0.7692</td>
+<td>0.3077</td>
+<td><strong>2.5385</strong></td>
+</tr>
+<tr>
+<td>$2</td>
+<td>1.1538</td>
+<td>1.9231</td>
+<td>0.7692</td>
+<td><strong>3.8462</strong></td>
+</tr>
+<tr>
+<td>$3</td>
+<td>0.6923</td>
+<td>1.1538</td>
+<td>1.4615</td>
+<td><strong>3.3077</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-the-hand-calculation-and-the-fundamental-matrix-always-agree">2.6 Why the Hand Calculation and the Fundamental Matrix Always Agree</h3>
+<p>This is worth understanding at a deeper level, because it reveals what the fundamental matrix is <em>doing</em>.</p>
+<p>The hand calculation sets up the system:</p>
+<p><span class="math display">\[t_i = 1 + \sum_{j \,\in\, \text{transient}} q_{ij}\, t_j\]</span></p>
+<p>In matrix form, this is <span class="math inline">\(\mathbf{t} = \mathbf{1} + Q\,\mathbf{t}\)</span>, which rearranges to:</p>
+<p><span class="math display">\[(I - Q)\,\mathbf{t} = \mathbf{1} \implies \mathbf{t} = (I - Q)^{-1}\,\mathbf{1} = N\,\mathbf{1}\]</span></p>
+<p>The hand calculation <em>is</em> the fundamental matrix — written out equation by equation. Solving the linear system by hand and inverting <span class="math inline">\((I - Q)\)</span> are two ways of solving <strong>the exact same equation</strong>. The fundamental matrix is not a different method; it is the same method executed in one compact operation. For a 3-state chain, both are manageable. For a 30-state chain, only the matrix approach is practical.</p>
+<blockquote>
+<p><strong>A common source of confusion:</strong> A student might wonder why the entries of <span class="math inline">\(N\)</span> — the expected <em>visit counts</em> — differ from the absorption times <span class="math inline">\(t_i\)</span>. They are not the same thing. <span class="math inline">\(n_{ij}\)</span> counts expected visits to state <span class="math inline">\(j\)</span>. The absorption time <span class="math inline">\(t_i\)</span> is the sum of <em>all</em> expected visits, across all transient states: <span class="math inline">\(t_i = \sum_j n_{ij}\)</span>. Each visit to any transient state costs one round. Adding up all expected visits gives total expected rounds.</p>
+</blockquote>
+<blockquote>
+<p><strong>Mathematical Summary — Fundamental Matrix.</strong> Collect transient-to-transient transition probabilities into <span class="math inline">\(Q\)</span>. The fundamental matrix is: <span class="math display">\[N = (I - Q)^{-1}\]</span> Entry <span class="math inline">\(n_{ij}\)</span> = expected number of visits to transient state <span class="math inline">\(j\)</span> before absorption, starting from <span class="math inline">\(i\)</span>.</p>
+<p>Mean time to absorption from each starting state: <span class="math display">\[\mathbf{t} = N\,\mathbf{1} \quad \text{(sum each row of } N \text{)}\]</span></p>
+<p>This is equivalent to solving <span class="math inline">\(\mathbf{t} = \mathbf{1} + Q\,\mathbf{t}\)</span> — the same system the hand calculation builds equation by equation.</p>
+</blockquote>
+<h3 id="which-absorbing-state">2.7 Which Absorbing State?</h3>
+<p>The game ends in either <strong>$0 (broke)</strong> or <strong>$4 (goal)</strong>. Starting with $2, which outcome is more likely?</p>
+<p>We collect the transient-to-absorbing transition probabilities into the submatrix <span class="math inline">\(R\)</span>:</p>
+<p><span class="math display">\[R = \begin{pmatrix} 0.6 &amp; 0 \\ 0 &amp; 0 \\ 0 &amp; 0.4 \end{pmatrix}\]</span></p>
+<p>Rows correspond to transient states $1, $2, $3; columns to absorbing states $0 and $4. Entry <span class="math inline">\(r_{ik}\)</span> is the probability of stepping <em>directly</em> from transient state <span class="math inline">\(i\)</span> into absorbing state <span class="math inline">\(k\)</span> in one round. From $1, the gambler goes broke (to $0) with probability 0.6. From $2, she cannot reach either boundary in one step, so the entire row is zero. From $3, she reaches $4 with probability 0.4.</p>
+<p>The <strong>absorption probability matrix</strong> <span class="math inline">\(B = N \cdot R\)</span> captures the long-run fate:</p>
+<p><span class="math display">\[B = \begin{pmatrix} 1.4615 &amp; 0.7692 &amp; 0.3077 \\ 1.1538 &amp; 1.9231 &amp; 0.7692 \\ 0.6923 &amp; 1.1538 &amp; 1.4615 \end{pmatrix} \begin{pmatrix} 0.6 &amp; 0 \\ 0 &amp; 0 \\ 0 &amp; 0.4 \end{pmatrix} = \begin{pmatrix} 0.8769 &amp; 0.1231 \\ 0.6923 &amp; 0.3077 \\ 0.4154 &amp; 0.5846 \end{pmatrix}\]</span></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Starting State</th>
+<th>P(Broke, $0)</th>
+<th>P(Goal, $4)</th>
+<th>Row sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1</td>
+<td>0.8769</td>
+<td>0.1231</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>$2</td>
+<td><strong>0.6923</strong></td>
+<td><strong>0.3077</strong></td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>$3</td>
+<td>0.4154</td>
+<td>0.5846</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Interpretation:</strong> Starting with $2, the gambler faces a <strong>69% chance of going broke</strong> and only a <strong>31% chance of reaching her $4 goal</strong>. The unfavorable odds (<span class="math inline">\(p = 0.4 &lt; 0.5\)</span>) create a systematic downward drift that makes ruin much more likely than success, even from the midpoint. Starting from $3, the situation reverses — she now has a 58% chance of reaching the goal.</p>
+<p><strong>Why does <span class="math inline">\(B = NR\)</span> work?</strong> The matrix <span class="math inline">\(N\)</span> accumulates all the expected visits to each transient state. The matrix <span class="math inline">\(R\)</span> records the probability of each transient state being the <em>last stop</em> before absorption into each absorbing state. Multiplying <span class="math inline">\(N \cdot R\)</span> weights every possible transient state by how often the chain passes through it and how often that state leads to each absorbing state — giving the overall probability of each final outcome.</p>
+<p>Every row of <span class="math inline">\(B\)</span> sums to exactly 1 — the chain is guaranteed to eventually be absorbed into <em>some</em> state.</p>
+<blockquote>
+<p><strong>Mathematical Summary — Absorption Probabilities.</strong> <span class="math display">\[B = N \cdot R\]</span> Entry <span class="math inline">\(b_{ik}\)</span> = probability of being absorbed into absorbing state <span class="math inline">\(k\)</span>, starting from transient state <span class="math inline">\(i\)</span>. Every row of <span class="math inline">\(B\)</span> sums to 1.</p>
+</blockquote>
+<h3 id="the-canonical-form-putting-it-all-together">2.8 The Canonical Form: Putting It All Together</h3>
+<p>The submatrices <span class="math inline">\(Q\)</span> and <span class="math inline">\(R\)</span> come from writing the full transition matrix in <strong>canonical form</strong> — transient states grouped first, absorbing states last:</p>
+<p><span class="math display">\[P = \begin{pmatrix} Q &amp; R \\ 0 &amp; I \end{pmatrix}\]</span></p>
+<p>The bottom-left block of zeros says absorbing states never return to transient states. The bottom-right identity <span class="math inline">\(I\)</span> says absorbing states stay in themselves. The entire absorption analysis depends only on <span class="math inline">\(Q\)</span> and <span class="math inline">\(R\)</span>:</p>
+<ol type="1">
+<li>Compute <span class="math inline">\(N = (I - Q)^{-1}\)</span> — one matrix inversion</li>
+<li>Compute <span class="math inline">\(\mathbf{t} = N\mathbf{1}\)</span> — row sums of <span class="math inline">\(N\)</span> → mean absorption times</li>
+<li>Compute <span class="math inline">\(B = NR\)</span> — one matrix product → absorption probabilities</li>
+</ol>
+<hr />
+<h2 id="applied-example-machine-reliability">3 Applied Example: Machine Reliability</h2>
+<h3 id="setup">Setup</h3>
+<p>A production machine moves through <strong>Good (G)</strong>, <strong>Degraded (D)</strong>, and <strong>Failed (F)</strong>. Failed is absorbing — once it fails, it leaves service.</p>
+<p>From maintenance records: - Good stays Good with prob 0.9, degrades with prob 0.1, cannot fail directly - Degraded recovers to Good with prob 0.2, stays Degraded with prob 0.5, fails with prob 0.3</p>
+<p><span class="math display">\[Q = \begin{pmatrix} 0.9 &amp; 0.1 \\ 0.2 &amp; 0.5 \end{pmatrix} \qquad R = \begin{pmatrix} 0.0 \\ 0.3 \end{pmatrix}\]</span></p>
+<h3 id="how-long-until-failure">How Long Until Failure?</h3>
+<p>Let <span class="math inline">\(t_G\)</span> and <span class="math inline">\(t_D\)</span> = expected periods until failure from Good and Degraded.</p>
+<p>Conditioning on the first step, as we have done throughout:</p>
+<p><span class="math display">\[t_G = 1 + 0.9\, t_G + 0.1\, t_D\]</span> <span class="math display">\[t_D = 1 + 0.2\, t_G + 0.5\, t_D\]</span></p>
+<p>From the second: <span class="math inline">\(0.5\, t_D = 1 + 0.2\, t_G \implies t_D = 2 + 0.4\, t_G\)</span></p>
+<p>Substituting into the first: <span class="math display">\[t_G = 1 + 0.9\, t_G + 0.1(2 + 0.4\, t_G) = 1.2 + 0.94\, t_G\]</span> <span class="math display">\[0.06\, t_G = 1.2 \implies \boxed{t_G = 20 \text{ periods}}, \quad t_D = 2 + 0.4(20) = \boxed{10 \text{ periods}}\]</span></p>
+<p><strong>Engineering interpretation:</strong> A machine starting in Good condition has an expected service life of <strong>20 periods</strong>. One already Degraded has only <strong>10 periods</strong> of expected life remaining. Restoring a Degraded machine to Good — through maintenance — doubles its remaining life. This is the quantitative foundation for preventive maintenance scheduling.</p>
+<p>The fundamental matrix <span class="math inline">\(N = (I - Q)^{-1}\)</span> gives additional detail:</p>
+<p><span class="math display">\[N \approx \begin{pmatrix} 16.67 &amp; 3.33 \\ 6.67 &amp; 3.33 \end{pmatrix}\]</span></p>
+<p>Starting from Good: the machine spends an expected <strong>16.67 periods in Good condition</strong> and <strong>3.33 periods Degraded</strong> before failure — 83% of its life in Good condition. Starting from Degraded: only 6.67 of the expected 10 remaining periods are in Good condition.</p>
+<hr />
+<h2 id="summary">4 Summary</h2>
+<h3 id="two-types-of-how-long-questions">Two Types of “How Long?” Questions</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Tool</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ergodic chain: first visit to state <span class="math inline">\(j\)</span></td>
+<td>MFPT equations</td>
+<td>Condition on first step; solve linear system</td>
+</tr>
+<tr>
+<td>Ergodic chain: return to same state <span class="math inline">\(i\)</span></td>
+<td>Mean recurrence time</td>
+<td><span class="math inline">\(m_{ii} = 1/\pi_i\)</span></td>
+</tr>
+<tr>
+<td>Absorbing chain: time until absorbed</td>
+<td>Fundamental matrix</td>
+<td><span class="math inline">\(t_i\)</span> = row <span class="math inline">\(i\)</span> sum of <span class="math inline">\(N = (I-Q)^{-1}\)</span></td>
+</tr>
+<tr>
+<td>Absorbing chain: which absorbing state</td>
+<td>Absorption probabilities</td>
+<td><span class="math inline">\(b_{ik}\)</span> = entry <span class="math inline">\((i,k)\)</span> of <span class="math inline">\(B = NR\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-by-step-procedure-for-absorbing-chains">Step-by-Step Procedure for Absorbing Chains</h3>
+<ol type="1">
+<li>Identify transient and absorbing states</li>
+<li>Write transition matrix in canonical form: group transient states first</li>
+<li>Extract <span class="math inline">\(Q\)</span> (transient-to-transient) and <span class="math inline">\(R\)</span> (transient-to-absorbing)</li>
+<li>Compute <span class="math inline">\(N = (I - Q)^{-1}\)</span></li>
+<li>Mean absorption times: sum each row of <span class="math inline">\(N\)</span> → vector <span class="math inline">\(\mathbf{t}\)</span></li>
+<li>Absorption probabilities: multiply <span class="math inline">\(N \times R\)</span> → matrix <span class="math inline">\(B\)</span></li>
+</ol>
+<blockquote>
+<p><strong>Colab Notebook:</strong> See <code>ISYE371_DTMC_Session4_Colab.ipynb</code> for Python implementations — MFPT via the <span class="math inline">\(Z\)</span> matrix, full absorption analysis, the Gambler’s Ruin, machine reliability scenario comparison, Monte Carlo verification, and practice problem starters.</p>
+</blockquote>
+<blockquote>
+<p><strong>Coming Next (Session 5):</strong> Applications of Markov chains — queueing models, inventory management, and healthcare decision modeling.</p>
+</blockquote>
+<hr />
+<h2 id="practice-problems">Practice Problems</h2>
+<p><strong>Problem 1.</strong> For the 3D printer chain:</p>
+<p><span class="math display">\[P = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}\]</span></p>
+<ol type="a">
+<li>Set up and solve the MFPT equations for <span class="math inline">\(m_{XO}\)</span>: starting from Down, how many jobs on average until the printer first returns to Optimal?<br />
+</li>
+<li>Compute the full MFPT matrix in the Colab notebook and interpret <span class="math inline">\(m_{XD}\)</span>.</li>
+</ol>
+<p><strong>Problem 2.</strong> A patient’s monthly health state follows this chain: Well-Controlled (W), Moderate (M), and Failed (F), where F is absorbing.</p>
+<p><span class="math display">\[Q = \begin{pmatrix} 0.80 &amp; 0.15 \\ 0.30 &amp; 0.50 \end{pmatrix}, \qquad R = \begin{pmatrix} 0.05 \\ 0.20 \end{pmatrix}\]</span></p>
+<ol type="a">
+<li>Set up and solve the absorption time equations by hand for <span class="math inline">\(t_W\)</span> and <span class="math inline">\(t_M\)</span>.<br />
+</li>
+<li>Compute <span class="math inline">\(N = (I - Q)^{-1}\)</span> in the Colab notebook and verify your hand-calculated answers.<br />
+(c) What does each entry of <span class="math inline">\(N\)</span> tell a care coordinator about patient trajectories?</li>
+</ol>
+<p><strong>Problem 3.</strong> Extend the Gambler’s Ruin to <strong>goal = $5</strong>, with <span class="math inline">\(p = 0.4\)</span> and starting wealth $2.</p>
+<ol type="a">
+<li>Write out <span class="math inline">\(Q\)</span> and <span class="math inline">\(R\)</span> for transient states $1, $2, $3, $4 and absorbing states $0, $5.<br />
+</li>
+<li>Compute <span class="math inline">\(N\)</span>, <span class="math inline">\(\mathbf{t}\)</span>, and <span class="math inline">\(B\)</span> using the Colab notebook.<br />
+(c) Compare the ruin probability starting at $2 under goal = $4 vs. goal = $5. What does this tell a gambler about setting ambitious goals under unfavorable odds?</li>
+</ol>
+<p><strong>Problem 4.</strong> A hospital tracks daily patient status: Stable (A), Improving (B), Critical (C) as transient states, and Discharged (D) and Deceased (E) as absorbing states.</p>
+<p><span class="math display">\[Q = \begin{pmatrix} 0.60 &amp; 0.25 &amp; 0.10 \\ 0.10 &amp; 0.65 &amp; 0.05 \\ 0.20 &amp; 0.15 &amp; 0.55 \end{pmatrix}, \qquad R = \begin{pmatrix} 0.05 &amp; 0.00 \\ 0.20 &amp; 0.00 \\ 0.05 &amp; 0.05 \end{pmatrix}\]</span></p>
+<ol type="a">
+<li>Compute <span class="math inline">\(N\)</span>, <span class="math inline">\(\mathbf{t}\)</span>, and <span class="math inline">\(B\)</span> using the Colab notebook.<br />
+</li>
+<li>Starting from Critical: what is the expected hospital stay length, and what is the probability of being discharged vs. deceased?<br />
+(c) A new treatment changes <span class="math inline">\(p_{CB}\)</span> from 0.15 to 0.30 (with <span class="math inline">\(p_{CA}\)</span> decreasing from 0.20 to 0.05). Recompute the expected stay length from Critical and quantify the improvement.</li>
+</ol>
+<p><em>Verify all numerical answers using the Colab notebook.</em></p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>First passage times and absorbing states: Hillier &amp; Lieberman, §28.6 (First Passage Times) and §28.7 (Absorbing States); Taha, Ch. 16 (Markov Chains).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Matrix computations in the notebook use NumPy (Harris et al., 2020).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 10–11: Markov decision processes – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_MDP_Session4_Advanced.pdf" download>PDF</a> <a class="pill" href="ISYE371_MDP_Session4_Advanced.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="mdp-session-4-linear-programming-and-the-bridge-to-reinforcement-learning">MDP Session 4: Linear Programming and the Bridge to Reinforcement Learning</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="recap-the-mdp-journey-so-far">Recap: The MDP Journey So Far</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Session</th>
+<th>Key Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session 1</td>
+<td>MDP = Markov chain + decisions; policy evaluation</td>
+</tr>
+<tr>
+<td>Session 2</td>
+<td>Finite horizon → backward induction (DP)</td>
+</tr>
+<tr>
+<td>Session 3</td>
+<td>Infinite horizon → stationary policies, policy iteration, value iteration</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Today:</strong> Two advanced topics to close the MDP module: 1. <strong>Linear programming formulation</strong> — solve MDPs using LP (connecting to your optimization coursework) 2. <strong>From MDP to Reinforcement Learning</strong> — what happens when the model is unknown?</p>
+<hr />
+<h2 id="part-i-linear-programming-formulation-of-mdps">Part I: Linear Programming Formulation of MDPs</h2>
+<h3 id="motivation-why-lp">1 Motivation: Why LP?</h3>
+<p>We’ve learned three methods for solving infinite-horizon MDPs. Why add a fourth?</p>
+<ol type="1">
+<li><strong>Unification:</strong> LP is the universal language of optimization. Expressing MDPs as LPs connects this course to your optimization background.</li>
+<li><strong>Flexibility:</strong> LP formulations make it easy to add <strong>constraints</strong> — for example, “the machine must be maintained at least 30% of the time” or “the driver must relocate at most twice per day.”</li>
+<li><strong>Scalability:</strong> LP solvers are highly optimized and can handle large problems efficiently.</li>
+<li><strong>Duality:</strong> The LP dual provides economic interpretations (shadow prices, reduced costs) that give additional insight.</li>
+</ol>
+<h3 id="the-discounted-reward-lp">2 The Discounted-Reward LP</h3>
+<p>We want to find the optimal policy for an infinite-horizon discounted MDP.</p>
+<p><strong>Recall the Bellman optimality equation:</strong></p>
+<p><span class="math display">\[V^*(s) = \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_j p_{sj}(a) \cdot V^*(j) \right], \quad \forall s \in S\]</span></p>
+<p>It turns out that finding <span class="math inline">\(V^*\)</span> is equivalent to solving the following LP:</p>
+<h3 id="the-primal-lp">2.1 The Primal LP</h3>
+<p><span class="math display">\[\min \sum_{s \in S} V(s)\]</span></p>
+<p>subject to:</p>
+<p><span class="math display">\[V(s) \geq r(s, a) + \gamma \sum_{j \in S} p_{sj}(a) \cdot V(j), \quad \forall s \in S, \; \forall a \in A(s)\]</span></p>
+<p><strong>Decision variables:</strong> <span class="math inline">\(V(s)\)</span> for each state <span class="math inline">\(s\)</span>.</p>
+<p><strong>What’s happening here?</strong> - Each constraint says: “the value of state <span class="math inline">\(s\)</span> must be at least as good as taking action <span class="math inline">\(a\)</span> and then following the optimal policy.” - The minimization pushes each <span class="math inline">\(V(s)\)</span> <em>down</em> until at least one constraint (the best action) is binding. - At optimality, <span class="math inline">\(V(s) = V^*(s)\)</span> and the binding constraint at each state reveals the optimal action.</p>
+<h3 id="understanding-the-constraints">2.2 Understanding the Constraints</h3>
+<p>For the 3D printer MDP (<span class="math inline">\(\gamma = 0.9\)</span>), the LP has: - <strong>Variables:</strong> <span class="math inline">\(V(O)\)</span>, <span class="math inline">\(V(D)\)</span>, <span class="math inline">\(V(X)\)</span> — 3 variables - <strong>Constraints:</strong> 3 states × 3 actions = 9 constraints</p>
+<p><span class="math display">\[V(O) \geq 100 + 0.9[0.7 V(O) + 0.2 V(D) + 0.1 V(X)] \quad (\text{O, DN})\]</span> <span class="math display">\[V(O) \geq 50 + 0.9[0.9 V(O) + 0.1 V(D)] \quad (\text{O, PM})\]</span> <span class="math display">\[V(O) \geq -100 + 0.9[0.95 V(O) + 0.05 V(D)] \quad (\text{O, MR})\]</span></p>
+<p><span class="math display">\[V(D) \geq 60 + 0.9[0.3 V(O) + 0.5 V(D) + 0.2 V(X)] \quad (\text{D, DN})\]</span></p>
+<p>…and so on for all 9 state-action pairs.</p>
+<h3 id="reading-the-optimal-policy-from-the-lp-solution">2.3 Reading the Optimal Policy from the LP Solution</h3>
+<p>At the optimal LP solution: - For each state <span class="math inline">\(s\)</span>, exactly one constraint is <strong>tight</strong> (binding, holds with equality) - The action in that binding constraint is the optimal action <span class="math inline">\(\delta^*(s)\)</span></p>
+<blockquote>
+<p><strong>💡 Intuition:</strong> The LP “tries” all actions simultaneously through the constraints and selects the best one by making it the only tight constraint at each state.</p>
+</blockquote>
+<h3 id="the-dual-lp-and-occupation-measures">3 The Dual LP and Occupation Measures</h3>
+<p>The LP dual provides an alternative — and equally informative — view.</p>
+<h3 id="the-dual-lp">3.1 The Dual LP</h3>
+<p><span class="math display">\[\max \sum_{s \in S} \sum_{a \in A(s)} r(s, a) \cdot x(s, a)\]</span></p>
+<p>subject to:</p>
+<p><span class="math display">\[\sum_{a \in A(s)} x(s, a) - \gamma \sum_{s&#39; \in S} \sum_{a \in A(s&#39;)} p_{s&#39;j}(a) \cdot x(s&#39;, a) = \alpha(s), \quad \forall s \in S\]</span></p>
+<p><span class="math display">\[x(s, a) \geq 0, \quad \forall s, a\]</span></p>
+<p>where <span class="math inline">\(\alpha(s)\)</span> is the initial state distribution (e.g., <span class="math inline">\(\alpha(s) = 1/|S|\)</span> uniform).</p>
+<h3 id="interpreting-the-dual-variables">3.2 Interpreting the Dual Variables</h3>
+<p>The dual variable <span class="math inline">\(x(s, a)\)</span> represents the <strong>expected discounted frequency</strong> of being in state <span class="math inline">\(s\)</span> and taking action <span class="math inline">\(a\)</span>. It’s called an <strong>occupation measure</strong> — it measures how much “time” the system spends in each state-action pair.</p>
+<p><strong>Extracting the optimal policy from the dual:</strong></p>
+<p><span class="math display">\[\delta^*(s) = \arg\max_{a \in A(s)} x^*(s, a)\]</span></p>
+<p>Or equivalently, the probability of choosing action <span class="math inline">\(a\)</span> in state <span class="math inline">\(s\)</span> is:</p>
+<p><span class="math display">\[P(\text{action } a \mid \text{state } s) = \frac{x^*(s, a)}{\sum_{a&#39;} x^*(s, a&#39;)}\]</span></p>
+<blockquote>
+<p><strong>Key insight:</strong> The dual naturally gives a <strong>randomized policy</strong> (probability distribution over actions). If <span class="math inline">\(x^*(s, a)\)</span> concentrates on a single action for each <span class="math inline">\(s\)</span>, the optimal policy is deterministic. (For discounted MDPs with finite state/action spaces, this is always the case.)</p>
+</blockquote>
+<h3 id="adding-constraints-the-power-of-the-lp-formulation">4 Adding Constraints: The Power of the LP Formulation</h3>
+<p>The LP formulation shines when we need to add <strong>side constraints</strong> — restrictions that the other methods can’t handle easily.</p>
+<p><strong>Example: Maintenance budget constraint.</strong></p>
+<p>Suppose the makerspace has a policy: “Preventive maintenance must be performed on at least 20% of all jobs.”</p>
+<p>In the dual LP, this is simply an extra constraint:</p>
+<p><span class="math display">\[\sum_{s} x(s, \text{PM}) \geq 0.20 \cdot \sum_{s} \sum_{a} x(s, a)\]</span></p>
+<p><strong>Example: Relocate limit for ride-share driver.</strong></p>
+<p>“The driver must not relocate more than 30% of all trips”:</p>
+<p><span class="math display">\[\sum_{s} x(s, \text{Relocate}) \leq 0.30 \cdot \sum_{s} \sum_{a} x(s, a)\]</span></p>
+<p>These constraints are trivial to add to the LP but would be very difficult to incorporate into policy iteration or value iteration.</p>
+<h3 id="worked-example-3d-printer-via-lp">5 Worked Example: 3D Printer via LP</h3>
+<p><em>(The full implementation is in the Colab notebook using <code>scipy.optimize.linprog</code>.)</em></p>
+<p><strong>Summary of results</strong> (for <span class="math inline">\(\gamma = 0.9\)</span>): - LP optimal $V^* = $ same as value iteration and policy iteration - Binding constraints reveal: DN is optimal in all states - Adding a “PM at least 20% of the time” constraint changes the optimal policy</p>
+<hr />
+<h2 id="part-ii-from-mdps-to-reinforcement-learning">Part II: From MDPs to Reinforcement Learning</h2>
+<h3 id="what-changes-when-the-model-is-unknown">6 What Changes When the Model Is Unknown?</h3>
+<p>In everything we’ve done so far, we <strong>knew</strong> the transition probabilities <span class="math inline">\(p_{sj}(a)\)</span> and rewards <span class="math inline">\(r(s, a)\)</span>. But in many real situations, we don’t:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>MDP (Known Model)</th>
+<th>RL (Unknown Model)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transition probabilities given</td>
+<td>Must learn from experience</td>
+</tr>
+<tr>
+<td>Rewards specified in advance</td>
+<td>Discovered by trying actions</td>
+</tr>
+<tr>
+<td>Plan before acting</td>
+<td>Learn by acting</td>
+</tr>
+<tr>
+<td>Solve equations (LP, PI, VI)</td>
+<td>Explore and exploit</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Reinforcement Learning (RL)</strong> is the framework for solving MDPs when the model is unknown. The agent learns optimal behavior by <em>interacting with the environment</em> — taking actions, observing rewards and state transitions, and gradually improving its strategy.</p>
+</blockquote>
+<h3 id="the-rl-framework">7 The RL Framework</h3>
+<p>An RL agent interacts with an environment in a loop:</p>
+<pre><code>At each time step t:
+  1. Agent observes current state s_t
+  2. Agent chooses action a_t
+  3. Environment returns:
+     - Reward r_t = r(s_t, a_t)
+     - Next state s_{t+1} ~ P(·|s_t, a_t)
+  4. Agent updates its strategy based on this experience</code></pre>
+<p>This is exactly the MDP setup, but the agent doesn’t know <span class="math inline">\(P\)</span> or <span class="math inline">\(r\)</span> in advance — it must learn them.</p>
+<h3 id="key-rl-concepts">8 Key RL Concepts</h3>
+<h3 id="exploration-vs.-exploitation">8.1 Exploration vs. Exploitation</h3>
+<p>The central dilemma in RL:</p>
+<ul>
+<li><strong>Exploitation:</strong> Use the currently best-known action to maximize immediate reward</li>
+<li><strong>Exploration:</strong> Try new or uncertain actions to learn more about the environment</li>
+</ul>
+<p><strong>Analogy:</strong> The ride-share driver knows that Surge zones pay well (exploit). But should she try a new neighborhood she hasn’t visited? It might have even higher demand, or it might be dead (explore).</p>
+<blockquote>
+<p><strong>The exploration-exploitation trade-off doesn’t exist in MDPs</strong> — because we know the model, we can compute the optimal policy without experimentation. This is the fundamental difference.</p>
+</blockquote>
+<h3 id="model-free-vs.-model-based-rl">8.2 Model-Free vs. Model-Based RL</h3>
+<p><strong>Model-based RL:</strong> First estimate the transition probabilities and rewards from data, then solve the estimated MDP using methods we’ve learned (PI, VI, LP).</p>
+<p><strong>Model-free RL:</strong> Skip the model estimation entirely. Learn the value function or policy directly from experience. This is where the famous algorithms live:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>What It Learns</th>
+<th>Key Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q-Learning</strong></td>
+<td><span class="math inline">\(Q(s, a)\)</span> values directly</td>
+<td>Update toward observed reward + best next value</td>
+</tr>
+<tr>
+<td><strong>SARSA</strong></td>
+<td><span class="math inline">\(Q(s, a)\)</span> values</td>
+<td>Update using the action actually taken</td>
+</tr>
+<tr>
+<td><strong>Policy Gradient</strong></td>
+<td>Policy parameters</td>
+<td>Increase probability of actions that led to high reward</td>
+</tr>
+<tr>
+<td><strong>Actor-Critic</strong></td>
+<td>Both value function and policy</td>
+<td>Combines value-based and policy-based</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="q-learning-the-bridge-from-mdp-to-rl">8.3 Q-Learning: The Bridge from MDP to RL</h3>
+<p>Q-Learning is perhaps the clearest bridge between what we’ve studied and RL. Recall from value iteration:</p>
+<p><span class="math display">\[V^*(s) = \max_a Q^*(s, a), \quad \text{where } Q^*(s, a) = r(s, a) + \gamma \sum_j p_{sj}(a) V^*(j)\]</span></p>
+<p>Value iteration computes <span class="math inline">\(Q^*(s, a)\)</span> using the <em>known</em> transition probabilities.</p>
+<p><strong>Q-Learning does the same thing, but without knowing <span class="math inline">\(P\)</span>:</strong></p>
+<p><span class="math display">\[Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha \left[ r_t + \gamma \max_{a&#39;} Q(s_{t+1}, a&#39;) - Q(s_t, a_t) \right]\]</span></p>
+<p>where <span class="math inline">\(\alpha\)</span> is a learning rate. Instead of summing over all possible next states (which requires knowing <span class="math inline">\(P\)</span>), Q-Learning uses the <em>actual</em> next state observed. Over many episodes, the sample average converges to the true expectation.</p>
+<blockquote>
+<p><strong>💡 Key Insight:</strong> Q-Learning is “sample-based value iteration.” Each experience <span class="math inline">\((s, a, r, s&#39;)\)</span> provides one data point to update the Q-values, replacing the model-based expectation with a running average.</p>
+</blockquote>
+<h3 id="rl-applications-where-the-ideas-we-learned-come-alive">9 RL Applications: Where the Ideas We Learned Come Alive</h3>
+<h3 id="game-playing-ai">9.1 Game-Playing AI</h3>
+<p><strong>AlphaGo / AlphaZero:</strong> Learned to play Go, Chess, and Shogi at superhuman levels. The game board is the state, moves are actions, and winning/losing is the reward. The MDP is enormous (<span class="math inline">\(\sim 10^{170}\)</span> states in Go), so value iteration and policy iteration are impossible. Deep neural networks approximate <span class="math inline">\(V(s)\)</span> and <span class="math inline">\(\delta(s)\)</span>, trained via RL (self-play).</p>
+<h3 id="robotics">9.2 Robotics</h3>
+<p>A robot learning to walk: joint angles are states, motor torques are actions, staying upright and moving forward is the reward. The physics (transitions) are complex and unknown to the robot — it must learn by trial and error.</p>
+<h3 id="large-language-models-chatgpt-and-claude">9.3 Large Language Models (ChatGPT and Claude)</h3>
+<p><strong>RLHF (Reinforcement Learning from Human Feedback):</strong> The language model generates text (action), receives human ratings (reward), and updates its policy to generate text humans prefer. The “state” is the conversation history. This is how models like ChatGPT and Claude are fine-tuned after initial training.</p>
+<h3 id="operations-research-and-supply-chain">9.4 Operations Research and Supply Chain</h3>
+<ul>
+<li><strong>Inventory management:</strong> RL learns ordering policies when demand distributions are unknown</li>
+<li><strong>Dynamic pricing:</strong> RL learns pricing strategies that maximize revenue in changing markets</li>
+<li><strong>Vehicle routing:</strong> RL finds efficient routes when traffic conditions are stochastic and unknown</li>
+<li><strong>Manufacturing:</strong> RL optimizes production scheduling under uncertain processing times</li>
+</ul>
+<h3 id="from-this-course-to-deep-rl-the-layers">10 From This Course to Deep RL: The Layers</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What’s Known</th>
+<th>Method</th>
+<th>Course Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full MDP</strong></td>
+<td>States, actions, transitions, rewards</td>
+<td>PI, VI, LP</td>
+<td>Sessions 1–4</td>
+</tr>
+<tr>
+<td><strong>Tabular RL</strong></td>
+<td>States, actions, rewards. Transitions unknown</td>
+<td>Q-Learning, SARSA</td>
+<td>Session 4 (today)</td>
+</tr>
+<tr>
+<td><strong>Deep RL</strong></td>
+<td>Nothing known; states may be images/text</td>
+<td>Deep Q-Networks, Policy Gradient</td>
+<td>Graduate courses, AI research</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each layer builds on the previous one: - Deep RL uses the same Bellman equation as value iteration - Q-Learning is value iteration with sampling - Policy gradient methods are connected to policy iteration - The LP dual’s occupation measures appear in inverse RL</p>
+<blockquote>
+<p><strong>You now understand the mathematical foundation of all modern RL.</strong> The concepts of states, actions, policies, value functions, and the Bellman equation carry through unchanged — what changes is how we compute or approximate them.</p>
+</blockquote>
+<hr />
+<h2 id="summary">11 Summary</h2>
+<h3 id="the-mdp-module-complete-picture">The MDP Module: Complete Picture</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Core Idea</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MDP Definition</td>
+<td>Markov chain + decisions</td>
+<td>Five components <span class="math inline">\((S, A, P, R, T)\)</span></td>
+</tr>
+<tr>
+<td>Finite Horizon</td>
+<td>Plan for <span class="math inline">\(N\)</span> stages</td>
+<td>Backward induction (DP)</td>
+</tr>
+<tr>
+<td>Infinite Horizon</td>
+<td>Stationary optimal policy</td>
+<td>PI, VI, Enumeration</td>
+</tr>
+<tr>
+<td>LP Formulation</td>
+<td>MDP as optimization</td>
+<td>Primal: min <span class="math inline">\(V\)</span>; Dual: max occupancy</td>
+</tr>
+<tr>
+<td>Constrained MDP</td>
+<td>Side constraints on policy</td>
+<td>LP dual + extra constraints</td>
+</tr>
+<tr>
+<td>Reinforcement Learning</td>
+<td>Unknown model</td>
+<td>Q-Learning, Policy Gradient, Deep RL</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-you-can-do-now">What You Can Do Now</h3>
+<ol type="1">
+<li><strong>Model</strong> a sequential decision problem as an MDP</li>
+<li><strong>Solve</strong> small MDPs by hand and large ones computationally</li>
+<li><strong>Choose</strong> the right method (PI vs. VI vs. LP) based on problem structure</li>
+<li><strong>Add constraints</strong> using the LP formulation</li>
+<li><strong>Understand</strong> how RL extends MDPs to unknown environments</li>
+<li><strong>Connect</strong> course concepts to real AI systems (AlphaGo, ChatGPT, robotics)</li>
+</ol>
+<hr />
+<h2 id="practice-problems">Practice Problems</h2>
+<p><strong>Problem 1: LP Formulation.</strong> For the 2-state MDP (<span class="math inline">\(G, B\)</span> with <span class="math inline">\(a_1, a_2\)</span>), <span class="math inline">\(\gamma = 0.9\)</span>: (a) Write out the primal LP (objective + all constraints). (b) Solve it using the Colab notebook. (c) Identify the binding constraints and extract the optimal policy. (d) Write out the dual LP and solve it. (e) Interpret the dual variables as occupation measures.</p>
+<p><strong>Problem 2: Constrained MDP.</strong> For the 3D printer MDP (<span class="math inline">\(\gamma = 0.9\)</span>): (a) Solve the unconstrained LP. Verify the optimal policy matches our previous results. (b) Add a constraint: “PM must be used at least 25% of the time.” Solve the LP and report the new optimal policy. (c) How much does the objective function decrease due to the constraint? (This is the “price of maintenance compliance.”) (d) Add another constraint: “MR can be used at most 10% of the time.” How does the policy change?</p>
+<p><strong>Problem 3: Q-Learning Simulation.</strong> Using the Colab notebook, run Q-Learning on the ride-share driver MDP (pretend we don’t know the transition probabilities): (a) After 1,000 episodes, what policy does Q-Learning suggest? (b) After 10,000 episodes? (c) Compare the learned Q-values with the true <span class="math inline">\(Q^*\)</span> values computed by value iteration. (d) How does the learning rate <span class="math inline">\(\alpha\)</span> affect convergence speed?</p>
+<p><strong>Problem 4: Connecting the Dots.</strong> In 3–5 sentences each: (a) Explain how the Goferbroke decision analysis problem from the beginning of the course could be modeled as a (trivial) MDP. (b) Explain the relationship between the Markov chain steady-state distribution <span class="math inline">\(\pi\)</span> and the LP dual variables <span class="math inline">\(x(s, a)\)</span>. (c) A classmate says “RL is just MDPs without knowing the answers.” Is this a fair summary? What’s missing?</p>
+<p><strong>Problem 5: Course Reflection.</strong> Think about a system you encounter in your life or senior design project. Model it as an MDP, specifying all five components. Would you solve it as a known MDP or use RL? Why?</p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Linear programming formulations of MDPs and an introduction to reinforcement learning: Hillier &amp; Lieberman, §19.3 (Linear Programming and Optimal Policies); Taha, Ch. 17 (Markovian Decision Process).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Q-learning is due to Watkins and Dayan (1992); the standard introduction to reinforcement learning is Sutton and Barto (2018).</li>
+<li>The notebook solves the linear programs with <code>scipy.optimize.linprog</code> from SciPy (Virtanen et al., 2020).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

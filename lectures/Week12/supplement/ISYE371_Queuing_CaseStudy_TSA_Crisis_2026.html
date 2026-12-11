@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14 TSA case – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../../index.html">Home</a></li><li><a href="../../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../../homework.html">Homework</a></li><li><a href="../../../resources.html">Resources</a></li><li><a href="../../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_CaseStudy_TSA_Crisis_2026.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_CaseStudy_TSA_Crisis_2026.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="in-class-case-discussion-the-2026-tsa-checkpoint-crisis">In-Class Case Discussion: The 2026 TSA Checkpoint Crisis</h2>
+<h3 id="a-queuing-theory-perspective">A Queuing Theory Perspective</h3>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="the-situation-this-is-happening-right-now">The Situation (This Is Happening Right Now)</h2>
+<p>Since February 14, 2026, a partial government shutdown has left TSA officers working without pay. The result is an unprecedented queuing crisis at U.S. airports:</p>
+<ul>
+<li><strong>Wait times exceeding 4 hours</strong> at major hubs (Houston IAH, Atlanta ATL, JFK, LaGuardia) [1, 2, 4]</li>
+<li><strong>Callout rates of 40–50%</strong> at the worst-affected airports; the national callout rate hit a record 11.76% [1, 2]</li>
+<li><strong>Nearly 500 TSA officers have quit</strong> since the shutdown began [1, 5]</li>
+<li>Houston’s George Bush Intercontinental Airport (IAH) normally operates <strong>37 checkpoint lanes</strong> — currently <strong>fewer than half are open</strong> [5, 8]</li>
+<li>TSA’s deputy administrator testified to Congress that these are <strong>“the highest wait times in TSA history”</strong> across the agency’s 24-year existence [2, 4]</li>
+<li>Airports are advising passengers to arrive <strong>4 hours early</strong> for domestic flights (normally 2 hours) [8]</li>
+<li>Some smaller airports face the possibility of <strong>complete checkpoint shutdowns</strong> if staffing drops further [4]</li>
+</ul>
+<p><strong>The response so far:</strong> ICE agents have been deployed to 14 airports to assist with non-specialized tasks (ID checks, crowd control, exit lane monitoring) [1, 4]. Airport employees and airline partners are helping with bin organization and passenger communication [5, 8]. But ICE agents cannot operate X-ray machines or body scanners — the bottleneck tasks [4].</p>
+<hr />
+<h2 id="modeling-the-tsa-checkpoint-as-a-queuing-system">Modeling the TSA Checkpoint as a Queuing System</h2>
+<h3 id="step-1-identify-the-components">Step 1: Identify the Components</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this system</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Customers</strong></td>
+<td>Passengers needing security screening</td>
+</tr>
+<tr>
+<td><strong>Servers</strong></td>
+<td>Screening lanes (each staffed by ~3–5 TSA officers)</td>
+</tr>
+<tr>
+<td><strong>Queue</strong></td>
+<td>The line of passengers waiting to enter a screening lane</td>
+</tr>
+<tr>
+<td><strong>Service process</strong></td>
+<td>ID check → divesting (bins) → X-ray scan of bags → body scanner/metal detector → re-collect belongings</td>
+</tr>
+<tr>
+<td><strong>Arrival process</strong></td>
+<td>Passengers arrive based on flight schedules; bursty during peak departure waves</td>
+</tr>
+<tr>
+<td><strong>Queue discipline</strong></td>
+<td>Mostly FCFS, with priority lanes for PreCheck and CLEAR members</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-2-quantify-with-data">Step 2: Quantify with Data</h3>
+<p>From public sources, we can estimate reasonable parameters:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 39%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Normal operations</th>
+<th>During shutdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screening lanes open (IAH)</td>
+<td>37</td>
+<td>~16</td>
+</tr>
+<tr>
+<td>Throughput per lane</td>
+<td>~150–180 passengers/hr [12]</td>
+<td>~150–180 passengers/hr (same per lane)</td>
+</tr>
+<tr>
+<td>Total screening capacity</td>
+<td>~5,500–6,660 pax/hr</td>
+<td>~2,400–2,880 pax/hr</td>
+</tr>
+<tr>
+<td>Peak arrival rate</td>
+<td>~4,000–5,000 pax/hr</td>
+<td>~4,000–5,000 pax/hr (unchanged)</td>
+</tr>
+<tr>
+<td>Avg service time per passenger</td>
+<td>~20–24 sec (in lane)</td>
+<td>~20–24 sec (same)</td>
+</tr>
+<tr>
+<td>Wait time (typical)</td>
+<td>15–30 min</td>
+<td><strong>60–270 min</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The demand hasn’t changed. Only the supply has.</strong></p>
+<h3 id="step-3-what-kendalls-notation-applies">Step 3: What Kendall’s Notation Applies?</h3>
+<p>The TSA checkpoint is approximately:</p>
+<p><span class="math display">\[M/G/s/K\]</span></p>
+<ul>
+<li><strong>M</strong>: Arrivals are reasonably modeled as Poisson (many independent passengers from many flights)</li>
+<li><strong>G</strong>: Service times are general — they vary significantly (PreCheck is faster; passengers with many bags are slower; random secondary screening adds time)</li>
+<li><strong>s</strong>: Multiple servers (screening lanes) in parallel</li>
+<li><strong>K</strong>: Finite capacity (the physical terminal can only hold so many people)</li>
+</ul>
+<p>For a simplified analysis, we can approximate it as <strong>M/M/s</strong> and examine what happens when <span class="math inline">\(s\)</span> drops dramatically.</p>
+<hr />
+<h2 id="discussion-questions-for-class">Discussion Questions for Class</h2>
+<h3 id="question-1-why-does-halving-the-lanes-more-than-double-the-wait">Question 1: Why does halving the lanes more than double the wait?</h3>
+<p>IAH went from 37 lanes to ~16 (a 57% reduction). But wait times went from ~20 minutes to 240+ minutes — a <strong>12× increase</strong>.</p>
+<p><strong>Use queuing theory to explain this.</strong> Think about the utilization trap:</p>
+<ul>
+<li><strong>Normal:</strong> <span class="math inline">\(\rho = \lambda/(s\mu)\)</span>. If <span class="math inline">\(\lambda = 5{,}000\)</span> pax/hr and <span class="math inline">\(s\mu = 37 \times 160 = 5{,}920\)</span> pax/hr, then <span class="math inline">\(\rho = 0.84\)</span>. Busy but manageable.</li>
+<li><strong>Shutdown:</strong> Same <span class="math inline">\(\lambda = 5{,}000\)</span>, but now <span class="math inline">\(s\mu = 16 \times 160 = 2{,}560\)</span> pax/hr. So <span class="math inline">\(\rho = 1.95\)</span>.</li>
+</ul>
+<p><span class="math inline">\(\rho &gt; 1\)</span>: <strong>the system is unstable.</strong> The queue grows without bound. There is no steady state — the line grows faster than it can be served. This isn’t a “longer wait” problem; it’s a <strong>system failure</strong>.</p>
+<blockquote>
+<p><strong>Key insight for students:</strong> The relationship between capacity reduction and wait time is not linear. A 57% capacity cut doesn’t cause a 57% increase in wait — it causes the system to cross the stability boundary, and queuing theory tells us the consequences are catastrophic.</p>
+</blockquote>
+<h3 id="question-2-why-doesnt-deploying-ice-agents-help-much">Question 2: Why doesn’t deploying ICE agents help much?</h3>
+<p>ICE agents perform non-specialized tasks: ID checks at entrances, guarding exit lanes, crowd control. They <strong>cannot</strong> operate the bottleneck equipment (X-ray machines, body scanners).</p>
+<p><strong>In queuing terms:</strong> The screening checkpoint is a <strong>tandem (series) queue</strong> with multiple stages:</p>
+<pre><code>ID check → Divesting → X-ray + Body Scan → Re-collect belongings
+ (Stage 1)   (Stage 2)      (Stage 3)           (Stage 4)</code></pre>
+<p>The <strong>bottleneck</strong> is Stage 3 — the X-ray and body scanning, which requires trained TSA officers and specialized equipment. Adding capacity at Stage 1 (ID checks) does not increase throughput if Stage 3 is the constraint.</p>
+<p>This is a direct application of the <strong>bottleneck principle</strong>: in a series of queues, the overall throughput is limited by the slowest stage. Adding ICE agents at non-bottleneck stages is like widening a highway on-ramp while leaving the bridge at one lane.</p>
+<h3 id="question-3-why-are-precheck-lines-shorter-but-not-immune">Question 3: Why are PreCheck lines shorter but not immune?</h3>
+<p>TSA PreCheck passengers use separate, dedicated lanes with a faster service process (no shoe removal, no laptop removal, no liquid restrictions) [6, 9]. This is a <strong>priority queue</strong> with a separate, faster server pool.</p>
+<p>But even PreCheck lines are getting longer during the shutdown because:</p>
+<ol type="1">
+<li><strong>Shared staffing pool:</strong> TSA officers assigned to PreCheck lanes may be reassigned to standard lanes when understaffed</li>
+<li><strong>Reduced PreCheck lanes:</strong> Fewer total lanes means fewer PreCheck lanes too</li>
+<li><strong>Increased PreCheck enrollment:</strong> More passengers sign up for PreCheck to escape long lines, increasing <span class="math inline">\(\lambda_{\text{PreCheck}}\)</span></li>
+</ol>
+<p><strong>Queuing insight:</strong> Splitting into PreCheck and standard is a form of <strong>customer class segmentation</strong>. It works well when there’s enough total capacity. When total capacity drops below demand, even the priority class suffers.</p>
+<h3 id="question-4-why-is-houston-iah-so-much-worse-than-houston-hobby">Question 4: Why is Houston IAH so much worse than Houston Hobby?</h3>
+<p>Both airports are in Houston. Hobby is 30 miles south of IAH. But Hobby’s wait times have been significantly shorter [5].</p>
+<p>Reported reason: additional TSA officers sent by the National Deployment Office were disproportionately assigned to Hobby [5].</p>
+<p><strong>Queuing insight:</strong> This is a <strong>resource allocation</strong> problem across a network of queues. Given a fixed number of officers, how should they be distributed across airports (or checkpoints within an airport) to minimize total system-wide waiting?</p>
+<p>This is <em>not</em> as simple as giving more officers to the busier airport. The nonlinear relationship between utilization and wait time means that moving officers from a low-utilization checkpoint to a high-utilization one can produce huge net benefits — or make things worse if both end up near <span class="math inline">\(\rho = 1\)</span>.</p>
+<hr />
+<h2 id="proposals-to-improve-the-situation-a-queuing-theory-toolkit">Proposals to Improve the Situation: A Queuing Theory Toolkit</h2>
+<h3 id="proposal-1-increase-the-number-of-servers-restore-capacity">Proposal 1: Increase the Number of Servers (Restore Capacity)</h3>
+<p><strong>The obvious fix:</strong> Pay the TSA officers so they come back to work. Reopen all 37 lanes at IAH. This is the direct solution — increase <span class="math inline">\(s\)</span> until <span class="math inline">\(\rho &lt; 1\)</span> again. (Note: even if funding is restored, TSA reports it takes 4–6 months to train a new officer [2], so the ~500 who quit cannot be quickly replaced.)</p>
+<p><strong>Queuing model:</strong> For <span class="math inline">\(\lambda = 5{,}000\)</span> pax/hr and <span class="math inline">\(\mu = 160\)</span> pax/hr per lane: - <span class="math inline">\(s = 37\)</span>: <span class="math inline">\(\rho = 0.84\)</span>, system stable, reasonable wait times - <span class="math inline">\(s = 32\)</span>: <span class="math inline">\(\rho = 0.98\)</span>, barely stable, very long waits - <span class="math inline">\(s = 31\)</span>: <span class="math inline">\(\rho = 1.01\)</span>, <strong>unstable</strong> — queues grow forever</p>
+<p>There is a sharp <strong>cliff</strong> around <span class="math inline">\(s = 32\)</span>. The system is highly sensitive to capacity near the stability boundary.</p>
+<h3 id="proposal-2-reduce-the-arrival-rate-demand-management">Proposal 2: Reduce the Arrival Rate (Demand Management)</h3>
+<p>If you can’t increase <span class="math inline">\(s\)</span>, reduce <span class="math inline">\(\lambda\)</span>:</p>
+<ul>
+<li><strong>Staggered arrival times:</strong> Airlines and airports could spread departure schedules more evenly to reduce peak-hour surges. This converts a bursty (non-Poisson) arrival process into a smoother one.</li>
+<li><strong>Appointment-based screening:</strong> Some airports in other countries use reservation systems for security. Passengers book a screening time slot, converting random arrivals into scheduled (deterministic) arrivals. In Kendall’s notation, changing the “A” from M to D dramatically reduces queue length.</li>
+<li><strong>Divert to less-congested airports:</strong> Hobby has shorter lines than IAH. Travelers with flexible itineraries could reroute. This is <strong>load balancing</strong> across a network of queues.</li>
+</ul>
+<h3 id="proposal-3-reduce-the-service-time-speed-up-the-bottleneck">Proposal 3: Reduce the Service Time (Speed Up the Bottleneck)</h3>
+<p>Reduce <span class="math inline">\(1/\mu\)</span> — make each screening faster:</p>
+<ul>
+<li><strong>Automated Screening Lanes (ASLs):</strong> These allow multiple passengers to load bins simultaneously on parallel conveyor belts, with automated return. Bags needing secondary inspection are automatically diverted without stopping the line. ASLs increase throughput per lane from ~150 to potentially 200+ passengers/hr [11, 12].</li>
+<li><strong>CT X-ray technology:</strong> 3D scanning allows passengers to leave electronics and liquids in bags, eliminating the divesting bottleneck. Denver’s new checkpoint uses these [10].</li>
+<li><strong>Expand PreCheck enrollment:</strong> PreCheck passengers have fewer divesting steps, so their <span class="math inline">\(1/\mu\)</span> is smaller. Increasing the fraction of PreCheck travelers effectively reduces the system-wide average service time.</li>
+<li><strong>Biometric identity verification (CLEAR, CAT-2):</strong> Automated facial recognition replaces manual ID checks, reducing Stage 1 time and freeing officers for Stage 3 [6, 10].</li>
+</ul>
+<p><strong>Queuing impact:</strong> Even modest reductions in service time have outsized effects when <span class="math inline">\(\rho\)</span> is near 1. If ASLs increase lane throughput by 20% (from 160 to 192 pax/hr), then 16 lanes can handle <span class="math inline">\(16 \times 192 = 3{,}072\)</span> pax/hr instead of 2,560 — potentially enough to handle off-peak demand.</p>
+<h3 id="proposal-4-pool-resources-consolidation">Proposal 4: Pool Resources (Consolidation)</h3>
+<p>The <strong>pooling effect</strong> from our Session 1 notebook applies directly:</p>
+<ul>
+<li><strong>Consolidate checkpoints:</strong> Instead of operating 3 separate checkpoints at 30% capacity each, close 2 and operate 1 at near-full capacity with all available officers. This is exactly the “one serpentine line” principle.</li>
+<li><strong>Cross-train non-TSA staff:</strong> Airport employees already help with bin organization and passenger communication [8]. If they could be certified for additional tasks (e.g., divesting assistance, document checks), this effectively increases the server pool.</li>
+<li><strong>Flexible lane assignment:</strong> Dynamically convert standard lanes to PreCheck lanes (or vice versa) based on real-time demand in each class.</li>
+</ul>
+<h3 id="proposal-5-redesign-the-queue-discipline">Proposal 5: Redesign the Queue Discipline</h3>
+<ul>
+<li><strong>Virtual queuing:</strong> Instead of physically standing in line, passengers get a place in a virtual queue (via app) and are called when it’s their turn. This doesn’t reduce wait time but transforms the experience — passengers can sit, eat, or shop instead of standing. Airlines in some countries use this approach. (Note: several airports including JFK and Atlanta have suspended online wait time reporting during the crisis, highlighting the lack of real-time queue information [4, 8].)</li>
+<li><strong>Batch processing:</strong> During peak periods, process passengers in batches aligned with flight departures. Passengers on the next departing flight get priority. This is a form of <strong>dynamic priority scheduling</strong>.</li>
+<li><strong>Separate lanes by complexity:</strong> Create express lanes for passengers with no checked bags or minimal carry-ons (low service time), and standard lanes for families or passengers with many items (high service time). This reduces the variance of service times within each lane — the M/D/s effect (lower variance → lower wait).</li>
+</ul>
+<h3 id="proposal-6-private-screening-contractors">Proposal 6: Private Screening Contractors</h3>
+<p>Twenty U.S. airports use private security contractors instead of TSA, and they are <strong>not affected by the shutdown</strong>. San Francisco (SFO) and Kansas City (MCI) are among them. These airports have maintained normal operations throughout the crisis [3].</p>
+<p><strong>Queuing insight:</strong> This is a <strong>redundancy and resilience</strong> strategy. Having a mix of federal and private screeners creates a system that is robust to single points of failure (like government shutdowns). In reliability engineering terms, it’s the difference between a series system (one failure breaks everything) and a parallel system (redundant capacity absorbs failures).</p>
+<hr />
+<h2 id="summary-what-queuing-theory-teaches-us-about-the-tsa-crisis">Summary: What Queuing Theory Teaches Us About the TSA Crisis</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>How it appears in the TSA crisis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stability condition</strong> (<span class="math inline">\(\rho &lt; 1\)</span>)</td>
+<td>Losing half the lanes pushes <span class="math inline">\(\rho\)</span> above 1 — the system breaks</td>
+</tr>
+<tr>
+<td><strong>Nonlinear congestion</strong></td>
+<td>57% capacity cut → 12× wait time increase</td>
+</tr>
+<tr>
+<td><strong>Bottleneck analysis</strong></td>
+<td>X-ray/body scan is the constraint; adding ICE at non-bottleneck stages doesn’t help</td>
+</tr>
+<tr>
+<td><strong>Pooling effect</strong></td>
+<td>Consolidating checkpoints is better than spreading thin</td>
+</tr>
+<tr>
+<td><strong>Priority queues</strong></td>
+<td>PreCheck as a customer class; effective when total capacity is sufficient</td>
+</tr>
+<tr>
+<td><strong>Tandem queues</strong></td>
+<td>Multi-stage screening process; overall throughput limited by slowest stage</td>
+</tr>
+<tr>
+<td><strong>Service time reduction</strong></td>
+<td>ASLs, CT scanners, biometrics reduce <span class="math inline">\(1/\mu\)</span> — outsized impact near <span class="math inline">\(\rho = 1\)</span></td>
+</tr>
+<tr>
+<td><strong>Demand management</strong></td>
+<td>Stagger arrivals, appointment systems → reduce <span class="math inline">\(\lambda\)</span> peaks</td>
+</tr>
+<tr>
+<td><strong>Network optimization</strong></td>
+<td>Allocating officers across airports is a network-of-queues resource allocation problem</td>
+</tr>
+<tr>
+<td><strong>System resilience</strong></td>
+<td>Private contractor airports unaffected — value of redundancy</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>The fundamental lesson:</strong> A queuing system operating near capacity is fragile. When utilization crosses the stability boundary, the system doesn’t degrade gracefully — it collapses. The TSA crisis is a real-time, nationally visible demonstration of this principle.</p>
+</blockquote>
+<hr />
+<h2 id="references">References</h2>
+<ol type="1">
+<li><p><strong>CNN</strong> (March 26, 2026). “ICE agents take bigger role amid long TSA lines at airports.” https://www.cnn.com/2026/03/26/us/tsa-airport-weekend-security-delays</p></li>
+<li><p><strong>NPR</strong> (March 25, 2026). “Travelers are facing the longest TSA wait times in history.” https://www.npr.org/2026/03/25/nx-s1-5760981/tsa-wait-times-lines</p></li>
+<li><p><strong>NPR</strong> (March 21, 2026). “TSA wait times are unpredictable amid government shutdown.” https://www.npr.org/2026/03/21/nx-s1-5755796/airport-security-tsa-lines-travel-tips</p></li>
+<li><p><strong>Time</strong> (March 24, 2026). “Why Are Airport Wait Times So Long? The TSA Crisis and ICE’s Involvement, Explained.” https://time.com/article/2026/03/24/airport-wait-times-security-lines-tsa-ice-dhs-shutdown</p></li>
+<li><p><strong>The Texas Tribune</strong> (March 27, 2026). “Long lines continue to plague Houston’s busiest airport.” https://www.texastribune.org/2026/03/27/texas-houston-airport-tsa-staffing-delays-lines</p></li>
+<li><p><strong>CNN</strong> (March 26, 2026). “Are there ways to reduce airport wait times during the shutdown?” https://www.cnn.com/2026/03/26/travel/tsa-precheck-wait-times</p></li>
+<li><p><strong>11Alive / WXIA Atlanta</strong> (March 26, 2026). “What to know about TSA wait times at Atlanta airport.” https://www.11alive.com/article/travel/what-to-know-about-tsa-wait-times-atlanta-airport-delays-continue/85-c8e93994-3e6e-4bf3-9ccc-564f18dd6678</p></li>
+<li><p><strong>Houston Airports</strong> (updated March 25, 2026). “IAH Security — TSA Wait Times &amp; Airport Security Updates.” https://www.fly2houston.com/iah/security/</p></li>
+<li><p><strong>TSA.gov</strong>. “Security Screening.” https://www.tsa.gov/travel/security-screening</p></li>
+<li><p><strong>TSA.gov</strong> (August 4, 2025). “TSA to begin Operations at New East Security Checkpoint at DEN.” (Describes Automated Screening Lanes, CT X-ray, and biometric technologies.) https://www.tsa.gov/news/press/releases/2025/08/04/tsa-begin-operations-new-east-security-checkpoint-den</p></li>
+<li><p><strong>TSA.gov</strong> (September 22, 2020). “TSA highlights features of security checkpoint at The New SLC.” (Describes Automated Screening Lane technology and throughput improvements.) https://www.tsa.gov/news/press/releases/2020/09/22/tsa-highlights-features-security-checkpoint-new-slc</p></li>
+<li><p><strong>Mead &amp; Hunt</strong> (2021). “Terminal Capacity Analysis — Checkpoint Requirements and Planning Guide.” (Source for screening lane throughput estimate of 150–180 passengers/hr.) https://iflysun.com/wp-content/uploads/2022/04/2-SUN-TAP-Terminal-Capacity-Analysis_21-11-30.pdf</p></li>
+<li><p><strong>DHS.gov</strong>. “Check Wait Times.” https://www.dhs.gov/check-wait-times</p></li>
+<li><p><strong>TakeoffTimer</strong> (2026). “TSA Wait Times Live — Security Checkpoint Wait Times 2026.” https://www.takeofftimer.com/tsa-wait-times/</p></li>
+</ol>
+<hr />
+<h2 id="sources-and-textbook-correspondence">Sources and Textbook Correspondence</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Queuing analysis applied to a current event: Hillier &amp; Lieberman, Ch. 17 (Queueing Theory); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Facts about the 2026 TSA staffing situation come from the news and agency sources listed in the References section above, as of the dates shown there.</li>
+</ul>
+<p>Bibliographic details for the reference texts are in the course <a href="../../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: Walk-In Clinic Congestion at Huskie Health Services – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_Q1_Huskie_Health_Clinic.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_Q1_Huskie_Health_Clinic.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-walk-in-clinic-congestion-at-huskie-health-services">Case Study: Walk-In Clinic Congestion at Huskie Health Services</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>Huskie Health Services (HHS) operates the walk-in clinic at a large midwestern university, providing primary care to the university’s 18,000 students. The clinic is open Monday through Friday, 8:00 AM to 5:00 PM, and is the first point of contact for students with non-emergency health concerns — everything from flu symptoms and sports injuries to prescription refills and allergy shots.</p>
+<p>Dr. Rachel Nguyen, the clinic director, has called an urgent meeting with the university’s Vice President for Student Affairs, Mark Easton. “We’re losing students,” she says. “They come in, see the wait, and leave without being seen. I’ve heard from Student Government that students are driving 20 minutes to the urgent care in town instead of using our free clinic. Our problem is congestion, not quality.”</p>
+<p>Mark responds: “The Provost asked me for a data-driven proposal. We need to know exactly how bad the problem is, what’s causing it, and what it would cost to fix. Can you get me something quantitative — not just anecdotes?”</p>
+<p>Dr. Nguyen has hired you, a senior ISyE student doing a capstone project, to analyze the clinic’s queuing performance and recommend capacity improvements. After two weeks of collecting data from the clinic’s electronic check-in system, you have compiled the following.</p>
+<h2 id="clinic-data">Clinic Data</h2>
+<h3 id="current-configuration">Current Configuration</h3>
+<p>The clinic currently operates with <strong>2 providers</strong> (nurse practitioners) during regular hours. Each provider has their own exam room. There is a shared waiting room with seating for 15 patients. Students check in at a kiosk and wait to be called. Service is first-come, first-served.</p>
+<h3 id="demand-data">Demand Data</h3>
+<p>Arrival data over 30 weekdays shows that student arrivals follow a Poisson process. The rate varies by time of day:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Time Block</th>
+<th style="text-align: left;">Avg Arrival Rate (<span class="math inline">\(\lambda\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">8:00 AM – 10:00 AM</td>
+<td style="text-align: left;">6 patients/hour</td>
+</tr>
+<tr>
+<td style="text-align: left;">10:00 AM – 12:00 PM</td>
+<td style="text-align: left;">10 patients/hour</td>
+</tr>
+<tr>
+<td style="text-align: left;">12:00 PM – 2:00 PM</td>
+<td style="text-align: left;">8 patients/hour</td>
+</tr>
+<tr>
+<td style="text-align: left;">2:00 PM – 5:00 PM</td>
+<td style="text-align: left;">5 patients/hour</td>
+</tr>
+</tbody>
+</table></div>
+<p>For your primary analysis, Dr. Nguyen asks you to focus on the <strong>peak period (10:00 AM – 12:00 PM)</strong> with <span class="math inline">\(\lambda = 10\)</span> patients/hour.</p>
+<h3 id="service-data">Service Data</h3>
+<p>Consultation times are approximately exponentially distributed. The clinic has tracked 500 recent visits:</p>
+<ul>
+<li><strong>Mean consultation time:</strong> 10 minutes (i.e., <span class="math inline">\(\mu = 6\)</span> patients/hour per provider)</li>
+<li><strong>Standard deviation:</strong> approximately 10 minutes (consistent with exponential assumption)</li>
+</ul>
+<h3 id="cost-and-policy-data">Cost and Policy Data</h3>
+<ul>
+<li><strong>Provider cost:</strong> $85/hour per nurse practitioner (salary + overhead)</li>
+<li><strong>Estimated cost of student waiting:</strong> $20/hour per student (based on a Student Affairs valuation that accounts for missed classes, dissatisfaction, and students leaving without being seen)</li>
+<li><strong>Current clinic capacity:</strong> No hard limit on the queue (waiting room can overflow into the hallway), so model as infinite capacity</li>
+<li><strong>Abandonment data:</strong> The check-in system shows that approximately 12% of students who arrive during the peak period leave without being seen. Exit surveys indicate most leave after waiting more than 20 minutes.</li>
+</ul>
+<hr />
+<h2 id="questions">Questions</h2>
+<h3 id="part-i-analyzing-the-current-system">Part I: Analyzing the Current System</h3>
+<p><strong>(a)</strong> Model the peak-period clinic as an <strong>M/M/<span class="math inline">\(s\)</span></strong> queue with <span class="math inline">\(s = 2\)</span> providers, <span class="math inline">\(\lambda = 10\)</span>/hour, and <span class="math inline">\(\mu = 6\)</span>/hour per provider. Verify the stability condition. Compute the utilization <span class="math inline">\(\rho\)</span>. Comment on what the utilization value tells Dr. Nguyen about the current state of the clinic.</p>
+<p><strong>(b)</strong> Using the M/M/2 model, compute the following performance metrics: - <span class="math inline">\(P_0\)</span> (probability no patients are in the clinic) - <span class="math inline">\(L_q\)</span> (average number of patients waiting) - <span class="math inline">\(W_q\)</span> (average waiting time before being seen) - <span class="math inline">\(L\)</span> (average number of patients in the system) - <span class="math inline">\(W\)</span> (average total time in the clinic) - <span class="math inline">\(C(s, \lambda/\mu)\)</span> — the probability that an arriving patient must wait (Erlang C)</p>
+<p>Present all results in a summary table. Are these numbers consistent with Dr. Nguyen’s observation that students are leaving after 20+ minute waits?</p>
+<p><strong>(c)</strong> Using the M/M/2 model, compute <span class="math inline">\(P(W_q &gt; 20 \text{ minutes})\)</span> — the probability that a patient waits more than 20 minutes. Compare this to the observed 12% abandonment rate. Does the model’s prediction align with the real-world data?</p>
+<p><em>Hint:</em> For M/M/<span class="math inline">\(s\)</span>, the conditional wait time given that a customer must wait is exponential with rate <span class="math inline">\(s\mu - \lambda\)</span>. So <span class="math inline">\(P(W_q &gt; t) = C(s, \lambda/\mu) \cdot e^{-(s\mu - \lambda)t}\)</span>.</p>
+<h3 id="part-ii-capacity-expansion-analysis">Part II: Capacity Expansion Analysis</h3>
+<p><strong>(d)</strong> Dr. Nguyen is considering adding a <strong>3rd provider</strong>. Re-analyze the system as M/M/3 with the same <span class="math inline">\(\lambda = 10\)</span> and <span class="math inline">\(\mu = 6\)</span>. Compute all performance metrics from part (b) for the 3-provider system. Present a side-by-side comparison table of the 2-provider vs. 3-provider systems. How much does the 3rd provider reduce <span class="math inline">\(W_q\)</span>?</p>
+<p><strong>(e)</strong> Now consider adding a <strong>4th provider</strong> (M/M/4). Compute all metrics again. Create a table showing the progression across <span class="math inline">\(s = 2, 3, 4\)</span> providers. Plot <span class="math inline">\(W_q\)</span> and <span class="math inline">\(L_q\)</span> as functions of the number of providers. Describe the pattern of diminishing returns.</p>
+<p><strong>(f)</strong> Using the cost data (provider cost = $85/hour, waiting cost = $20/hour per student), compute the <strong>total hourly cost</strong> <span class="math inline">\(TC(s) = c_s \cdot s + c_w \cdot L\)</span> for <span class="math inline">\(s = 2, 3, 4, 5\)</span> providers. Which staffing level minimizes total cost during the peak period? Present a cost breakdown table and plot.</p>
+<h3 id="part-iii-sensitivity-and-what-if-analysis">Part III: Sensitivity and What-If Analysis</h3>
+<p><strong>(g)</strong> <strong>Sensitivity to arrival rate.</strong> During flu season, the peak arrival rate can increase to <span class="math inline">\(\lambda = 14\)</span> patients/hour. For each staffing level <span class="math inline">\(s = 2, 3, 4\)</span>, compute <span class="math inline">\(W_q\)</span> at <span class="math inline">\(\lambda = 6, 8, 10, 12, 14\)</span> patients/hour. Create a plot showing <span class="math inline">\(W_q\)</span> vs. <span class="math inline">\(\lambda\)</span> for each <span class="math inline">\(s\)</span>. At what arrival rate does the <span class="math inline">\(s = 3\)</span> system become unstable? What does this tell Dr. Nguyen about seasonal staffing?</p>
+<p><strong>(h)</strong> <strong>Comparing pooled vs. separate systems.</strong> The university is also considering opening a <strong>second satellite clinic</strong> on the other side of campus, staffed with 1 provider each (splitting the student population). Model this as two independent M/M/1 queues, each with <span class="math inline">\(\lambda = 5\)</span>/hour and <span class="math inline">\(\mu = 6\)</span>/hour. Compare the satellite model’s <span class="math inline">\(W_q\)</span> and <span class="math inline">\(L_q\)</span> to the centralized M/M/2 model with <span class="math inline">\(\lambda = 10\)</span> and <span class="math inline">\(\mu = 6\)</span>. Which configuration serves students better? Quantify the <strong>pooling advantage</strong>.</p>
+<p><strong>(i)</strong> <strong>Little’s Law verification.</strong> Using the M/M/3 results from part (d), verify that <span class="math inline">\(L = \lambda W\)</span> and <span class="math inline">\(L_q = \lambda W_q\)</span> hold. Then use Little’s Law in reverse: if Dr. Nguyen’s target is <span class="math inline">\(L_q \leq 1\)</span> patient waiting on average, what is the maximum <span class="math inline">\(W_q\)</span> that achieves this target? What is the minimum number of providers needed?</p>
+<h3 id="part-iv-recommendation">Part IV: Recommendation</h3>
+<p><strong>(j)</strong> Write a one-page memo to Mark Easton (VP for Student Affairs) summarizing your findings and recommending a staffing plan. Your memo should address: (1) why the current system is inadequate, with specific numbers; (2) your recommended staffing level and its expected performance; (3) the cost implications; and (4) a contingency plan for flu season. Use non-technical language — Mark is not an engineer.</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) containing your analysis, interpretations, and recommendations.</li>
+<li>A Google Colab notebook with all computational work, clearly organized with markdown headers for each part.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 3–4: Bayesian modeling – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="Bayesian_Modeling_Lecture_Notes.pdf" download>PDF</a> <a class="pill" href="Bayesian_Modeling_Lecture_Notes.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="operations-research-probabilistic-models">Operations Research: Probabilistic Models</h1>
+<h2 id="lecture-notes-bayesian-modeling-for-decision-making">Lecture Notes: Bayesian Modeling for Decision Making</h2>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h1 id="part-1-fundamental-concepts">Part 1: Fundamental Concepts</h1>
+<h2 id="the-bayesian-framework">1.1 The Bayesian Framework</h2>
+<p>In operations research, we make decisions under uncertainty. Bayesian reasoning allows us to update our beliefs as we gather new evidence—precisely how rational decision-makers should operate.</p>
+<p><strong>Core Components:</strong> - <strong>Prior Probability</strong> <span class="math inline">\(P(H)\)</span>: Initial belief about a hypothesis <em>before</em> observing new data - <strong>Likelihood</strong> <span class="math inline">\(P(E|H)\)</span>: Probability of observing evidence <span class="math inline">\(E\)</span> <em>given</em> that hypothesis <span class="math inline">\(H\)</span> is true - <strong>Posterior Probability</strong> <span class="math inline">\(P(H|E)\)</span>: Updated belief <em>after</em> observing evidence</p>
+<h2 id="bayes-theorem">1.2 Bayes’ Theorem</h2>
+<p><span class="math display">\[P(H|E) = \frac{P(E|H) \cdot P(H)}{P(E)}\]</span></p>
+<p><strong>Expanded Form:</strong></p>
+<p><span class="math display">\[P(H|E) = \frac{P(E|H) \cdot P(H)}{P(E|H) \cdot P(H) + P(E|\neg H) \cdot P(\neg H)}\]</span></p>
+<p>The <strong>Bayes Factor</strong> <span class="math inline">\(= \frac{P(E|H)}{P(E|\neg H)}\)</span> measures the strength of evidence: - Bayes Factor <span class="math inline">\(&gt; 1\)</span>: Evidence supports the hypothesis - Bayes Factor <span class="math inline">\(&lt; 1\)</span>: Evidence contradicts the hypothesis - Bayes Factor <span class="math inline">\(= 1\)</span>: Evidence is uninformative</p>
+<hr />
+<h1 id="part-2-applications-in-industrial-systems-engineering">Part 2: Applications in Industrial &amp; Systems Engineering</h1>
+<h2 id="predictive-maintenance-machine-failure-prediction">2.1 Predictive Maintenance: Machine Failure Prediction</h2>
+<p><strong>Scenario:</strong> A factory has two types of CNC machines: Type A (60% of fleet) with a 5% monthly failure rate, and Type B (40% of fleet) with a 12% monthly failure rate. A machine fails this month.</p>
+<p><strong>Question:</strong> What is the probability the failed machine is Type A?</p>
+<p><strong>Given:</strong> - <span class="math inline">\(P(\text{Type A}) = 0.60\)</span>, <span class="math inline">\(P(\text{Type B}) = 0.40\)</span> - <span class="math inline">\(P(\text{Failure} | \text{Type A}) = 0.05\)</span> - <span class="math inline">\(P(\text{Failure} | \text{Type B}) = 0.12\)</span></p>
+<p><strong>Solution:</strong></p>
+<p><span class="math display">\[P(\text{Failure}) = (0.05)(0.60) + (0.12)(0.40) = 0.03 + 0.048 = 0.078\]</span></p>
+<p><span class="math display">\[P(\text{Type A} | \text{Failure}) = \frac{0.05 \times 0.60}{0.078} = \frac{0.03}{0.078} \approx \mathbf{0.385 \text{ or } 38.5\%}\]</span></p>
+<p><strong>Decision Insight:</strong> Although Type A machines are more numerous (60%), when a failure occurs, it’s more likely (61.5%) to be a Type B machine due to their higher failure rate. This insight can guide maintenance resource allocation.</p>
+<hr />
+<h2 id="supply-chain-supplier-quality-assessment">2.2 Supply Chain: Supplier Quality Assessment</h2>
+<p><strong>Scenario:</strong> A company sources components from three suppliers. Supplier X provides 50% of parts with 2% defect rate, Supplier Y provides 30% with 3% defect rate, and Supplier Z provides 20% with 5% defect rate. A defective part is found.</p>
+<p><strong>Question:</strong> Which supplier most likely provided the defective part?</p>
+<p><strong>Solution:</strong></p>
+<p><span class="math display">\[P(\text{Defect}) = (0.02)(0.50) + (0.03)(0.30) + (0.05)(0.20) = 0.01 + 0.009 + 0.01 = 0.029\]</span></p>
+<p><span class="math display">\[P(X | \text{Defect}) = \frac{0.02 \times 0.50}{0.029} = \frac{0.01}{0.029} \approx \mathbf{34.5\%}\]</span></p>
+<p><span class="math display">\[P(Y | \text{Defect}) = \frac{0.03 \times 0.30}{0.029} = \frac{0.009}{0.029} \approx \mathbf{31.0\%}\]</span></p>
+<p><span class="math display">\[P(Z | \text{Defect}) = \frac{0.05 \times 0.20}{0.029} = \frac{0.01}{0.029} \approx \mathbf{34.5\%}\]</span></p>
+<p><strong>Insight:</strong> Suppliers X and Z are equally likely sources (34.5% each), despite Z having the highest defect rate! X’s large volume compensates for its lower defect rate. This analysis supports data-driven supplier management decisions.</p>
+<hr />
+<h2 id="diagnostic-testing-key-terminology">2.3 Diagnostic Testing: Key Terminology</h2>
+<p>Before examining quality control and medical diagnosis examples, we must understand the fundamental terminology of diagnostic testing.</p>
+<h3 id="the-confusion-matrix">The Confusion Matrix</h3>
+<p>When a test classifies items as positive or negative, four outcomes are possible:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Actual Positive</strong></th>
+<th><strong>Actual Negative</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Test Positive</strong></td>
+<td>True Positive (TP)</td>
+<td>False Positive (FP)</td>
+</tr>
+<tr>
+<td><strong>Test Negative</strong></td>
+<td>False Negative (FN)</td>
+<td>True Negative (TN)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="definitions">Definitions</h3>
+<p><strong>True Positive (TP):</strong> The test correctly identifies a positive case. - Example: A defective chip is correctly flagged as defective.</p>
+<p><strong>True Negative (TN):</strong> The test correctly identifies a negative case. - Example: A good chip is correctly passed as non-defective.</p>
+<p><strong>False Positive (FP):</strong> The test incorrectly flags a negative case as positive (Type I Error). - Example: A good chip is incorrectly flagged as defective. - Also called: “False alarm”</p>
+<p><strong>False Negative (FN):</strong> The test incorrectly misses a positive case (Type II Error). - Example: A defective chip is incorrectly passed as non-defective. - Also called: “Miss”</p>
+<h3 id="performance-metrics">Performance Metrics</h3>
+<p><strong>Sensitivity (True Positive Rate):</strong> The probability that the test correctly identifies positive cases.</p>
+<p><span class="math display">\[\text{Sensitivity} = \frac{TP}{TP + FN} = P(\text{Test Positive} | \text{Actually Positive})\]</span></p>
+<ul>
+<li>High sensitivity means few false negatives (rarely misses actual positives)</li>
+<li>A sensitive test is good for <em>ruling out</em> disease/defects when negative</li>
+</ul>
+<p><strong>Specificity (True Negative Rate):</strong> The probability that the test correctly identifies negative cases.</p>
+<p><span class="math display">\[\text{Specificity} = \frac{TN}{TN + FP} = P(\text{Test Negative} | \text{Actually Negative})\]</span></p>
+<ul>
+<li>High specificity means few false positives (rarely raises false alarms)</li>
+<li>A specific test is good for <em>confirming</em> disease/defects when positive</li>
+</ul>
+<p><strong>False Positive Rate:</strong> The probability of a false alarm.</p>
+<p><span class="math display">\[\text{False Positive Rate} = \frac{FP}{FP + TN} = 1 - \text{Specificity} = P(\text{Test Positive} | \text{Actually Negative})\]</span></p>
+<p><strong>False Negative Rate:</strong> The probability of missing a positive case.</p>
+<p><span class="math display">\[\text{False Negative Rate} = \frac{FN}{FN + TP} = 1 - \text{Sensitivity} = P(\text{Test Negative} | \text{Actually Positive})\]</span></p>
+<h3 id="memory-aid">Memory Aid</h3>
+<ul>
+<li><strong>Sensitivity:</strong> How <em>sensitive</em> is the test to detecting actual positives? (Catches the sick/defective)</li>
+<li><strong>Specificity:</strong> How <em>specific</em> is the test to actual negatives? (Avoids false accusations)</li>
+</ul>
+<hr />
+<h2 id="quality-control-diagnostic-testing">2.4 Quality Control: Diagnostic Testing</h2>
+<p><strong>Scenario:</strong> A semiconductor manufacturing facility uses an automated optical inspection (AOI) system to detect defective chips. Historical data shows 3% of chips are defective. The AOI system has a 98% sensitivity (true positive rate) and a 95% specificity (5% false positive rate).</p>
+<p><strong>Question:</strong> If a chip tests positive, what is the probability it is actually defective?</p>
+<p><strong>Given Information:</strong> - <span class="math inline">\(P(\text{Defective}) = 0.03\)</span> (prior: base rate of defects) - <span class="math inline">\(P(\text{Not Defective}) = 0.97\)</span> - <span class="math inline">\(P(\text{Positive} | \text{Defective}) = 0.98\)</span> (sensitivity) - <span class="math inline">\(P(\text{Positive} | \text{Not Defective}) = 0.05\)</span> (false positive rate = 1 − specificity)</p>
+<p><strong>Solution:</strong></p>
+<p>Step 1: Calculate <span class="math inline">\(P(\text{Positive})\)</span> using the Law of Total Probability:</p>
+<p><span class="math display">\[P(\text{Positive}) = P(\text{Positive} | \text{Defective}) \cdot P(\text{Defective}) + P(\text{Positive} | \text{Not Defective}) \cdot P(\text{Not Defective})\]</span></p>
+<p><span class="math display">\[P(\text{Positive}) = (0.98)(0.03) + (0.05)(0.97) = 0.0294 + 0.0485 = 0.0779\]</span></p>
+<p>Step 2: Apply Bayes’ Theorem:</p>
+<p><span class="math display">\[P(\text{Defective} | \text{Positive}) = \frac{P(\text{Positive} | \text{Defective}) \cdot P(\text{Defective})}{P(\text{Positive})}\]</span></p>
+<p><span class="math display">\[P(\text{Defective} | \text{Positive}) = \frac{0.98 \times 0.03}{0.0779} = \frac{0.0294}{0.0779} \approx \mathbf{0.377 \text{ or } 37.7\%}\]</span></p>
+<p><strong>Key Insight:</strong> Even with a highly accurate test (98% sensitivity), only 37.7% of positive results are true defectives! This is due to the low base rate (3%). This phenomenon is called the <strong>base rate fallacy</strong> and has major implications for quality control decisions.</p>
+<p><strong>Decision Implication:</strong> Should the facility scrap all chips that test positive? At 37.7% precision, they would be discarding ~62.3% good chips. A two-stage inspection or more specific test might be more cost-effective.</p>
+<hr />
+<h2 id="medical-diagnosis-screening-tests">2.5 Medical Diagnosis: Screening Tests</h2>
+<p><strong>Scenario:</strong> A hospital implements a screening test for a disease that affects 1 in 1,000 people in the population. The test has 99% sensitivity (true positive rate) and 99% specificity (1% false positive rate).</p>
+<p><strong>Given:</strong> - <span class="math inline">\(P(\text{Disease}) = 0.001\)</span> - <span class="math inline">\(P(\text{No Disease}) = 0.999\)</span> - <span class="math inline">\(P(\text{Positive} | \text{Disease}) = 0.99\)</span> (sensitivity) - <span class="math inline">\(P(\text{Positive} | \text{No Disease}) = 0.01\)</span> (false positive rate) - <span class="math inline">\(P(\text{Negative} | \text{Disease}) = 0.01\)</span> (false negative rate) - <span class="math inline">\(P(\text{Negative} | \text{No Disease}) = 0.99\)</span> (specificity)</p>
+<h3 id="question-1-if-a-patient-tests-positive-what-is-the-probability-they-actually-have-the-disease">Question 1: If a patient tests positive, what is the probability they actually have the disease?</h3>
+<p><strong>Solution:</strong></p>
+<p><span class="math display">\[P(\text{Positive}) = (0.99)(0.001) + (0.01)(0.999) = 0.00099 + 0.00999 = 0.01098\]</span></p>
+<p><span class="math display">\[P(\text{Disease} | \text{Positive}) = \frac{0.99 \times 0.001}{0.01098} = \frac{0.00099}{0.01098} \approx \mathbf{0.090 \text{ or } 9.0\%}\]</span></p>
+<p><strong>Surprising Result:</strong> Despite the test being 99% accurate in both directions, a positive result only indicates a 9% chance of actually having the disease! The rare disease prevalence (base rate) dominates the calculation.</p>
+<h3 id="question-2-if-a-patient-tests-negative-what-is-the-probability-they-actually-do-not-have-the-disease">Question 2: If a patient tests negative, what is the probability they actually do NOT have the disease?</h3>
+<p><strong>Solution:</strong></p>
+<p>First, calculate <span class="math inline">\(P(\text{Negative})\)</span>:</p>
+<p><span class="math display">\[P(\text{Negative}) = P(\text{Negative} | \text{Disease}) \cdot P(\text{Disease}) + P(\text{Negative} | \text{No Disease}) \cdot P(\text{No Disease})\]</span></p>
+<p><span class="math display">\[P(\text{Negative}) = (0.01)(0.001) + (0.99)(0.999) = 0.00001 + 0.98901 = 0.98902\]</span></p>
+<p>Apply Bayes’ Theorem:</p>
+<p><span class="math display">\[P(\text{No Disease} | \text{Negative}) = \frac{P(\text{Negative} | \text{No Disease}) \cdot P(\text{No Disease})}{P(\text{Negative})}\]</span></p>
+<p><span class="math display">\[P(\text{No Disease} | \text{Negative}) = \frac{0.99 \times 0.999}{0.98902} = \frac{0.98901}{0.98902} \approx \mathbf{0.99999 \text{ or } 99.999\%}\]</span></p>
+<p><strong>Clinical Insight:</strong> A negative test result is highly reliable—we can be 99.999% confident the patient does not have the disease. This is because: 1. The disease is rare (low prior), so most people tested are healthy 2. The test has high specificity (99%), so it correctly identifies most healthy people</p>
+<p>This asymmetry between positive and negative predictive values is crucial for understanding screening programs. A negative result effectively “rules out” the disease, while a positive result requires follow-up confirmatory testing.</p>
+<hr />
+<h2 id="sequential-bayesian-inference-in-quality-inspection">2.6 Sequential Bayesian Inference in Quality Inspection</h2>
+<p>A powerful feature of Bayesian reasoning is <strong>sequential updating</strong>: each observation updates our belief, and today’s posterior becomes tomorrow’s prior.</p>
+<h3 id="scenario-batch-quality-assessment">Scenario: Batch Quality Assessment</h3>
+<p>A quality engineer receives a new batch of components and must determine if it’s from a “Good” production run (2% defect rate) or a “Bad” production run (15% defect rate). Based on the supplier’s recent history, the prior probability of receiving a Good batch is 80%.</p>
+<ul>
+<li><span class="math inline">\(P(\text{Good}) = 0.80\)</span>, <span class="math inline">\(P(\text{Bad}) = 0.20\)</span></li>
+<li><span class="math inline">\(P(\text{Defective} | \text{Good}) = 0.02\)</span></li>
+<li><span class="math inline">\(P(\text{Defective} | \text{Bad}) = 0.15\)</span></li>
+</ul>
+<p>The engineer samples items for inspection. Let’s compare two approaches:</p>
+<h3 id="approach-1-sampling-two-items-simultaneously">Approach 1: Sampling Two Items Simultaneously</h3>
+<p>The engineer samples two items at once and finds: <strong>one defective, one non-defective</strong>.</p>
+<p>For a Good batch, the probability of this outcome (1 defective, 1 non-defective in 2 samples):</p>
+<p><span class="math display">\[P(\text{1D, 1ND} | \text{Good}) = \binom{2}{1}(0.02)^1(0.98)^1 = 2 \times 0.02 \times 0.98 = 0.0392\]</span></p>
+<p>For a Bad batch:</p>
+<p><span class="math display">\[P(\text{1D, 1ND} | \text{Bad}) = \binom{2}{1}(0.15)^1(0.85)^1 = 2 \times 0.15 \times 0.85 = 0.255\]</span></p>
+<p>Total probability of this evidence:</p>
+<p><span class="math display">\[P(\text{1D, 1ND}) = (0.0392)(0.80) + (0.255)(0.20) = 0.03136 + 0.051 = 0.08236\]</span></p>
+<p>Posterior probability:</p>
+<p><span class="math display">\[P(\text{Good} | \text{1D, 1ND}) = \frac{0.0392 \times 0.80}{0.08236} = \frac{0.03136}{0.08236} \approx \mathbf{0.381 \text{ or } 38.1\%}\]</span></p>
+<h3 id="approach-2-sequential-sampling-one-at-a-time">Approach 2: Sequential Sampling (One at a Time)</h3>
+<p>Now let’s sample one item at a time and update sequentially.</p>
+<p><strong>First Sample: Defective</strong></p>
+<p><span class="math display">\[P(\text{Defective}) = (0.02)(0.80) + (0.15)(0.20) = 0.016 + 0.03 = 0.046\]</span></p>
+<p><span class="math display">\[P(\text{Good} | \text{Defective}) = \frac{0.02 \times 0.80}{0.046} = \frac{0.016}{0.046} \approx 0.348\]</span></p>
+<p>After finding one defective item, our belief in a Good batch drops from 80% to 34.8%.</p>
+<p><strong>Second Sample: Non-Defective</strong> (using updated prior of 0.348)</p>
+<p><span class="math display">\[P(\text{Non-Defective}) = (0.98)(0.348) + (0.85)(0.652) = 0.341 + 0.554 = 0.895\]</span></p>
+<p><span class="math display">\[P(\text{Good} | \text{Non-Defective}) = \frac{0.98 \times 0.348}{0.895} = \frac{0.341}{0.895} \approx \mathbf{0.381 \text{ or } 38.1\%}\]</span></p>
+<h3 id="key-result-order-doesnt-matter">Key Result: Order Doesn’t Matter!</h3>
+<p>Both approaches yield the same final posterior (38.1%). This is a fundamental property of Bayesian inference—the final belief depends only on the total evidence, not the order in which it was observed.</p>
+<p><strong>Mathematically:</strong> Sequential updating is equivalent to batch updating because:</p>
+<p><span class="math display">\[P(H | E_1, E_2) = \frac{P(E_1, E_2 | H) \cdot P(H)}{P(E_1, E_2)} = \frac{P(E_2|H) \cdot P(E_1|H) \cdot P(H)}{P(E_1, E_2)}\]</span></p>
+<p>When we update sequentially: <span class="math display">\[P(H|E_1) \rightarrow P(H|E_1, E_2)\]</span></p>
+<p>We get the same result because we’re applying the same likelihood ratios, just in different orders.</p>
+<p><strong>Practical Advantage of Sequential Updating:</strong> While the final answer is the same, sequential updating allows for <strong>adaptive decision-making</strong>. After the first defective item, the engineer might decide to: - Sample more items before deciding - Implement more stringent inspection - Reject the batch immediately if posterior falls below a threshold</p>
+<p>This flexibility is valuable in real-time quality control systems.</p>
+<hr />
+<h1 id="part-3-student-exercises">Part 3: Student Exercises</h1>
+<p>Work through these problems using Bayes’ Theorem. You may use Python/Google Colab to verify your calculations.</p>
+<hr />
+<h2 id="exercise-1-warehouse-inventory-basic">Exercise 1: Warehouse Inventory (Basic)</h2>
+<p>A distribution center stores products from two warehouses. Warehouse A supplies 70% of products with a 4% damage rate. Warehouse B supplies 30% with an 8% damage rate. A customer receives a damaged product.</p>
+<p><strong>Questions:</strong> 1. What is the probability of receiving a damaged product overall? 2. Given that a product is damaged, what is the probability it came from Warehouse A? 3. If you want to reduce the overall damage rate, which warehouse should you focus on improving?</p>
+<hr />
+<h2 id="exercise-2-production-line-diagnosis-intermediate">Exercise 2: Production Line Diagnosis (Intermediate)</h2>
+<p>An automotive assembly line has three possible states: Normal (85% of the time), Minor Fault (12%), and Major Fault (3%). A sensor alarm triggers with the following probabilities: 2% when Normal, 70% when Minor Fault, 95% when Major Fault.</p>
+<p><strong>Questions:</strong> 1. What is the overall probability of an alarm? 2. If an alarm sounds, what is the probability of each state (Normal, Minor, Major)? 3. Should you stop the line when the alarm sounds? Justify using your posterior probabilities.</p>
+<hr />
+<h2 id="exercise-3-sequential-bayesian-update-advanced">Exercise 3: Sequential Bayesian Update (Advanced)</h2>
+<p>A quality engineer believes a new batch of raw materials has either High Quality (prior = 0.70) or Low Quality (prior = 0.30). Each test sample from a high-quality batch passes with 90% probability; from a low-quality batch, only 50% pass. Three samples are tested: Pass, Pass, Fail.</p>
+<p><strong>Questions:</strong> 1. Update the probability of High Quality after the first Pass. 2. Update again after the second Pass (using your previous posterior as the new prior). 3. Update after the Fail. What is your final assessment? 4. Verify that testing all three samples simultaneously gives the same final answer. 5. Write Python code to automate this sequential updating process.</p>
+<hr />
+<h2 id="exercise-4-diagnostic-test-design-application">Exercise 4: Diagnostic Test Design (Application)</h2>
+<p>You are designing a quality inspection system. The defect rate is 5%. You can choose between two tests: - Test A: 95% sensitivity, 90% specificity - Test B: 85% sensitivity, 98% specificity</p>
+<p><strong>Questions:</strong> 1. For each test, calculate P(Defective | Positive) and P(Not Defective | Negative). 2. Which test would you choose if false positives are very costly (e.g., scrapping good parts)? 3. Which test would you choose if false negatives are very costly (e.g., shipping defective parts)? 4. Propose a two-stage testing strategy using both tests.</p>
+<hr />
+<h2 id="exercise-5-naïve-bayes-classification-coding">Exercise 5: Naïve Bayes Classification (Coding)</h2>
+<p>Build a simple Naïve Bayes classifier for machine condition monitoring. You have historical data on machine vibration (High/Low) and temperature (High/Low) for machines that eventually failed or continued operating.</p>
+<p><strong>Data:</strong> - <span class="math inline">\(P(\text{Failure}) = 0.20\)</span>, <span class="math inline">\(P(\text{Operating}) = 0.80\)</span> - <span class="math inline">\(P(\text{High Vibration} | \text{Failure}) = 0.85\)</span>, <span class="math inline">\(P(\text{High Vibration} | \text{Operating}) = 0.15\)</span> - <span class="math inline">\(P(\text{High Temp} | \text{Failure}) = 0.75\)</span>, <span class="math inline">\(P(\text{High Temp} | \text{Operating}) = 0.20\)</span></p>
+<p><strong>Tasks:</strong> 1. Calculate <span class="math inline">\(P(\text{Failure} | \text{High Vibration, High Temp})\)</span> manually. 2. Write a Python function to classify any (Vibration, Temp) combination. 3. Create a decision rule: At what threshold probability should maintenance be scheduled?</p>
+<hr />
+<h2 id="python-starter-code-for-exercises">Python Starter Code for Exercises</h2>
+<p>Use the following code templates in Google Colab:</p>
+<h3 id="basic-bayes-theorem-calculator">Basic Bayes’ Theorem Calculator</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bayes_theorem(prior, likelihood, false_positive):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Calculate posterior probability using Bayes&#39; Theorem.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">    -----------</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">    prior : float</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">        P(H) - prior probability of hypothesis</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">    likelihood : float</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">        P(E|H) - probability of evidence given hypothesis is true</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">    false_positive : float</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">        P(E|not H) - probability of evidence given hypothesis is false</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">    float : posterior probability P(H|E)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate P(E) using law of total probability</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    p_evidence <span class="op">=</span> likelihood <span class="op">*</span> prior <span class="op">+</span> false_positive <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> prior)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Apply Bayes&#39; Theorem</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    posterior <span class="op">=</span> (likelihood <span class="op">*</span> prior) <span class="op">/</span> p_evidence</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> posterior</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: Quality Control Problem (Section 2.4)</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> bayes_theorem(prior<span class="op">=</span><span class="fl">0.03</span>, likelihood<span class="op">=</span><span class="fl">0.98</span>, false_positive<span class="op">=</span><span class="fl">0.05</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;P(Defective | Positive Test) = </span><span class="sc">{</span>result<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<h3 id="multi-hypothesis-bayes-calculator">Multi-Hypothesis Bayes Calculator</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bayes_multi_hypothesis(priors, likelihoods):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Calculate posterior probabilities for multiple hypotheses.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">    -----------</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">    priors : list</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">        List of prior probabilities P(H_i) for each hypothesis</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">    likelihoods : list</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">        List of likelihoods P(E|H_i) for each hypothesis</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">    list : posterior probabilities P(H_i|E) for each hypothesis</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate P(E) = sum of P(E|H_i) * P(H_i)</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    p_evidence <span class="op">=</span> <span class="bu">sum</span>(l <span class="op">*</span> p <span class="cf">for</span> l, p <span class="kw">in</span> <span class="bu">zip</span>(likelihoods, priors))</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate posteriors</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    posteriors <span class="op">=</span> [(l <span class="op">*</span> p) <span class="op">/</span> p_evidence <span class="cf">for</span> l, p <span class="kw">in</span> <span class="bu">zip</span>(likelihoods, priors)]</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> posteriors</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: Supplier Problem (Section 2.2)</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>priors <span class="op">=</span> [<span class="fl">0.50</span>, <span class="fl">0.30</span>, <span class="fl">0.20</span>]  <span class="co"># X, Y, Z</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>likelihoods <span class="op">=</span> [<span class="fl">0.02</span>, <span class="fl">0.03</span>, <span class="fl">0.05</span>]  <span class="co"># defect rates</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>posteriors <span class="op">=</span> bayes_multi_hypothesis(priors, likelihoods)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> supplier, post <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">&#39;X&#39;</span>, <span class="st">&#39;Y&#39;</span>, <span class="st">&#39;Z&#39;</span>], posteriors):</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;P(Supplier </span><span class="sc">{</span>supplier<span class="sc">}</span><span class="ss"> | Defect) = </span><span class="sc">{</span>post<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<h3 id="sequential-bayesian-updater">Sequential Bayesian Updater</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sequential_bayes_update(prior, observations, likelihood_if_true, likelihood_if_false):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Perform sequential Bayesian updates given a series of observations.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">    -----------</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">    prior : float</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Initial prior probability P(H)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">    observations : list</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">        List of boolean observations (True = positive evidence)</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">    likelihood_if_true : float</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">        P(positive observation | H is true)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">    likelihood_if_false : float</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">        P(positive observation | H is false)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co">    list : posterior probability after each observation</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    posteriors <span class="op">=</span> []</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    current_prior <span class="op">=</span> prior</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> obs <span class="kw">in</span> observations:</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> obs:  <span class="co"># Positive observation</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>            likelihood <span class="op">=</span> likelihood_if_true</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>            false_pos <span class="op">=</span> likelihood_if_false</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:  <span class="co"># Negative observation</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>            likelihood <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> likelihood_if_true</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>            false_pos <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> likelihood_if_false</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Update using Bayes&#39; theorem</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        p_evidence <span class="op">=</span> likelihood <span class="op">*</span> current_prior <span class="op">+</span> false_pos <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> current_prior)</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>        posterior <span class="op">=</span> (likelihood <span class="op">*</span> current_prior) <span class="op">/</span> p_evidence</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        posteriors.append(posterior)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        current_prior <span class="op">=</span> posterior  <span class="co"># Today&#39;s posterior is tomorrow&#39;s prior</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> posteriors</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: Exercise 3 - Quality Assessment</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Pass = True, Fail = False</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>observations <span class="op">=</span> [<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>]  <span class="co"># Pass, Pass, Fail</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>posteriors <span class="op">=</span> sequential_bayes_update(</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    prior<span class="op">=</span><span class="fl">0.70</span>,</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    observations<span class="op">=</span>observations,</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    likelihood_if_true<span class="op">=</span><span class="fl">0.90</span>,  <span class="co"># P(Pass | High Quality)</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    likelihood_if_false<span class="op">=</span><span class="fl">0.50</span>  <span class="co"># P(Pass | Low Quality)</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Sequential Updates for High Quality Hypothesis:&quot;</span>)</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, (obs, post) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(observations, posteriors)):</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> <span class="st">&quot;Pass&quot;</span> <span class="cf">if</span> obs <span class="cf">else</span> <span class="st">&quot;Fail&quot;</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  After observation </span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>result<span class="sc">}</span><span class="ss">): P(High Quality) = </span><span class="sc">{</span>post<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<h3 id="diagnostic-test-evaluator">Diagnostic Test Evaluator</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate_diagnostic_test(prevalence, sensitivity, specificity):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Evaluate a diagnostic test&#39;s performance metrics.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">    -----------</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">    prevalence : float</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Prior probability of the condition (base rate)</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">    sensitivity : float</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">        True positive rate P(Positive | Condition)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">    specificity : float</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">        True negative rate P(Negative | No Condition)</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co">    dict : PPV, NPV, and other metrics</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Derived probabilities</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    false_positive_rate <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> specificity</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    false_negative_rate <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> sensitivity</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># P(Positive) and P(Negative)</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    p_positive <span class="op">=</span> sensitivity <span class="op">*</span> prevalence <span class="op">+</span> false_positive_rate <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> prevalence)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    p_negative <span class="op">=</span> false_negative_rate <span class="op">*</span> prevalence <span class="op">+</span> specificity <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> prevalence)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Positive Predictive Value: P(Condition | Positive)</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    ppv <span class="op">=</span> (sensitivity <span class="op">*</span> prevalence) <span class="op">/</span> p_positive</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Negative Predictive Value: P(No Condition | Negative)</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    npv <span class="op">=</span> (specificity <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> prevalence)) <span class="op">/</span> p_negative</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;prevalence&#39;</span>: prevalence,</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;sensitivity&#39;</span>: sensitivity,</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;specificity&#39;</span>: specificity,</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;PPV (Positive Predictive Value)&#39;</span>: ppv,</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;NPV (Negative Predictive Value)&#39;</span>: npv,</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;P(Positive)&#39;</span>: p_positive,</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;P(Negative)&#39;</span>: p_negative</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: Medical Screening (Section 2.5)</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> evaluate_diagnostic_test(</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    prevalence<span class="op">=</span><span class="fl">0.001</span>,</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>    sensitivity<span class="op">=</span><span class="fl">0.99</span>,</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    specificity<span class="op">=</span><span class="fl">0.99</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Diagnostic Test Evaluation:&quot;</span>)</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> metric, value <span class="kw">in</span> results.items():</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>metric<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>value<span class="sc">:.6f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<h3 id="naïve-bayes-classifier">Naïve Bayes Classifier</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> naive_bayes_classifier(features, class_priors, feature_likelihoods):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Simple Naïve Bayes classifier for binary features.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters:</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">    -----------</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">    features : dict</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Dictionary of feature observations, e.g., {&#39;vibration&#39;: &#39;high&#39;, &#39;temp&#39;: &#39;high&#39;}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">    class_priors : dict</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">        Prior probabilities for each class</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">    feature_likelihoods : dict</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">        Nested dict: feature_likelihoods[class][feature][value] = probability</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co">    dict : posterior probabilities for each class</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    posteriors <span class="op">=</span> {}</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> class_name, prior <span class="kw">in</span> class_priors.items():</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Start with prior</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        prob <span class="op">=</span> prior</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Multiply by likelihood of each feature (naïve independence assumption)</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> feature, value <span class="kw">in</span> features.items():</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>            prob <span class="op">*=</span> feature_likelihoods[class_name][feature][value]</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        posteriors[class_name] <span class="op">=</span> prob</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Normalize</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="bu">sum</span>(posteriors.values())</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    posteriors <span class="op">=</span> {k: v <span class="op">/</span> total <span class="cf">for</span> k, v <span class="kw">in</span> posteriors.items()}</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> posteriors</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: Machine Condition Monitoring (Exercise 5)</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>class_priors <span class="op">=</span> {<span class="st">&#39;failure&#39;</span>: <span class="fl">0.20</span>, <span class="st">&#39;operating&#39;</span>: <span class="fl">0.80</span>}</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>feature_likelihoods <span class="op">=</span> {</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;failure&#39;</span>: {</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;vibration&#39;</span>: {<span class="st">&#39;high&#39;</span>: <span class="fl">0.85</span>, <span class="st">&#39;low&#39;</span>: <span class="fl">0.15</span>},</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;temp&#39;</span>: {<span class="st">&#39;high&#39;</span>: <span class="fl">0.75</span>, <span class="st">&#39;low&#39;</span>: <span class="fl">0.25</span>}</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;operating&#39;</span>: {</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;vibration&#39;</span>: {<span class="st">&#39;high&#39;</span>: <span class="fl">0.15</span>, <span class="st">&#39;low&#39;</span>: <span class="fl">0.85</span>},</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;temp&#39;</span>: {<span class="st">&#39;high&#39;</span>: <span class="fl">0.20</span>, <span class="st">&#39;low&#39;</span>: <span class="fl">0.80</span>}</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a><span class="co"># Test all combinations</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Naïve Bayes Classification Results:&quot;</span>)</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;-&quot;</span> <span class="op">*</span> <span class="dv">50</span>)</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> vib <span class="kw">in</span> [<span class="st">&#39;high&#39;</span>, <span class="st">&#39;low&#39;</span>]:</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> temp <span class="kw">in</span> [<span class="st">&#39;high&#39;</span>, <span class="st">&#39;low&#39;</span>]:</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>        features <span class="op">=</span> {<span class="st">&#39;vibration&#39;</span>: vib, <span class="st">&#39;temp&#39;</span>: temp}</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> naive_bayes_classifier(features, class_priors, feature_likelihoods)</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Vibration=</span><span class="sc">{</span>vib<span class="sc">:4s}</span><span class="ss">, Temp=</span><span class="sc">{</span>temp<span class="sc">:4s}</span><span class="ss"> -&gt; P(Failure) = </span><span class="sc">{</span>result[<span class="st">&#39;failure&#39;</span>]<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<hr />
+<h1 id="summary-key-takeaways">Summary: Key Takeaways</h1>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Key Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prior <span class="math inline">\(P(H)\)</span></strong></td>
+<td>Initial belief before seeing evidence. Comes from historical data, expert knowledge, or domain constraints.</td>
+</tr>
+<tr>
+<td><strong>Likelihood <span class="math inline">\(P(E \mid H)\)</span></strong></td>
+<td>How probable is the evidence if the hypothesis is true? Not the same as posterior!</td>
+</tr>
+<tr>
+<td><strong>Posterior <span class="math inline">\(P(H \mid E)\)</span></strong></td>
+<td>Updated belief after observing evidence. This is what we want for decision-making.</td>
+</tr>
+<tr>
+<td><strong>Sensitivity</strong></td>
+<td>True positive rate—how well the test detects actual positives.</td>
+</tr>
+<tr>
+<td><strong>Specificity</strong></td>
+<td>True negative rate—how well the test identifies actual negatives.</td>
+</tr>
+<tr>
+<td><strong>Base Rate Fallacy</strong></td>
+<td>Ignoring prior probability leads to incorrect conclusions. Even accurate tests can have low positive predictive value with rare events.</td>
+</tr>
+<tr>
+<td><strong>Sequential Updating</strong></td>
+<td>Today’s posterior becomes tomorrow’s prior. Order of evidence doesn’t affect final result.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Formula to Remember:</strong></p>
+<p><span class="math display">\[\boxed{P(H|E) = \frac{P(E|H) \cdot P(H)}{P(E)}}\]</span></p>
+<hr />
+<h2 id="connection-to-machine-learning">Connection to Machine Learning</h2>
+<p>Bayesian methods are foundational to many ML algorithms:</p>
+<ul>
+<li><strong>Naïve Bayes Classifier:</strong> Text classification, spam filtering, sentiment analysis</li>
+<li><strong>Bayesian Neural Networks:</strong> Uncertainty quantification in deep learning</li>
+<li><strong>Gaussian Processes:</strong> Non-parametric regression with uncertainty estimates</li>
+<li><strong>Bayesian Optimization:</strong> Hyperparameter tuning, experimental design</li>
+<li><strong>Hidden Markov Models:</strong> Sequential data modeling, speech recognition</li>
+<li><strong>Probabilistic Graphical Models:</strong> Complex dependency modeling</li>
+</ul>
+<hr />
+<h2 id="connection-to-industrial-systems-engineering">Connection to Industrial &amp; Systems Engineering</h2>
+<p>Bayesian methods have extensive applications across ISE domains. Consider exploring these topics for further study:</p>
+<h3 id="quality-engineering-reliability">Quality Engineering &amp; Reliability</h3>
+<ul>
+<li><strong>Statistical Process Control (SPC):</strong> Bayesian control charts for detecting process shifts</li>
+<li><strong>Acceptance Sampling:</strong> Updating beliefs about lot quality based on sample inspection</li>
+<li><strong>Reliability Analysis:</strong> Estimating failure rates with limited data, Bayesian Weibull analysis</li>
+<li><strong>Root Cause Analysis:</strong> Probabilistic fault diagnosis in complex systems</li>
+</ul>
+<h3 id="operations-supply-chain-management">Operations &amp; Supply Chain Management</h3>
+<ul>
+<li><strong>Demand Forecasting:</strong> Bayesian updating of demand distributions as new sales data arrives</li>
+<li><strong>Inventory Management:</strong> Newsvendor problem with uncertain demand parameters</li>
+<li><strong>Supplier Evaluation:</strong> Updating supplier quality ratings based on inspection results</li>
+<li><strong>Risk Assessment:</strong> Quantifying supply chain disruption probabilities</li>
+</ul>
+<h3 id="healthcare-systems-engineering">Healthcare Systems Engineering</h3>
+<ul>
+<li><strong>Clinical Decision Support:</strong> Diagnostic reasoning under uncertainty</li>
+<li><strong>Drug Development:</strong> Bayesian adaptive clinical trial designs</li>
+<li><strong>Hospital Operations:</strong> Patient flow prediction, resource allocation</li>
+<li><strong>Epidemiology:</strong> Disease outbreak detection and modeling</li>
+</ul>
+<h3 id="manufacturing-process-engineering">Manufacturing &amp; Process Engineering</h3>
+<ul>
+<li><strong>Predictive Maintenance:</strong> Estimating remaining useful life of equipment</li>
+<li><strong>Design of Experiments:</strong> Bayesian optimal experimental design</li>
+<li><strong>Process Optimization:</strong> Bayesian optimization for manufacturing parameters</li>
+<li><strong>Calibration:</strong> Updating measurement uncertainty with calibration data</li>
+</ul>
+<h3 id="human-factors-decision-analysis">Human Factors &amp; Decision Analysis</h3>
+<ul>
+<li><strong>Human Reliability Analysis:</strong> Estimating human error probabilities</li>
+<li><strong>Decision Support Systems:</strong> Incorporating expert judgment with data</li>
+<li><strong>Risk Communication:</strong> Presenting probabilistic information to decision-makers</li>
+</ul>
+<h3 id="emerging-applications">Emerging Applications</h3>
+<ul>
+<li><strong>Digital Twins:</strong> Real-time model updating with sensor data</li>
+<li><strong>Autonomous Systems:</strong> Sensor fusion for robotics and automated vehicles</li>
+<li><strong>Smart Manufacturing:</strong> Online learning in Industry 4.0 environments</li>
+</ul>
+<p><strong>Search Terms for Further Study:</strong> Bayesian inference in quality control, Bayesian reliability analysis, Bayesian demand forecasting, Bayesian clinical trials, Bayesian optimization manufacturing, probabilistic risk assessment.</p>
+<hr />
+<h2 id="further-reading-resources">Further Reading &amp; Resources</h2>
+<ul>
+<li>“Thinking, Fast and Slow” by Daniel Kahneman (cognitive biases including base rate neglect)</li>
+<li>scikit-learn Naïve Bayes documentation: <code>sklearn.naive_bayes</code></li>
+<li>“Bayesian Reasoning and Machine Learning” by David Barber (free online)</li>
+<li>PyMC for probabilistic programming in Python</li>
+<li>“Bayesian Methods for Hackers” by Cameron Davidson-Pilon (free online, practical Python examples)</li>
+<li>“Statistical Quality Control” by Montgomery (Bayesian methods in SPC)</li>
+</ul>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Bayes’ theorem, posterior probabilities and their use in decisions: Hillier &amp; Lieberman, §24.4 (Conditional Probability and Independent Events) and §16.3 (Decision Making with Experimentation); Taha, Ch. 15 (Decision Analysis and Games).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Bayes’ theorem is named for Thomas Bayes (Bayes, 1763).</li>
+<li>Computations in the companion notebooks use NumPy (Harris et al., 2020), SciPy (Virtanen et al., 2020) and Matplotlib (Hunter, 2007).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

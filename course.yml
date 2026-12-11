@@ -1,0 +1,201 @@
+# Course website configuration, read by tools/build.py.
+# Everything specific to this course lives here; tools/build.py and assets/ are shared
+# across courses (template: zworie/course-site-template).
+#
+# Paths are relative to the repository root. A link to a .md file becomes its .html page,
+# a link to an .ipynb file opens in Google Colab, anything else is linked as is.
+# Text fields marked "html" may contain inline HTML; {repo_url} and {branch} are filled in.
+
+repo: zworie/ISYE371-Sp26
+branch: main
+
+site:
+  title: Operations Research Under Uncertainty
+  short: ISYE 371
+  logo: "371"
+  tagline: Probabilistic Models in Operations Research
+  description: "Operations Research Under Uncertainty: open course materials based on ISYE 371 at Northern Illinois University."
+  footer: NIU · Spring 2026 · Dr. Ziteng Wang
+  content_license: {label: CC BY-NC-SA 4.0, page: LICENSE-CONTENT.md}
+  code_license: {label: MIT (code), file: LICENSE}
+
+nav:
+  - [Home, index.html]
+  - [Weeks, weeks.html]
+  - [Homework, homework.html]
+  - [Resources, resources.html]
+  - [Project, project/ISYE371_Project_Requirements.md]
+  - [Syllabus, syllabus/ISYE371_Syllabus_Spring2026.md]
+
+docs:
+  dirs: [syllabus, lectures, homework, exam-prep, project]
+  root: [REFERENCES.md, LICENSE-CONTENT.md]
+  sections:
+    lectures: Weeks
+    homework: Homework
+    exam-prep: Resources
+    REFERENCES.md: Resources
+    project: Project
+    syllabus: Syllabus
+  titles:
+    syllabus/ISYE371_Syllabus_Spring2026.md: Syllabus
+    project/ISYE371_Project_Requirements.md: Course project
+    LICENSE-CONTENT.md: Content license
+
+home:
+  kicker: Open course materials · Spring 2026
+  title_html: Operations Research <span class="ac">Under Uncertainty</span>
+  based_on: "Based on NIU course ISYE 371: Operations Research: Probabilistic Models, an undergraduate course in industrial and systems engineering."
+  lede: Model decisions under uncertainty, compute them in Colab, and interpret what the numbers mean.
+  buttons:
+    - {label: Explore the weeks, link: weeks.html, style: primary}
+    - {label: Syllabus, link: syllabus/ISYE371_Syllabus_Spring2026.md, style: ghost}
+  start:
+    - {title: Read the syllabus, text: How the course runs, link: syllabus/ISYE371_Syllabus_Spring2026.md}
+    - {title: Start Week 1, text: Inventory under uncertainty, link: "weeks.html#w1"}
+  audience:
+    - title: Students
+      html: "Start with the syllabus. In each unit, read the notes, then run the companion notebook in Colab. The homework sets and project cases are for practice; solutions are not published."
+    - title: Instructors
+      html: 'Reuse and adapt freely for noncommercial teaching under <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a>. For homework keys, sample exams and keys, contact <a href="mailto:zwang3@niu.edu">Dr. Ziteng Wang</a>.'
+  timeline_title: The semester at a glance
+  timeline:
+    - {part: p1}
+    - {milestone: Midterm, badge: "8", note: Weeks 1–7, link: "weeks.html#w8"}
+    - {part: p2}
+    - {milestone: Final, badge: F, note: MDPs and queuing, link: exam-prep/ISYE371_Final_Prep_Guide.md}
+  tiles:
+    - {title: Weeks, text: Notes and Colab notebooks, link: weeks.html}
+    - {title: Homework, text: Seven practice sets, link: homework.html}
+    - {title: Resources, text: Exam prep and references, link: resources.html}
+    - {title: Project, text: Requirements and ten cases, link: project/ISYE371_Project_Requirements.md}
+  fineprint:
+    - '<b>Textbook.</b> Taha, <i>Operations Research: An Introduction</i> (11th ed.); Hillier and Lieberman optional. <a href="REFERENCES.html">References</a>.'
+    - '<b>AI assistance.</b> Prepared by the instructor with Claude (Anthropic); a few Week 1 and Week 3 handouts with Google Gemini or ChatGPT. The instructor is responsible for all content.'
+    - '<b>Files.</b> <a href="{repo_url}/archive/refs/heads/{branch}.zip">Download everything</a> or <a href="{repo_url}/issues">report an error</a>.'
+
+parts:
+  - {id: p1, label: "Part 1 · Decisions, Beliefs and Chains"}
+  - {id: exam}
+  - {id: p2, label: Part 2 · Decisions over Time and Queues}
+
+weeks_intro: Read the notes, then run the companion notebook.
+
+weeks:
+  - n: "1–2"
+    part: p1
+    title: Inventory under uncertainty
+    summary: From the deterministic EOQ to the (Q, r) model with safety stock and the newsvendor.
+    items:
+      - [notes, Notes, lectures/Week01/ISYE371_Inventory_Models_Notes.md]
+      - [notes, Newsvendor handout (PDF), lectures/Week01/ISYE371_Newsvendor_Model_Notes.pdf]
+      - [reading, Simulation guide, lectures/Week01/ISYE371_Inventory_Simulation_Companion.md]
+      - [lab, Simulation, lectures/Week01/ISYE371_Inventory_Simulation.ipynb]
+      - [exercise, Exercise, lectures/Week01/ISYE371_InClass_Exercise_Intuitive_Manager.md]
+    hw: ["1", "2"]
+  - n: "3–4"
+    part: p1
+    title: Bayesian modeling
+    summary: Updating beliefs with evidence, from prior to posterior, and using the posterior in a decision.
+    items:
+      - [reading, Probability review (PDF), lectures/Week03/ISYE371_Probability_Review_Notes.pdf]
+      - [reading, Probability cases (PDF), lectures/Week03/ISYE371_Probability_Review_Case_Studies.pdf]
+      - [notes, Notes, lectures/Week03/Bayesian_Modeling_Lecture_Notes.md]
+      - [lab, Notebook, lectures/Week03/Bayesian_Modeling_Notebook.ipynb]
+      - [exercise, Exercises, lectures/Week03/Bayesian_Exercises_Notebook.ipynb]
+    hw: ["3"]
+  - n: "4–5"
+    part: p1
+    title: Decision analysis
+    summary: Decision criteria, the value of information, Bayesian updating and decision trees.
+    items:
+      - [notes, Notes, lectures/Week04/ISYE371_Decision_Analysis_Lecture.md]
+      - [lab, Lab, lectures/Week04/ISYE371_Decision_Analysis_Lab.ipynb]
+    hw: []
+  - n: "5–7"
+    part: p1
+    title: Markov chains
+    summary: States and transitions, n-step probabilities, steady state, first passage and absorption.
+    items:
+      - [notes, Introduction, lectures/Week05/ISYE371_DTMC_Introduction_v2.md]
+      - [notes, n-step, lectures/Week05/ISYE371_DTMC_Session2_nStep.md]
+      - [lab, n-step lab, lectures/Week05/ISYE371_DTMC_Session2_nStep.ipynb]
+      - [notes, Steady state, lectures/Week05/ISYE371_DTMC_Session3_StateClassification_SteadyState.md]
+      - [lab, Steady-state lab, lectures/Week05/ISYE371_DTMC_Session3_Colab.ipynb]
+      - [notes, Absorption, lectures/Week05/ISYE371_DTMC_Session4_FirstPassage_Absorption.md]
+      - [lab, Absorption lab, lectures/Week05/ISYE371_DTMC_Session4_Colab.ipynb]
+      - [extra, Fun examples, lectures/Week05/supplement/ISYE371_DTMC_Fun_Examples.md]
+    hw: ["4", "5"]
+  - n: "8"
+    part: exam
+    title: Midterm
+    summary: Covers Weeks 1–7.
+    items:
+      - [prep, Prep guide, exam-prep/ISYE371_Midterm_Prep_Guide.md]
+    hw: []
+  - n: "10–11"
+    part: p2
+    title: Markov decision processes
+    summary: Policies, backward induction, policy and value iteration, LP formulations and a first look at reinforcement learning.
+    items:
+      - [notes, Introduction, lectures/Week10/ISYE371_MDP_Session1_Introduction_v2.md]
+      - [lab, Introduction lab, lectures/Week10/ISYE371_MDP_Session1_Introduction.ipynb]
+      - [notes, Finite horizon, lectures/Week10/ISYE371_MDP_Session2_FiniteHorizon.md]
+      - [lab, Finite-horizon lab, lectures/Week10/ISYE371_MDP_Session2_FiniteHorizon.ipynb]
+      - [notes, Infinite horizon, lectures/Week10/ISYE371_MDP_Session3_InfiniteHorizon.md]
+      - [lab, Infinite-horizon lab, lectures/Week10/ISYE371_MDP_Session3_InfiniteHorizon.ipynb]
+      - [notes, LP and RL, lectures/Week10/ISYE371_MDP_Session4_Advanced.md]
+      - [lab, LP and RL lab, lectures/Week10/ISYE371_MDP_Session4_Advanced.ipynb]
+    hw: ["6"]
+  - n: "12–14"
+    part: p2
+    title: Queuing systems
+    summary: Kendall's notation, Little's Law, M/M/1, M/M/s and M/M/1/K, general queues and capacity design.
+    items:
+      - [notes, Why queues, lectures/Week12/ISYE371_Queuing_Session1_Motivation_Examples.md]
+      - [lab, Lab 1, lectures/Week12/ISYE371_Queuing_Session1_Notebook.ipynb]
+      - [notes, Probability foundations, lectures/Week12/ISYE371_Queuing_Session2_Classification_Probability.md]
+      - [lab, Lab 2, lectures/Week12/ISYE371_Queuing_Session2_Notebook.ipynb]
+      - [notes, "Metrics, Little's Law", lectures/Week12/ISYE371_Queuing_Session3_Metrics_LittlesLaw.md]
+      - [lab, Lab 3, lectures/Week12/ISYE371_Queuing_Session3_Notebook.ipynb]
+      - [notes, M/M/1, lectures/Week12/ISYE371_Queuing_Session4_MM1.md]
+      - [lab, Lab 4, lectures/Week12/ISYE371_Queuing_Session4_Notebook.ipynb]
+      - [notes, "M/M/s, M/M/1/K", lectures/Week12/ISYE371_Queuing_Session5_MMs_MM1K_Design.md]
+      - [lab, Lab 5, lectures/Week12/ISYE371_Queuing_Session5_Notebook.ipynb]
+      - [notes, General queues, lectures/Week12/ISYE371_Queuing_Session6_General_Models_Design.md]
+      - [lab, Lab 6, lectures/Week12/ISYE371_Queuing_Session6_Notebook.ipynb]
+      - [reading, TSA case, lectures/Week12/supplement/ISYE371_Queuing_CaseStudy_TSA_Crisis_2026.md]
+      - [lab, TSA case lab, lectures/Week12/supplement/ISYE371_Queuing_TSA_CaseStudy_Notebook.ipynb]
+    hw: ["7"]
+  - n: "15"
+    part: p2
+    title: What now?
+    summary: Where the course leads next, from continuous-time chains to reinforcement learning and AI for OR.
+    items:
+      - [notes, Notes, lectures/Week15/lecture_what_now.md]
+      - [slides, Slides, lectures/Week15/ISYE371_What_Now_Slides.pdf]
+    hw: []
+
+homework_intro: Practice sets. Solutions are not published. Textbook problems refer to Taha (11th ed.).
+
+homework:
+  - {n: "1", topic: Decision-making under uncertainty (discussion), week: Week 1, file: homework/ISYE371_Homework_1.md, part: p1}
+  - {n: "2", topic: Inventory models and simulation, week: Weeks 1–2, file: homework/ISYE371_Homework_2.md, part: p1}
+  - {n: "3", topic: Bayesian coding practice, week: Weeks 3–4, file: homework/ISYE371_Homework_3.md, starter: homework/Bayesian_Coding_Practice.ipynb, part: p1}
+  - {n: "4", topic: Markov chains, week: Weeks 5–6, file: homework/ISYE371_Homework_4.md, part: p1}
+  - {n: "5", topic: First passage and absorption, week: Weeks 6–7, file: homework/ISYE371_Homework_5.md, part: p1}
+  - {n: "6", topic: Markov decision processes, week: Weeks 10–11, file: homework/ISYE371_Homework_6.md, part: p2}
+  - {n: "7", topic: Queuing systems, week: Weeks 12–14, file: homework/ISYE371_Homework_7.md, part: p2}
+
+resources_intro: Exam prep and references.
+
+resources:
+  - title: Exam prep
+    intro: Practice exams and keys are not published; practice with the homework and the problems at the end of each set of notes.
+    items:
+      - [Midterm prep guide, exam-prep/ISYE371_Midterm_Prep_Guide.md]
+      - [Final prep guide, exam-prep/ISYE371_Final_Prep_Guide.md]
+  - title: References
+    intro: The textbooks, papers and software cited in the materials.
+    items:
+      - [Consolidated references, REFERENCES.md]

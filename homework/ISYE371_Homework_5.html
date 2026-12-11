@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Homework 5: First passage and absorption – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../index.html">Home</a></li><li><a href="../weeks.html">Weeks</a></li><li><a href="../homework.html" aria-current="page">Homework</a></li><li><a href="../resources.html">Resources</a></li><li><a href="../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../homework.html">← Homework</a><span class="dl"><a class="pill" href="ISYE371_Homework_5.pdf" download>PDF</a> <a class="pill" href="ISYE371_Homework_5.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-homework-5">ISYE 371 Homework 5</h1>
+<p><strong>ISYE 371: Operations Research: Probabilistic Models</strong> · Spring 2026 · Northern Illinois University</p>
+<p>Due date (Spring 2026): Wednesday, March 23, 2026, 11:59 pm</p>
+<p><em>This public edition of the assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Solutions are not published.</em></p>
+<hr />
+<p><em>Textbook</em> refers to Taha, <em>Operations Research: An Introduction</em>, 11th edition (see the <a href="../syllabus/ISYE371_Syllabus_Spring2026.html">syllabus</a>).</p>
+<p><strong>Reading</strong>: Textbook Chapter 16: 16.3, 16.4, 16.5, 16.6.</p>
+<p><strong>Part 1</strong>: Complete the practice problems in the lecture note <a href="../lectures/Week05/ISYE371_DTMC_Session4_FirstPassage_Absorption.html">ISYE371_DTMC_Session4_FirstPassage_Absorption</a>.</p>
+<p>Note 1: the lecture note was updated on March 6, 2026. This public edition contains that version.</p>
+<p>Note 2: in Spring 2026 the worked solutions to these problems were provided to enrolled students in the companion notebook for first passage and absorption analysis. They are not part of this public edition; the public <a href="https://colab.research.google.com/github/zworie/ISYE371-Sp26/blob/main/lectures/Week05/ISYE371_DTMC_Session4_Colab.ipynb" target="_blank" rel="noopener">companion notebook</a> has an empty cell for your work instead.</p>
+<p>Note 3: for this part, submit a Colab notebook containing your code and answers (use the text cell in the notebook to write any text-based answers).</p>
+<p><strong>Part 2</strong>: Textbook problems: 16.32, 16.33, 16.35, 16.43</p>
+<p>Note: for this part, submit a Colab notebook you use for the computation. For text-based answers, you may write them in the notebook or in a separate WORD file.</p>
+<p><strong>Special note:</strong> You must follow the AI policy as stated in the syllabus. When you disclose the AI usage, include the model information such as “Gemini 3”, “ChatGPT 5.2” or “Claude Sonnet 4.5”. Make sure you share a link to the chat history.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

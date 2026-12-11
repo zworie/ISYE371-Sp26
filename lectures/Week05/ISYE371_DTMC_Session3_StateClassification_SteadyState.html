@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 5–7: Markov chains – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_DTMC_Session3_StateClassification_SteadyState.pdf" download>PDF</a> <a class="pill" href="ISYE371_DTMC_Session3_StateClassification_SteadyState.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="session-3-state-classification-steady-state-probability">Session 3: State Classification &amp; Steady-State Probability</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-2">Quick Recap from Session 2</h3>
+<p>Last session, we computed <span class="math inline">\(n\)</span>-step transition probabilities using <span class="math inline">\(P^{(n)} = P^n\)</span> and noticed something remarkable: as <span class="math inline">\(n\)</span> gets large, the rows of <span class="math inline">\(P^n\)</span> start to look identical.</p>
+<p>For the 3D printer (states: Optimal, Degraded, Down), we saw:</p>
+<p><span class="math display">\[
+P^{50} \approx
+\begin{pmatrix}
+0.463 &amp; 0.317 &amp; 0.220 \\
+0.463 &amp; 0.317 &amp; 0.220 \\
+0.463 &amp; 0.317 &amp; 0.220
+\end{pmatrix}
+\]</span></p>
+<p><strong>The printer “forgets” where it started.</strong> No matter what condition it was in initially, the long-run probabilities are the same.</p>
+<p>But for the employee career model (with an absorbing “Departed” state), every row eventually converged to <span class="math inline">\((0,\ 0,\ 0,\ 1)\)</span> — everyone departs eventually.</p>
+<p><strong>Today’s agenda:</strong> 1. <em>Why</em> does this happen for some chains but not others? → <strong>State classification</strong> 2. <em>How</em> do we compute that long-run distribution efficiently? → <strong>Steady-state equations</strong> 3. <em>What</em> can we do with it? → <strong>Decision-making applications</strong></p>
+<hr />
+<h2 id="can-states-reach-each-other">1 Can States “Reach” Each Other?</h2>
+<p>Before talking about long-run behavior, we need a way to describe the <em>structure</em> of a chain — specifically, which states can reach which other states.</p>
+<h3 id="accessibility">1.1 Accessibility</h3>
+<blockquote>
+<p><strong>State <span class="math inline">\(j\)</span> is accessible from state <span class="math inline">\(i\)</span></strong> (written <span class="math inline">\(i \to j\)</span>) if there is some sequence of transitions — in one or more steps — that can take the chain from <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span> with positive probability.</p>
+</blockquote>
+<p><strong>Think of it like a road network.</strong> State <span class="math inline">\(j\)</span> is accessible from <span class="math inline">\(i\)</span> if there is a path connecting them. You don’t have to get there in one step — you can pass through intermediate states.</p>
+<p><strong>Quick check:</strong> Is Down accessible from Optimal in the 3D printer?</p>
+<p><span class="math display">\[
+P =
+\begin{pmatrix}
+0.7 &amp; 0.2 &amp; 0.1 \\
+0.3 &amp; 0.5 &amp; 0.2 \\
+0.2 &amp; 0.3 &amp; 0.5
+\end{pmatrix}
+\quad S = \{\text{Optimal (O), Degraded (D), Down (X)}\}
+\]</span></p>
+<p>Yes — directly, since <span class="math inline">\(p_{OX} = 0.1 &gt; 0\)</span>. But even if <span class="math inline">\(p_{OX}\)</span> were 0, we could go <span class="math inline">\(O \to D \to X\)</span> in two steps.</p>
+<h3 id="communication">1.2 Communication</h3>
+<blockquote>
+<p><strong>States <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> communicate</strong> (written <span class="math inline">\(i \leftrightarrow j\)</span>) if <span class="math inline">\(i \to j\)</span> <strong>and</strong> <span class="math inline">\(j \to i\)</span>. A two-way connection.</p>
+</blockquote>
+<p>States that communicate form <strong>communicating classes</strong> — groups where everyone can reach everyone else within the group.</p>
+<h3 id="examples">1.3 Examples</h3>
+<p><strong>3D Printer</strong> — <span class="math inline">\(S = \{O, D, X\}\)</span></p>
+<p>Every entry of <span class="math inline">\(P\)</span> is positive → can get from any state to any other in one step. All three states communicate. <strong>One communicating class:</strong> <span class="math inline">\(\{O, D, X\}\)</span>.</p>
+<p><strong>Employee Career Model</strong> — <span class="math inline">\(S = \{J, S, M, X\}\)</span> (Junior, Senior, Manager, Departed)</p>
+<p><span class="math display">\[
+P =
+\begin{pmatrix}
+0.50 &amp; 0.30 &amp; 0.00 &amp; 0.20 \\
+0.00 &amp; 0.60 &amp; 0.15 &amp; 0.25 \\
+0.00 &amp; 0.05 &amp; 0.70 &amp; 0.25 \\
+0.00 &amp; 0.00 &amp; 0.00 &amp; 1.00
+\end{pmatrix}
+\]</span></p>
+<p>Let’s check each pair carefully:</p>
+<ul>
+<li><span class="math inline">\(J \to S\)</span>? Yes (<span class="math inline">\(p_{JS} = 0.30\)</span>). <span class="math inline">\(S \to J\)</span>? No — no path back to Junior from Senior (neither directly nor through any intermediate).</li>
+<li><span class="math inline">\(S \to M\)</span>? Yes (<span class="math inline">\(p_{SM} = 0.15\)</span>). <span class="math inline">\(M \to S\)</span>? Yes! Managers can be demoted (<span class="math inline">\(p_{MS} = 0.05\)</span>). So <span class="math inline">\(S \leftrightarrow M\)</span> — they communicate.</li>
+<li><span class="math inline">\(J \to X\)</span>? Yes (<span class="math inline">\(p_{JX} = 0.20\)</span>). <span class="math inline">\(X \to J\)</span>? No — once departed, no return. So <span class="math inline">\(J\)</span> and <span class="math inline">\(X\)</span> do not communicate.</li>
+</ul>
+<p><strong>Communicating classes:</strong> <span class="math inline">\(\{J\}\)</span>, <span class="math inline">\(\{S, M\}\)</span>, <span class="math inline">\(\{X\}\)</span>.</p>
+<blockquote>
+<p>Note: <span class="math inline">\(S\)</span> and <span class="math inline">\(M\)</span> form one class because demotion (<span class="math inline">\(M \to S\)</span>) is possible. Junior is its own class because there is no return path from Senior to Junior.</p>
+</blockquote>
+<hr />
+<h2 id="recurrent-and-transient-states">2 Recurrent and Transient States</h2>
+<p>The most important question about any communicating class: <strong>if the chain enters it, will it ever leave?</strong></p>
+<h3 id="the-intuition">2.1 The Intuition</h3>
+<p>Imagine tracking a manufacturing cell over many months:</p>
+<ul>
+<li><strong>Recurrent state:</strong> The 3D printer keeps cycling — Optimal → Degraded → Optimal → Down → Optimal → … It always comes back. States the system <em>visits over and over</em>.</li>
+<li><strong>Transient state:</strong> Once an employee leaves Junior, they never return. Junior is a state the system passes through and then <em>leaves for good</em>.</li>
+</ul>
+<blockquote>
+<p><strong>Recurrent state:</strong> Starting from state <span class="math inline">\(i\)</span>, the chain returns to <span class="math inline">\(i\)</span> with probability 1 — and therefore visits <span class="math inline">\(i\)</span> infinitely often over time.</p>
+<p><strong>Transient state:</strong> Starting from state <span class="math inline">\(i\)</span>, there is a positive probability of <em>never</em> returning. Eventually the chain drifts away permanently.</p>
+</blockquote>
+<h3 id="the-drain-analogy">2.2 The Drain Analogy</h3>
+<p>Think of probability as water flowing through the system:</p>
+<ul>
+<li>A <strong>recurrent class</strong> is a <strong>closed basin</strong> — water that flows in stays in and keeps circulating.</li>
+<li>A <strong>transient state</strong> is a <strong>funnel</strong> — water passes through and drains out. It doesn’t accumulate in the long run.</li>
+</ul>
+<h3 id="absorbing-states">2.3 Absorbing States</h3>
+<p>The simplest recurrent state is an <strong>absorbing state</strong>: <span class="math inline">\(p_{ii} = 1\)</span>. Once you enter, you never leave.</p>
+<blockquote>
+<p><strong>Absorbing state:</strong> <span class="math inline">\(p_{ii} = 1\)</span>. The chain is permanently “stuck” there.</p>
+</blockquote>
+<p>The Departed state in the employee model is absorbing — once an employee leaves the company, they don’t come back (in this model).</p>
+<h3 id="applying-this-to-our-examples">2.4 Applying This to Our Examples</h3>
+<p><strong>3D Printer:</strong> One class, all states recurrent. The printer keeps running and cycling — it always returns to any given state eventually.</p>
+<p><strong>Employee Career Model:</strong> - <span class="math inline">\(\{X\}\)</span> (Departed): <span class="math inline">\(p_{XX} = 1\)</span> — absorbing, hence <strong>recurrent</strong>. - <span class="math inline">\(\{S, M\}\)</span> (Senior/Manager): These two states communicate with each other (including demotion <span class="math inline">\(M \to S\)</span>), but can they stay in this class forever? No — both Senior (<span class="math inline">\(p_{SX} = 0.25\)</span>) and Manager (<span class="math inline">\(p_{MX} = 0.25\)</span>) have a positive probability of departing. Once in <span class="math inline">\(X\)</span>, they cannot return to <span class="math inline">\(\{S, M\}\)</span>. So this class is <strong>transient</strong>. - <span class="math inline">\(\{J\}\)</span> (Junior): Similarly, Junior can reach Departed (<span class="math inline">\(p_{JX} = 0.20\)</span>) but cannot return. <strong>Transient</strong>.</p>
+<blockquote>
+<p><strong>Useful rule (finite chains):</strong> Every communicating class is <em>either</em> entirely recurrent or entirely transient. At least one recurrent class must exist.</p>
+</blockquote>
+<hr />
+<h2 id="two-conditions-for-nice-long-run-behavior">3 Two Conditions for “Nice” Long-Run Behavior</h2>
+<p>We want to know when the chain converges to a unique steady state — the same distribution regardless of where we started. Two conditions are needed.</p>
+<h3 id="condition-1-irreducibility">3.1 Condition 1 — Irreducibility</h3>
+<blockquote>
+<p>A chain is <strong>irreducible</strong> if there is only <strong>one communicating class</strong>: every state can reach every other state.</p>
+</blockquote>
+<ul>
+<li><strong>3D Printer:</strong> ✅ Irreducible — one class, all states communicate.</li>
+<li><strong>Employee Career:</strong> ❌ Not irreducible — multiple classes (<span class="math inline">\(\{J\}\)</span>, <span class="math inline">\(\{S,M\}\)</span>, <span class="math inline">\(\{X\}\)</span>); cannot return from Departed.</li>
+</ul>
+<p><strong>Why it matters:</strong> If a chain is not irreducible, different starting states might lead to completely different long-run behaviors — there’s no single universal answer for “where does the chain end up?”</p>
+<h3 id="condition-2-aperiodicity">3.2 Condition 2 — Aperiodicity</h3>
+<p>Even in an irreducible chain, there’s a subtle issue: <strong>cycles</strong>.</p>
+<p><strong>Example:</strong> A machine alternates strictly between two states — Heating (<span class="math inline">\(H\)</span>) and Cooling (<span class="math inline">\(C\)</span>), with <span class="math inline">\(p_{HC} = p_{CH} = 1\)</span>.</p>
+<p>The chain oscillates: <span class="math inline">\(H, C, H, C, H, C, \ldots\)</span> If you start in <span class="math inline">\(H\)</span>, you’re always in <span class="math inline">\(H\)</span> at even steps and <span class="math inline">\(C\)</span> at odd steps — forever. The rows of <span class="math inline">\(P^n\)</span> flip back and forth and never settle. This chain has <strong>period 2</strong>.</p>
+<blockquote>
+<p><strong>Period of state <span class="math inline">\(i\)</span>:</strong> The GCD of all possible numbers of steps to return to <span class="math inline">\(i\)</span>. - <span class="math inline">\(d(i) = 1\)</span>: <strong>aperiodic</strong> — can return in irregular intervals; no locking into a fixed cycle. - <span class="math inline">\(d(i) &gt; 1\)</span>: <strong>periodic</strong> — can only return in multiples of <span class="math inline">\(d\)</span>.</p>
+</blockquote>
+<p><strong>Easy sufficient condition:</strong> Any state with <span class="math inline">\(p_{ii} &gt; 0\)</span> (a self-loop) has <span class="math inline">\(d(i) = 1\)</span> — automatically aperiodic. The 3D printer has self-loops on all states (<span class="math inline">\(p_{OO} = 0.7\)</span>, <span class="math inline">\(p_{DD} = 0.5\)</span>, <span class="math inline">\(p_{XX} = 0.5\)</span>) → aperiodic.</p>
+<p><strong>Why it matters:</strong> A periodic chain oscillates instead of converging. In practice, real-world randomness almost always ensures <span class="math inline">\(d = 1\)</span>, so this is rarely an issue in engineering models.</p>
+<h3 id="the-ergodic-chain">3.3 The Ergodic Chain</h3>
+<blockquote>
+<p>A chain that is both <strong>irreducible</strong> and <strong>aperiodic</strong> is called <strong>ergodic</strong>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Theorem (Long-Run Convergence).</strong> For an ergodic Markov chain, there exists a <strong>unique</strong> probability vector <span class="math inline">\(\pi = (\pi_1, \ldots, \pi_m)\)</span> such that: <span class="math display">\[\lim_{n \to \infty} p_{ij}^{(n)} = \pi_j \quad \text{for all states } i \text{ and } j\]</span></p>
+<p>No matter where the chain starts, it eventually settles into the distribution <span class="math inline">\(\pi\)</span>.</p>
+</blockquote>
+<p>This <span class="math inline">\(\pi\)</span> is the <strong>steady-state distribution</strong> (also called: stationary or equilibrium distribution).</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Plain meaning</th>
+<th>What fails without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Irreducible</td>
+<td>All states talk to each other</td>
+<td>Long-run behavior depends on starting state</td>
+</tr>
+<tr>
+<td>Aperiodic</td>
+<td>No strict cycling</td>
+<td><span class="math inline">\(P^n\)</span> oscillates instead of converging</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="computing-the-steady-state-distribution">4 Computing the Steady-State Distribution</h2>
+<p>Now the practical payoff: how do we find <span class="math inline">\(\pi\)</span> without computing <span class="math inline">\(P^{1000}\)</span>?</p>
+<h3 id="the-balance-equation">4.1 The Balance Equation</h3>
+<p>The steady-state distribution satisfies:</p>
+<p><span class="math display">\[\pi P = \pi\]</span></p>
+<p>Written out for each state <span class="math inline">\(j\)</span>:</p>
+<p><span class="math display">\[\pi_j = \sum_{i \in S} \pi_i \, p_{ij}\]</span></p>
+<p><strong>What does this say?</strong> The long-run probability of being in state <span class="math inline">\(j\)</span> equals the weighted sum of transitioning <em>into</em> <span class="math inline">\(j\)</span> from all other states — weighted by how often the chain is in each state. <strong>Flow in = Flow out.</strong> The system is in equilibrium.</p>
+<p>Together with normalization:</p>
+<p><span class="math display">\[\sum_{j \in S} \pi_j = 1\]</span></p>
+<h3 id="the-solving-algorithm">4.2 The Solving Algorithm</h3>
+<p>The balance equations are slightly redundant: one equation is always implied by the others. So:</p>
+<ol type="1">
+<li>Write the <span class="math inline">\(|S|\)</span> balance equations.</li>
+<li>Rearrange each: move all terms to one side.</li>
+<li><strong>Drop any one equation</strong> (it’s redundant — which one you drop doesn’t matter).</li>
+<li><strong>Replace it</strong> with the normalization equation <span class="math inline">\(\sum_j \pi_j = 1\)</span>.</li>
+<li>Solve the resulting <span class="math inline">\(|S| \times |S|\)</span> linear system.</li>
+</ol>
+<h3 id="worked-example-3d-printer">4.3 Worked Example: 3D Printer</h3>
+<p><span class="math display">\[
+P =
+\begin{pmatrix}
+0.7 &amp; 0.2 &amp; 0.1 \\
+0.3 &amp; 0.5 &amp; 0.2 \\
+0.2 &amp; 0.3 &amp; 0.5
+\end{pmatrix}
+\quad S = \{O, D, X\}
+\]</span></p>
+<p><strong>Step 1 — Balance equations</strong> (one per column of <span class="math inline">\(P\)</span>):</p>
+<p><span class="math display">\[\pi_O = 0.7\pi_O + 0.3\pi_D + 0.2\pi_X \tag{1}\]</span> <span class="math display">\[\pi_D = 0.2\pi_O + 0.5\pi_D + 0.3\pi_X \tag{2}\]</span> <span class="math display">\[\pi_X = 0.1\pi_O + 0.2\pi_D + 0.5\pi_X \tag{3}\]</span></p>
+<p><strong>Step 2 — Rearrange</strong> (move all terms left):</p>
+<p><span class="math inline">\((1)\)</span>: <span class="math inline">\(0.3\pi_O - 0.3\pi_D - 0.2\pi_X = 0\)</span><br />
+<span class="math inline">\((2)\)</span>: <span class="math inline">\(-0.2\pi_O + 0.5\pi_D - 0.3\pi_X = 0\)</span><br />
+<span class="math inline">\((3)\)</span>: <em>Drop — it is redundant.</em></p>
+<p><strong>Step 3 — Add normalization:</strong></p>
+<p><span class="math display">\[\pi_O + \pi_D + \pi_X = 1 \tag{4}\]</span></p>
+<p><strong>Step 4 — Solve the 3×3 system:</strong></p>
+<p><span class="math display">\[
+\begin{cases}
+0.3\pi_O - 0.3\pi_D - 0.2\pi_X = 0 \\
+-0.2\pi_O + 0.5\pi_D - 0.3\pi_X = 0 \\
+\pi_O + \pi_D + \pi_X = 1
+\end{cases}
+\]</span></p>
+<p>From equation (1): <span class="math inline">\(\pi_O = \pi_D + \frac{2}{3}\pi_X\)</span>. Substituting into (2) and (4) and solving:</p>
+<p><span class="math display">\[\boxed{\pi_O \approx 0.463, \quad \pi_D \approx 0.317, \quad \pi_X \approx 0.220}\]</span></p>
+<p><strong>Verify:</strong> <span class="math inline">\(0.463 + 0.317 + 0.220 = 1.000\)</span> ✓</p>
+<p>This matches the <span class="math inline">\(P^{50}\)</span> result from Session 2 — but now we got it by solving three equations rather than 50 matrix multiplications.</p>
+<h3 id="worked-example-midwest-weather-model">4.4 Worked Example: Midwest Weather Model</h3>
+<p>States: Sunny (S), Cloudy (C), Rainy (R).</p>
+<p><span class="math display">\[
+P =
+\begin{pmatrix}
+0.6 &amp; 0.3 &amp; 0.1 \\
+0.2 &amp; 0.5 &amp; 0.3 \\
+0.1 &amp; 0.4 &amp; 0.5
+\end{pmatrix}
+\]</span></p>
+<p><strong>Ergodic?</strong> All entries positive → irreducible ✅. <span class="math inline">\(p_{SS} = 0.6 &gt; 0\)</span> (self-loop) → aperiodic ✅.</p>
+<p><strong>Balance equations</strong> (rearranged; equation for R dropped):</p>
+<p><span class="math display">\[0.4\pi_S - 0.2\pi_C - 0.1\pi_R = 0\]</span> <span class="math display">\[-0.3\pi_S + 0.5\pi_C - 0.4\pi_R = 0 \quad \leftarrow \text{drop this}\]</span> <span class="math display">\[\pi_S + \pi_C + \pi_R = 1\]</span></p>
+<p>Solving:</p>
+<p><span class="math display">\[\boxed{\pi_S \approx 0.341, \quad \pi_C \approx 0.386, \quad \pi_R \approx 0.273}\]</span></p>
+<p><strong>Interpretation:</strong> Regardless of today’s weather, in the long run expect sunny days 34% of the time, cloudy 39%, and rainy 27%.</p>
+<hr />
+<h2 id="what-can-we-do-with-pi">5 What Can We Do with <span class="math inline">\(\pi\)</span>?</h2>
+<h3 id="long-run-time-fractions">5.1 Long-Run Time Fractions</h3>
+<blockquote>
+<p><span class="math inline">\(\pi_j\)</span> = the <strong>long-run fraction of time</strong> the chain spends in state <span class="math inline">\(j\)</span>.</p>
+</blockquote>
+<p>This is the Markov chain analog of the Law of Large Numbers: run the system long enough and the fraction of steps in state <span class="math inline">\(j\)</span> converges to <span class="math inline">\(\pi_j\)</span>, regardless of the starting state.</p>
+<h3 id="long-run-average-cost">5.2 Long-Run Average Cost</h3>
+<p>If operating in state <span class="math inline">\(j\)</span> costs <span class="math inline">\(c(j)\)</span> per period, the long-run average cost is:</p>
+<p><span class="math display">\[\bar{c} = \sum_{j \in S} \pi_j \cdot c(j)\]</span></p>
+<p><strong>3D Printer:</strong> Suppose the print farm’s costs per job are <span class="math inline">\(c(O) = \$5\)</span> (materials only), <span class="math inline">\(c(D) = \$8\)</span> (rework + slower speed), <span class="math inline">\(c(X) = \$20\)</span> (failed print + repair).</p>
+<p><span class="math display">\[\bar{c} = 0.463(5) + 0.317(8) + 0.220(20) = 2.315 + 2.536 + 4.40 = \$9.25 \text{ per job}\]</span></p>
+<p><strong>Engineering decision:</strong> A preventive maintenance contract costs an extra <span class="math inline">\(\$1.50\)</span>/job but changes the transition matrix so that <span class="math inline">\(\pi_O\)</span> rises and <span class="math inline">\(\pi_X\)</span> falls, giving a new machine cost of <span class="math inline">\(\$7.50\)</span>/job. Total cost: <span class="math inline">\(7.50 + 1.50 = \$9.00 &lt; \$9.25\)</span> — marginally worth it.</p>
+<h3 id="mean-return-time-a-bonus-result">5.3 Mean Return Time — A Bonus Result</h3>
+<blockquote>
+<p>For an ergodic chain, the <strong>expected number of steps to return</strong> to state <span class="math inline">\(j\)</span>, starting from <span class="math inline">\(j\)</span>, is: <span class="math display">\[m_j = \frac{1}{\pi_j}\]</span></p>
+</blockquote>
+<p><strong>Intuition:</strong> If the chain spends 46.3% of its time in Optimal, on average it returns to Optimal every <span class="math inline">\(1/0.463 \approx 2.16\)</span> jobs.</p>
+<p><strong>3D Printer:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th><span class="math inline">\(\pi_j\)</span></th>
+<th>Mean return time <span class="math inline">\(m_j\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal</td>
+<td>0.463</td>
+<td>2.16 jobs</td>
+</tr>
+<tr>
+<td>Degraded</td>
+<td>0.317</td>
+<td>3.15 jobs</td>
+</tr>
+<tr>
+<td>Down</td>
+<td>0.220</td>
+<td>4.55 jobs</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Weather:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th><span class="math inline">\(\pi_j\)</span></th>
+<th>Mean return time <span class="math inline">\(m_j\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunny</td>
+<td>0.341</td>
+<td>2.93 days</td>
+</tr>
+<tr>
+<td>Cloudy</td>
+<td>0.386</td>
+<td>2.59 days</td>
+</tr>
+<tr>
+<td>Rainy</td>
+<td>0.273</td>
+<td>3.66 days</td>
+</tr>
+</tbody>
+</table></div>
+<p>On average, about 3.7 days between rainy days — useful for stormwater infrastructure planning.</p>
+<hr />
+<h2 id="what-if-the-chain-is-not-ergodic-brief-overview">6 What If the Chain Is Not Ergodic? (Brief Overview)</h2>
+<p>Two common situations where the convergence theorem doesn’t directly apply:</p>
+<p><strong>Has absorbing states (e.g., employee model):</strong> The chain gets absorbed into the recurrent class. No universal steady state across all states. The interesting question shifts to: <em>What is the probability of being absorbed?</em> and <em>How long until absorption?</em> <em>(Session 5.)</em></p>
+<p><strong>Periodic:</strong> The chain is irreducible but cycles with <span class="math inline">\(d &gt; 1\)</span>. The rows of <span class="math inline">\(P^n\)</span> oscillate and don’t converge pointwise. However, <span class="math inline">\(\pi\)</span> still exists as the long-run time average. In practice, real-world randomness almost always ensures <span class="math inline">\(d = 1\)</span> — so this is rarely encountered in engineering.</p>
+<p><strong>Rule of thumb:</strong> Always check irreducibility and aperiodicity before applying the steady-state equations. In most models you’ll build, both hold.</p>
+<hr />
+<h2 id="summary">7 Summary</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What it means</th>
+<th>How to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(i \to j\)</span> (accessible)</td>
+<td>Can reach <span class="math inline">\(j\)</span> from <span class="math inline">\(i\)</span> in some steps</td>
+<td><span class="math inline">\(p_{ij}^{(n)} &gt; 0\)</span> for some <span class="math inline">\(n\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(i \leftrightarrow j\)</span> (communicate)</td>
+<td>Two-way reachability</td>
+<td>Both <span class="math inline">\(i \to j\)</span> and <span class="math inline">\(j \to i\)</span></td>
+</tr>
+<tr>
+<td>Recurrent state</td>
+<td>Chain always returns</td>
+<td>Closed communicating class</td>
+</tr>
+<tr>
+<td>Transient state</td>
+<td>Chain eventually leaves forever</td>
+<td>Class can escape to another</td>
+</tr>
+<tr>
+<td>Absorbing state</td>
+<td>Never leaves (<span class="math inline">\(p_{ii} = 1\)</span>)</td>
+<td>Diagonal entry equals 1</td>
+</tr>
+<tr>
+<td>Irreducible</td>
+<td>One communicating class</td>
+<td>All states reachable from all</td>
+</tr>
+<tr>
+<td>Aperiodic</td>
+<td>No strict cycling</td>
+<td>Self-loop <span class="math inline">\(p_{ii} &gt; 0\)</span> is sufficient</td>
+</tr>
+<tr>
+<td><strong>Ergodic</strong></td>
+<td>Irreducible + Aperiodic</td>
+<td><strong>Unique <span class="math inline">\(\pi\)</span> exists; <span class="math inline">\(P^n \to \mathbf{1}\pi\)</span></strong></td>
+</tr>
+<tr>
+<td>Steady-state <span class="math inline">\(\pi\)</span></td>
+<td><span class="math inline">\(\pi P = \pi\)</span>, <span class="math inline">\(\sum \pi_j = 1\)</span></td>
+<td>Solve the linear system</td>
+</tr>
+<tr>
+<td>Long-run cost</td>
+<td><span class="math inline">\(\bar{c} = \sum_j \pi_j c(j)\)</span></td>
+<td>Dot product of <span class="math inline">\(\pi\)</span> and cost vector</td>
+</tr>
+<tr>
+<td>Mean return time</td>
+<td><span class="math inline">\(m_j = 1/\pi_j\)</span></td>
+<td>Invert the steady-state probabilities</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Colab Notebook:</strong> See <code>ISYE371_DTMC_Session3_Colab.ipynb</code> for Python implementations — three methods to compute <span class="math inline">\(\pi\)</span>, convergence visualization, policy comparison, and practice problem starters.</p>
+</blockquote>
+<blockquote>
+<p><strong>Coming Next (Session 4):</strong> First passage times and absorption probabilities — when the chain has transient states, how long until it gets absorbed, and where does it end up?</p>
+</blockquote>
+<hr />
+<h2 id="practice-problems">Practice Problems</h2>
+<p><strong>Problem 1.</strong> Consider two chains:</p>
+<p><span class="math display">\[
+P_1 =
+\begin{pmatrix}
+0.5 &amp; 0.5 &amp; 0 \\
+0.4 &amp; 0.6 &amp; 0 \\
+0.1 &amp; 0.2 &amp; 0.7
+\end{pmatrix}
+\qquad
+P_2 =
+\begin{pmatrix}
+0 &amp; 1 &amp; 0 \\
+0 &amp; 0 &amp; 1 \\
+1 &amp; 0 &amp; 0
+\end{pmatrix}
+\]</span></p>
+<p>For each: (a) identify all communicating classes, (b) classify each state as recurrent or transient, (c) is the chain ergodic? Explain.</p>
+<p><strong>Problem 2.</strong> A new preventive maintenance contract for the 3D printer changes the transition matrix to:</p>
+<p><span class="math display">\[
+P&#39; =
+\begin{pmatrix}
+0.85 &amp; 0.10 &amp; 0.05 \\
+0.40 &amp; 0.45 &amp; 0.15 \\
+0.30 &amp; 0.30 &amp; 0.40
+\end{pmatrix}
+\]</span></p>
+<ol type="a">
+<li>Solve for the new steady-state distribution <span class="math inline">\(\pi&#39;\)</span>.<br />
+</li>
+<li>Using <span class="math inline">\(c(O)=\$5\)</span>, <span class="math inline">\(c(D)=\$8\)</span>, <span class="math inline">\(c(X)=\$20\)</span>, compute the new long-run cost per job.<br />
+</li>
+<li>The contract costs an additional <span class="math inline">\(\$1.50\)</span>/job. Is it worth adopting?</li>
+</ol>
+<p><strong>Problem 3.</strong> A ride-share driver’s demand follows a 3-state chain — Surge (Su), Normal (N), Quiet (Q):</p>
+<p><span class="math display">\[
+P =
+\begin{pmatrix}
+0.5 &amp; 0.3 &amp; 0.2 \\
+0.2 &amp; 0.5 &amp; 0.3 \\
+0.1 &amp; 0.4 &amp; 0.5
+\end{pmatrix}
+\]</span></p>
+<ol type="a">
+<li>Find the steady-state distribution by hand.<br />
+</li>
+<li>If the driver earns $25/trip in Surge, $15 in Normal, $8 in Quiet, what is the long-run average earnings per trip?<br />
+</li>
+<li>On average, how many trips between consecutive Surge periods?</li>
+</ol>
+<p><em>Verify all answers using the Colab notebook.</em></p>
+<hr />
+<p><strong>Problem 4 (Optional).</strong> A hospital tracks daily patient status: Stable (A), Improving (B), Critical (C), Discharged (D).</p>
+<p><span class="math display">\[
+P =
+\begin{pmatrix}
+0.60 &amp; 0.25 &amp; 0.10 &amp; 0.05 \\
+0.10 &amp; 0.65 &amp; 0.05 &amp; 0.20 \\
+0.20 &amp; 0.15 &amp; 0.55 &amp; 0.10 \\
+0.00 &amp; 0.00 &amp; 0.00 &amp; 1.00
+\end{pmatrix}
+\]</span></p>
+<ol type="a">
+<li>Classify all states as recurrent or transient. Does a unique steady-state distribution exist? Explain.<br />
+</li>
+<li>What does the long-run behavior of this chain look like? What happens to every row of <span class="math inline">\(P^n\)</span> as <span class="math inline">\(n \to \infty\)</span>, and what does that tell us about patients?</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Classification of states and steady-state probabilities: Hillier &amp; Lieberman, §28.4 (Classification of States of a Markov Chain) and §28.5 (Long-Run Properties of Markov Chains); Taha, Ch. 16 (Markov Chains).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Matrix computations in the notebook use NumPy (Harris et al., 2020).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

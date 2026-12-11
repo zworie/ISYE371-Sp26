@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: Predictive Maintenance at PrecisionCast Foundry – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_MDP1_PrecisionCast_Maintenance.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_MDP1_PrecisionCast_Maintenance.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-predictive-maintenance-at-precisioncast-foundry">Case Study: Predictive Maintenance at PrecisionCast Foundry</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>PrecisionCast is a foundry in Rockford, Illinois, that produces high-tolerance metal castings for the aerospace industry. Their crown jewel is a computer-controlled CNC milling machine — the Titan X500 — worth $2.4 million. The machine’s condition directly affects product quality, scrap rates, and delivery schedules.</p>
+<p>Tom Reeves, the plant maintenance manager, has been tracking the Titan X500’s condition using an embedded sensor system that classifies the machine into one of three states at the beginning of each week:</p>
+<ul>
+<li><strong>State 0 — Excellent:</strong> The machine operates within all tolerances. Product quality is at its highest.</li>
+<li><strong>State 1 — Fair:</strong> Minor vibration anomalies detected. The machine still produces acceptable parts, but scrap rates are elevated.</li>
+<li><strong>State 2 — Poor:</strong> Significant degradation detected. Parts frequently fail quality inspection. The machine is at risk of catastrophic failure.</li>
+</ul>
+<p>Tom explains to the plant manager, Rita Chen: “Every Monday morning, we check the machine’s condition. Based on what we see, we have to decide what to do. We can either let it keep running, perform preventive maintenance, or do a full overhaul. Each option has different costs and different effects on how the machine transitions to next week’s state.”</p>
+<p>Rita responds: “We need a policy — a clear rule for what action to take in each state — that minimizes our long-run average weekly cost. Can your team figure this out?”</p>
+<h2 id="action-options-and-transition-probabilities">Action Options and Transition Probabilities</h2>
+<p>At each decision epoch (Monday morning), the maintenance team can choose from the following actions depending on the current state:</p>
+<h3 id="action-1-do-nothing-operate-as-is">Action 1: Do Nothing (operate as-is)</h3>
+<p>Cost: $0 (but degradation continues naturally)</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">From  To</th>
+<th style="text-align: left;">Excellent</th>
+<th style="text-align: left;">Fair</th>
+<th style="text-align: left;">Poor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Excellent</strong></td>
+<td style="text-align: left;">0.70</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.05</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fair</strong></td>
+<td style="text-align: left;">0.00</td>
+<td style="text-align: left;">0.50</td>
+<td style="text-align: left;">0.50</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Poor</strong></td>
+<td style="text-align: left;">0.00</td>
+<td style="text-align: left;">0.00</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="action-2-preventive-maintenance">Action 2: Preventive Maintenance</h3>
+<p>Cost: $2,000 (can only be performed in states Fair or Poor)</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">From  To</th>
+<th style="text-align: left;">Excellent</th>
+<th style="text-align: left;">Fair</th>
+<th style="text-align: left;">Poor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Fair</strong></td>
+<td style="text-align: left;">0.60</td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">0.05</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Poor</strong></td>
+<td style="text-align: left;">0.30</td>
+<td style="text-align: left;">0.50</td>
+<td style="text-align: left;">0.20</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="action-3-full-overhaul">Action 3: Full Overhaul</h3>
+<p>Cost: $8,000 (can only be performed in state Poor; restores machine to Excellent with certainty)</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">From  To</th>
+<th style="text-align: left;">Excellent</th>
+<th style="text-align: left;">Fair</th>
+<th style="text-align: left;">Poor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Poor</strong></td>
+<td style="text-align: left;">1.00</td>
+<td style="text-align: left;">0.00</td>
+<td style="text-align: left;">0.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Additionally, operating in each state incurs a <strong>weekly quality cost</strong> due to scrap and rework:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">State</th>
+<th style="text-align: left;">Weekly Quality Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Excellent</td>
+<td style="text-align: left;">$500</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fair</td>
+<td style="text-align: left;">$3,000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Poor</td>
+<td style="text-align: left;">$9,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>total weekly cost</strong> for a given state-action pair is the sum of the action cost and the quality cost.</p>
+<hr />
+<h2 id="questions">Questions</h2>
+<p><strong>(a)</strong> Enumerate all feasible state-action pairs. For each pair, compute the total weekly cost (action cost + quality cost). Present this in a clearly organized table.</p>
+<p><strong>(b)</strong> For the “Do Nothing” policy (Action 1 in all states), set up the transition matrix and find the steady-state probabilities. Compute the long-run average weekly cost under this policy.</p>
+<p><strong>(c)</strong> Consider the following candidate policy: “Do Nothing in Excellent, Preventive Maintenance in Fair, Full Overhaul in Poor.” Set up the transition matrix under this policy and find the steady-state probabilities. Compute the long-run average weekly cost. Compare it to the “Do Nothing” policy from part (b).</p>
+<p><strong>(d)</strong> Enumerate <strong>all possible deterministic stationary policies</strong> (i.e., all feasible combinations of one action per state). There should be a manageable number since the action sets differ by state. For each policy, compute the transition matrix, steady-state distribution, and long-run average weekly cost. Present your results in a summary table. Which policy is optimal?</p>
+<p><strong>(e)</strong> Tom is concerned about the risk of catastrophic failure. If the machine is in <strong>Poor</strong> condition and fails catastrophically (which happens with probability 0.15 each week when no maintenance is performed), the emergency repair cost is $25,000 and the machine is down for two weeks. Modify the “Do Nothing” transition probabilities for the Poor state to include a <strong>Catastrophic Failure</strong> state (a 4th state that transitions back to Excellent after the emergency repair). Re-enumerate the feasible policies for the expanded state space and find the new optimal policy. Does the optimal policy change compared to part (d)?</p>
+<p><strong>(f)</strong> Rita wants to understand the value of the sensor system. Suppose without sensors, the maintenance team cannot distinguish between Excellent and Fair — they can only tell when the machine is in Poor condition. Under this <strong>partial observability</strong>, what is the best policy the team can implement? Compute the long-run average cost and compare it to the fully observable optimal policy. What is the annual value of the sensor system?</p>
+<p><strong>(g)</strong> Simulate the machine’s operation over 200 weeks under three policies: (i) Do Nothing, (ii) your optimal policy from part (d), and (iii) “Always Overhaul when Poor, otherwise Do Nothing.” Track the cumulative cost over time for each policy. Plot the three cumulative cost curves on the same graph. Discuss the results.</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) containing your analysis, formulations, results, and recommendations for Tom and Rita.</li>
+<li>A Google Colab notebook with all computational work, clearly organized with markdown headers.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

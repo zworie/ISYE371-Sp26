@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 1–2: Inventory under uncertainty – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Inventory_Models_Notes.pdf" download>PDF</a> <a class="pill" href="ISYE371_Inventory_Models_Notes.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="lecture-notes-inventory-management-from-deterministic-to-probabilistic-models">Lecture Notes: Inventory Management, from Deterministic to Probabilistic Models</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was drafted with the assistance of Google Gemini; this public edition was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="topic-from-deterministic-to-probabilistic-inventory-models">Topic: From Deterministic to Probabilistic Inventory Models</h2>
+<h2 id="part-1-the-deterministic-model-eoq">Part 1: The Deterministic Model (EOQ)</h2>
+<h3 id="introduction">1.1 Introduction</h3>
+<p>The <strong>Economic Order Quantity (EOQ)</strong> model is the fundamental building block of inventory theory. It answers the question: <em>"How much should we order?"</em></p>
+<h3 id="assumptions">1.2 Assumptions</h3>
+<p>To construct this model, we assume a "Perfect World":</p>
+<ol type="1">
+<li><p><strong>Demand (</strong><span class="math inline">\(D\)</span><strong>)</strong> is constant, known, and continuous (rate per year).</p></li>
+<li><p><strong>Lead Time (</strong><span class="math inline">\(L\)</span><strong>)</strong> is constant and known.</p></li>
+<li><p><strong>Stockouts</strong> are not allowed (demand must be met).</p></li>
+<li><p><strong>Costs</strong> are constant:</p>
+<ul>
+<li><p><strong>K</strong>: Ordering/Setup cost (per order).</p></li>
+<li><p><strong>h</strong>: Holding cost (per unit, per year).</p></li>
+<li><p><strong>c</strong>: Unit purchase cost.</p></li>
+</ul></li>
+</ol>
+<h3 id="derivation-of-the-eoq-formula">1.3 Derivation of the EOQ Formula</h3>
+<p>We aim to minimize the <strong>Total Annual Cost (TAC)</strong>. The TAC is the sum of three components:</p>
+<p><span class="math display">\[
+\text{TAC} = \text{Purchase Cost} + \text{Ordering Cost} + \text{Holding Cost}
+\]</span></p>
+<p>Let <strong>Q</strong> be the order quantity.</p>
+<ol type="1">
+<li><p><strong>Purchase Cost:</strong> <span class="math inline">\(D \times c\)</span> (This is constant regardless of <strong>Q</strong>, so it will not affect the minimization).</p></li>
+<li><p><strong>Ordering Cost:</strong> Number of orders per year is <span class="math inline">\(D/Q\)</span>. Total cost is <span class="math inline">\(\frac{D}{Q}K\)</span>.</p></li>
+<li><p><strong>Holding Cost:</strong> Average inventory is <span class="math inline">\(Q/2\)</span>. Total cost is <span class="math inline">\(\frac{Q}{2}h\)</span>.</p></li>
+</ol>
+<p>The relevant cost function <strong>TC(Q)</strong> is:</p>
+<p><span class="math display">\[
+TC(Q) = \frac{D}{Q}K + \frac{Q}{2}h
+\]</span></p>
+<p>To find the minimum, we take the derivative with respect to <strong>Q</strong> and set it to zero:</p>
+<p><span class="math display">\[
+\frac{dTC}{dQ} = -\frac{DK}{Q^2} + \frac{h}{2} = 0
+\]</span></p>
+<p>Rearranging the terms:</p>
+<p><span class="math display">\[
+\frac{h}{2} = \frac{DK}{Q^2}
+\]</span></p>
+<p><span class="math display">\[
+Q^2 = \frac{2DK}{h}
+\]</span></p>
+<p><span class="math display">\[
+Q^* = \sqrt{\frac{2DK}{h}}
+\]</span></p>
+<h3 id="example-the-daily-grind-deterministic">1.4 Example: "The Daily Grind" (Deterministic)</h3>
+<p>Consider a cafe with the following parameters:</p>
+<ul>
+<li><p><strong>D</strong> = 15,000 bags/year</p></li>
+<li><p><strong>K</strong> = $15 per order</p></li>
+<li><p><strong>h</strong> = $2.50 per bag/year</p></li>
+<li><p><strong>L</strong> = 7 days (approx 0.019 years)</p></li>
+</ul>
+<p><strong>Step A: Calculate Optimal Order Quantity</strong></p>
+<p><span class="math display">\[
+Q^* = \sqrt{\frac{2(15,000)(15)}{2.50}} = \sqrt{180,000} \approx 424 \text{ bags}
+\]</span></p>
+<p>Step B: Calculate Reorder Point (R)</p>
+<p>In a deterministic world, we reorder exactly when the inventory level equals the demand during lead time.</p>
+<p>Daily Demand (d) = <span class="math inline">\(15,000/365 \approx 41.1\)</span> bags/day.</p>
+<p><span class="math display">\[
+R = d \times L = 41.1 \times 7 \approx 288 \text{ bags}
+\]</span></p>
+<p><strong>Conclusion:</strong> We order <strong>424</strong> bags whenever inventory drops to <strong>288</strong>.</p>
+<h2 id="part-2-the-transition-to-reality">Part 2: The Transition to Reality</h2>
+<h3 id="the-problem-with-averages">2.1 The Problem with Averages</h3>
+<p>The EOQ model relies on the assumption that <strong>D</strong> and <strong>L</strong> are constant. In reality, they are random variables.</p>
+<p>If we use the deterministic reorder point <strong>R = 288</strong>, we are effectively covering the <strong>mean</strong> demand during lead time.</p>
+<ul>
+<li><p>If demand during lead time is distributed normally, demand will exceed the mean 50% of the time.</p></li>
+<li><p><strong>Result:</strong> Implementing the deterministic solution in a stochastic world results in a <strong>50% stockout risk per cycle</strong>.</p></li>
+</ul>
+<h3 id="visualization">2.2 Visualization</h3>
+<p>(Refer to Scenario A in the <a href="https://colab.research.google.com/github/zworie/ISYE371-Sp26/blob/main/lectures/Week01/ISYE371_Inventory_Simulation.ipynb" target="_blank" rel="noopener">inventory simulation notebook</a> and the <a href="ISYE371_Inventory_Simulation_Companion.html">Simulation Companion</a>.)</p>
+<p>The "Perfect Sawtooth" pattern breaks down. Late deliveries or demand spikes cause the inventory to dip below zero (stockouts), leading to lost sales and customer dissatisfaction.</p>
+<h2 id="part-3-the-probabilistic-qr-model">Part 3: The Probabilistic (Q,r) Model</h2>
+<h3 id="extensions">3.1 Extensions</h3>
+<p>We extend the model to handle uncertainty by introducing <strong>Safety Stock</strong>.</p>
+<ul>
+<li><p>Let <span class="math inline">\(x_L\)</span> be the demand during lead time.</p></li>
+<li><p><span class="math inline">\(x_L\)</span> is a random variable following a Normal Distribution: <span class="math inline">\(x_L \sim N(\mu_L, \sigma_L)\)</span>.</p></li>
+</ul>
+<h3 id="definition-service-level">3.2 Definition: Service Level</h3>
+<p>We define the Cycle Service Level (<strong>α</strong>) as the probability of <em>not</em> running out of stock during the lead time.</p>
+<p><span class="math display">\[
+\text{Service Level } (\alpha) = P(\text{Demand during lead time} \le \text{Reorder Point})
+\]</span></p>
+<p><span class="math display">\[
+\alpha = P(x_L \le r)
+\]</span></p>
+<h3 id="derivation-of-safety-stock">3.3 Derivation of Safety Stock</h3>
+<p>We define the Reorder Point (<strong>r</strong>) as the Expected Demand plus a buffer (Safety Stock):</p>
+<p><span class="math display">\[
+r = \mu_L + ss
+\]</span></p>
+<p>Using the Standard Normal distribution (<strong>Z</strong>):</p>
+<p><span class="math display">\[
+P\left(Z \le \frac{r - \mu_L}{\sigma_L}\right) = \alpha
+\]</span></p>
+<p>Let <span class="math inline">\(z_\alpha\)</span> be the "Z-score" corresponding to probability <strong>α</strong>.</p>
+<p><span class="math display">\[
+\frac{r - \mu_L}{\sigma_L} = z_\alpha
+\]</span></p>
+<p><span class="math display">\[
+r - \mu_L = z_\alpha \sigma_L
+\]</span></p>
+<p><span class="math display">\[
+ss = z_\alpha \sigma_L
+\]</span></p>
+<p>Thus, the formula for the Reorder Point is:</p>
+<p><span class="math display">\[
+r = \mu_L + z_\alpha \sigma_L
+\]</span></p>
+<h3 id="example-the-daily-grind-target-service-level">3.4 Example: "The Daily Grind" (Target Service Level)</h3>
+<p>We adopt a policy to achieve a <strong>98% Service Level</strong>.</p>
+<ul>
+<li><p>Daily Demand Std Dev (<span class="math inline">\(\sigma_D\)</span>) = 30 bags.</p></li>
+<li><p>Lead Time (<strong>L</strong>) = 7 days.</p></li>
+</ul>
+<p>Step A: Calculate Risk over Lead Time</p>
+<p>The variance adds up over time.</p>
+<p><span class="math display">\[
+\sigma_L = \sigma_D \sqrt{L} = 30 \sqrt{7} \approx 79.4 \text{ bags}
+\]</span></p>
+<p>Step B: Determine Z-Score</p>
+<p>For α = 0.98, we look up the Standard Normal Table:</p>
+<p><span class="math display">\[
+z_{0.98} \approx 2.05
+\]</span></p>
+<p><strong>Step C: Calculate Reorder Point</strong></p>
+<p><span class="math display">\[
+r = 288 + (2.05)(79.4) = 288 + 163 = 451 \text{ bags}
+\]</span></p>
+<p>We carry <strong>163 units</strong> of Safety Stock.</p>
+<h2 id="part-4-optimal-safety-stock-cost-minimization">Part 4: Optimal Safety Stock (Cost Minimization)</h2>
+<h3 id="the-economic-trade-off">4.1 The Economic Trade-off</h3>
+<p>In Part 3, we arbitrarily chose 98%. But is 98% the right number?</p>
+<p>Economics tells us the optimal service level exists where the marginal cost of holding safety stock equals the marginal savings from avoided stockouts.</p>
+<h3 id="notation">4.2 Notation</h3>
+<ul>
+<li><p><strong>h</strong>: Holding cost per unit per year.</p></li>
+<li><p><strong>Cs</strong>: Shortage cost (penalty) per unit lost.</p></li>
+<li><p><strong>D/Q</strong>: The number of order cycles per year (number of times we are exposed to risk).</p></li>
+<li><p><strong>E(z)</strong>: Expected shortage units (based on loss function).</p></li>
+</ul>
+<h3 id="total-relevant-cost">4.3 Total Relevant Cost</h3>
+<p>We want to minimize <strong>TC(r)</strong>:</p>
+<p><span class="math display">\[
+TC(r) = \text{Holding Cost of SS} + \text{Annual Shortage Cost}
+\]</span></p>
+<p><span class="math display">\[
+TC(r) = h(r - \mu_L) + \frac{D}{Q} C_s \int_{r}^{\infty} (x - r) f(x) dx
+\]</span></p>
+<h3 id="the-optimization-result">4.4 The Optimization Result</h3>
+<p>By differentiating the cost function with respect to <strong>r</strong> and setting it to 0 (applying Leibniz Integral Rule), we derive the optimal probability of a stockout:</p>
+<p><span class="math display">\[
+P(\text{Stockout}) = \frac{hQ}{D C_s}
+\]</span></p>
+<p>This means the Optimal Service Level (<strong>α</strong>*) is:</p>
+<p><span class="math display">\[
+\alpha^* = 1 - \frac{hQ}{D C_s}
+\]</span></p>
+<h3 id="example-the-daily-grind-optimization">4.5 Example: "The Daily Grind" (Optimization)</h3>
+<p>Let's find the true optimal service level based on our costs.</p>
+<ul>
+<li><p><strong>h</strong> = $2.50</p></li>
+<li><p><strong>Q</strong> = 424</p></li>
+<li><p><strong>D</strong> = 15,000</p></li>
+<li><p><strong>Cs</strong> = $25.00 (Cost of lost sale)</p></li>
+</ul>
+<p><strong>Step A: Calculate Optimal Probability of Stockout</strong></p>
+<p><span class="math display">\[
+P(\text{Stockout}) = \frac{(2.50)(424)}{(15,000)(25)} = \frac{1,060}{375,000} \approx 0.0028
+\]</span></p>
+<p><strong>Step B: Optimal Service Level</strong></p>
+<p><span class="math display">\[
+\alpha^* = 1 - 0.0028 = 0.9972 \quad (99.72\%)
+\]</span></p>
+<p>Step C: Determine Optimal Safety Stock</p>
+<p>Find the Z-score for 0.9972.</p>
+<p><span class="math display">\[
+z \approx 2.77
+\]</span></p>
+<p><span class="math display">\[
+r^* = 288 + (2.77)(79.4) = 288 + 220 = 508 \text{ bags}
+\]</span></p>
+<p>Conclusion:</p>
+<p>Given the high cost of losing a customer (<span class="math inline">\(C_s = \$25\)</span>), a 98% service level was actually too low. The math proves we should aim for 99.72% and hold 220 units of safety stock to maximize profit.</p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Google Gemini, as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Deterministic EOQ, the probabilistic (Q, r) model with safety stock, and the optimal service level: Hillier &amp; Lieberman, §18.3 (Deterministic Continuous-Review Models) and §18.6 (A Stochastic Continuous-Review Model); Taha, Ch. 13 (Inventory Modeling).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>The EOQ formula is usually traced to Harris (1913).</li>
+<li>The cafe data are constructed for teaching.</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

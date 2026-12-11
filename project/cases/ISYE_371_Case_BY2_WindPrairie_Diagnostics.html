@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: Equipment Failure Diagnostics at WindPrairie Energy – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_BY2_WindPrairie_Diagnostics.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_BY2_WindPrairie_Diagnostics.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-equipment-failure-diagnostics-at-windprairie-energy">Case Study: Equipment Failure Diagnostics at WindPrairie Energy</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>WindPrairie Energy operates a wind farm with 60 turbines across a stretch of farmland in LaSalle County, Illinois. Each turbine is a complex machine with multiple subsystems that can fail, and diagnosing the root cause of a failure is both time-consuming and expensive. The maintenance team, led by Chief Technician Marcus Cole, must decide which diagnostic tests to run when a turbine goes down, and in what order.</p>
+<p>Marcus describes the situation to the Operations Manager, Keiko Tanaka: “When a turbine shuts down, we get an alarm code, but that code only tells us the symptom — not the cause. The actual failure could be in the gearbox, the generator, the pitch system, or the control electronics. Each diagnostic test costs money and takes time, and every hour a turbine is down costs us revenue. I need a systematic approach to figure out what’s wrong as efficiently as possible.”</p>
+<p>Keiko replies: “Can we use Bayesian reasoning? Start with what we know from historical data about failure frequencies, then update our beliefs as diagnostic test results come in?”</p>
+<h2 id="failure-and-diagnostic-data">Failure and Diagnostic Data</h2>
+<p>When a turbine triggers a <strong>High-Vibration Alarm</strong> (the most common alarm type), the root cause is one of four subsystems:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Root Cause</th>
+<th style="text-align: left;">Prior Probability</th>
+<th style="text-align: left;">Repair Cost</th>
+<th style="text-align: left;">Repair Time (hours)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Gearbox (G)</strong></td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">$45,000</td>
+<td style="text-align: left;">48</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Generator (E)</strong></td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">$30,000</td>
+<td style="text-align: left;">24</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Pitch System (P)</strong></td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">$12,000</td>
+<td style="text-align: left;">12</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Control Electronics (C)</strong></td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">$5,000</td>
+<td style="text-align: left;">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The priors are based on five years of maintenance records across the fleet.</p>
+<p>Marcus has three diagnostic tests available, each providing partial information about the root cause:</p>
+<h3 id="test-1-oil-particulate-analysis-800-2-hours">Test 1: Oil Particulate Analysis ($800, 2 hours)</h3>
+<p>Examines gearbox oil for metal particles. Results: <strong>Positive</strong> (particles detected) or <strong>Negative</strong>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Root Cause</th>
+<th style="text-align: left;">P(Positive)</th>
+<th style="text-align: left;">P(Negative)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Gearbox</td>
+<td style="text-align: left;">0.90</td>
+<td style="text-align: left;">0.10</td>
+</tr>
+<tr>
+<td style="text-align: left;">Generator</td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">0.85</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pitch System</td>
+<td style="text-align: left;">0.05</td>
+<td style="text-align: left;">0.95</td>
+</tr>
+<tr>
+<td style="text-align: left;">Control Electronics</td>
+<td style="text-align: left;">0.02</td>
+<td style="text-align: left;">0.98</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="test-2-electrical-signature-analysis-1200-3-hours">Test 2: Electrical Signature Analysis ($1,200, 3 hours)</h3>
+<p>Monitors electrical patterns during a brief restart attempt. Results: <strong>Abnormal</strong> or <strong>Normal</strong>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Root Cause</th>
+<th style="text-align: left;">P(Abnormal)</th>
+<th style="text-align: left;">P(Normal)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Gearbox</td>
+<td style="text-align: left;">0.10</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr>
+<td style="text-align: left;">Generator</td>
+<td style="text-align: left;">0.85</td>
+<td style="text-align: left;">0.15</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pitch System</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.80</td>
+</tr>
+<tr>
+<td style="text-align: left;">Control Electronics</td>
+<td style="text-align: left;">0.70</td>
+<td style="text-align: left;">0.30</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="test-3-blade-pitch-response-test-600-1.5-hours">Test 3: Blade Pitch Response Test ($600, 1.5 hours)</h3>
+<p>Commands pitch changes and measures blade response. Results: <strong>Sluggish</strong> or <strong>Normal</strong>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Root Cause</th>
+<th style="text-align: left;">P(Sluggish)</th>
+<th style="text-align: left;">P(Normal)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Gearbox</td>
+<td style="text-align: left;">0.05</td>
+<td style="text-align: left;">0.95</td>
+</tr>
+<tr>
+<td style="text-align: left;">Generator</td>
+<td style="text-align: left;">0.10</td>
+<td style="text-align: left;">0.90</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pitch System</td>
+<td style="text-align: left;">0.92</td>
+<td style="text-align: left;">0.08</td>
+</tr>
+<tr>
+<td style="text-align: left;">Control Electronics</td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">0.65</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Revenue lost per hour of downtime:</strong> $180 per turbine (based on average wind conditions and electricity prices).</p>
+<hr />
+<h2 id="questions">Questions</h2>
+<p><strong>(a)</strong> Turbine #17 has triggered a High-Vibration Alarm. Marcus runs <strong>Test 1 (Oil Particulate Analysis)</strong> first and the result is <strong>Positive</strong>. Using Bayes’ theorem, compute the posterior probability of each root cause given this test result. Show your complete Bayesian update calculation. Which root cause is now most likely?</p>
+<p><strong>(b)</strong> Continuing from part (a), Marcus then runs <strong>Test 2 (Electrical Signature Analysis)</strong> and the result is <strong>Normal</strong>. Perform a second Bayesian update using the posterior from part (a) as your new prior. What are the updated probabilities? How has the diagnostic picture changed?</p>
+<p><strong>(c)</strong> Finally, Marcus runs <strong>Test 3 (Blade Pitch Response)</strong> and the result is <strong>Normal</strong>. Perform a third Bayesian update. Present a summary table showing the evolution of posterior probabilities after each test. Create a bar chart showing the posterior distribution at each stage (prior, after Test 1, after Test 2, after Test 3).</p>
+<p><strong>(d)</strong> What is the total cost (diagnostic test costs + downtime cost during testing) Marcus has incurred to reach this diagnosis? If Marcus is now confident enough to proceed with repair, what is the expected total cost of the incident (diagnostics + downtime during diagnostics + repair cost + downtime during repair)?</p>
+<p><strong>(e)</strong> <strong>Fleet-level analysis.</strong> Over the past year, WindPrairie recorded 85 High-Vibration Alarms across the fleet. Marcus has data on the first test result for each alarm. Here is the summary:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Oil Positive</th>
+<th style="text-align: left;">Oil Negative</th>
+<th style="text-align: left;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Actual Gearbox</td>
+<td style="text-align: left;">27</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">30</td>
+</tr>
+<tr>
+<td style="text-align: left;">Actual Generator</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">21</td>
+</tr>
+<tr>
+<td style="text-align: left;">Actual Pitch System</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">20</td>
+<td style="text-align: left;">21</td>
+</tr>
+<tr>
+<td style="text-align: left;">Actual Control Electronics</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">13</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>31</strong></td>
+<td style="text-align: left;"><strong>54</strong></td>
+<td style="text-align: left;"><strong>85</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Using this empirical data, compute the <strong>empirical conditional probabilities</strong> (e.g., P(Positive | Gearbox)) and compare them to the assumed likelihoods in the Test 1 table above. Are the assumed likelihoods accurate? If not, use the empirical data to update the likelihood table and re-solve part (a). How do the posteriors change?</p>
+<p><strong>(f)</strong> <strong>Prior updating over time (Empirical Bayes).</strong> As WindPrairie accumulates more data, the prior probabilities should be updated. Using the fleet data from part (e), compute updated prior probabilities based on observed failure frequencies. Then, using these updated priors and the empirical likelihoods, repeat the full three-test diagnostic sequence from parts (a)-(c) for a new alarm with results: Oil Positive, Electrical Abnormal, Pitch Normal. Compare the final posteriors under the original and updated priors. How much difference does the prior make when you have three tests’ worth of evidence?</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) containing your full diagnostic analysis and recommendations for Marcus and Keiko.</li>
+<li>A Google Colab notebook with all computational work, organized with markdown headers.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

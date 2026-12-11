@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: Inventory Management at FreshHarvest Distribution – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_MDP2_FreshHarvest_Inventory.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_MDP2_FreshHarvest_Inventory.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-inventory-management-at-freshharvest-distribution">Case Study: Inventory Management at FreshHarvest Distribution</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>FreshHarvest Distribution is a regional food distributor based in DeKalb, Illinois, that supplies organic produce to grocery stores across the Midwest. One of their best-selling products is a premium organic salad kit with a <strong>shelf life of exactly one week</strong>. At the beginning of each week, the warehouse manager must decide how many cases to order from the supplier. Cases that are not sold by the end of the week are discarded (perishable goods cannot be carried over).</p>
+<p>Angela Torres, the warehouse manager, faces the classic newsvendor-type challenge but with a twist: she makes this decision repeatedly, week after week, and she wants a long-term optimal ordering policy — not just a one-shot solution. Her boss, David Kim (VP of Supply Chain), has asked her to develop a <strong>Markov Decision Process model</strong> to determine the best ordering policy.</p>
+<p>Angela provides the following information:</p>
+<h2 id="problem-parameters">Problem Parameters</h2>
+<ul>
+<li><strong>Maximum warehouse capacity:</strong> 4 cases (she cannot store more than 4 cases at any time)</li>
+<li><strong>Cost per case ordered:</strong> $120</li>
+<li><strong>Selling price per case:</strong> $200</li>
+<li><strong>Salvage value for unsold cases:</strong> $0 (discarded at end of week)</li>
+<li><strong>Shortage penalty:</strong> $50 per case of unmet demand (lost goodwill and emergency sourcing costs)</li>
+<li><strong>Fixed ordering cost:</strong> $80 per order (charged whenever a non-zero order is placed)</li>
+</ul>
+<p>Weekly demand follows this probability distribution (based on two years of historical sales data):</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Demand (cases)</th>
+<th style="text-align: left;">0</th>
+<th style="text-align: left;">1</th>
+<th style="text-align: left;">2</th>
+<th style="text-align: left;">3</th>
+<th style="text-align: left;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Probability</td>
+<td style="text-align: left;">0.05</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.15</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="state-and-decision-structure">State and Decision Structure</h2>
+<ul>
+<li><strong>State:</strong> Inventory on hand at the <strong>beginning</strong> of the week, <strong>before</strong> ordering. Since leftover inventory is discarded each week, the state at the start of each week is always <strong>0 cases</strong> (nothing carries over). However, Angela is considering a modified product with a <strong>two-week shelf life</strong>, which changes the problem fundamentally.</li>
+</ul>
+<p>Angela says: “For the current perishable product, the decision each week is simply how many cases to order, starting from zero. But David wants me to also analyze what happens if we switch to a new packaging technology that extends shelf life to two weeks. In that case, unsold inventory carries over and the state space becomes more interesting.”</p>
+<hr />
+<h2 id="part-i-single-period-shelf-life-warm-up">Part I: Single-Period Shelf Life (Warm-Up)</h2>
+<p><strong>(a)</strong> With a one-week shelf life, the starting inventory is always 0. The only decision each week is how many cases <span class="math inline">\(q\)</span> to order, where <span class="math inline">\(q \in \{0, 1, 2, 3, 4\}\)</span>. For each possible order quantity, compute the expected weekly profit:</p>
+<p><span class="math display">\[E[\text{Profit}(q)] = E[\text{Revenue}] - \text{Order Cost} - \text{Fixed Cost} \cdot \mathbf{1}(q &gt; 0) - E[\text{Shortage Penalty}]\]</span></p>
+<p>Which order quantity maximizes expected weekly profit? Show all calculations.</p>
+<p><strong>(b)</strong> Create a table showing, for each order quantity, the probability distribution of weekly profit. Plot the probability mass function of profit for the top two order quantities. Discuss the trade-off between expected profit and profit variability.</p>
+<hr />
+<h2 id="part-ii-two-week-shelf-life-full-mdp">Part II: Two-Week Shelf Life (Full MDP)</h2>
+<p>With the new packaging, unsold cases survive one additional week. Now the problem becomes a true MDP.</p>
+<ul>
+<li><strong>State <span class="math inline">\(s\)</span>:</strong> Inventory on hand at the start of the week (before ordering), <span class="math inline">\(s \in \{0, 1, 2, 3, 4\}\)</span>.</li>
+<li><strong>Action <span class="math inline">\(q\)</span>:</strong> Number of cases to order, where <span class="math inline">\(q \in \{0, 1, \ldots, 4 - s\}\)</span> (cannot exceed capacity).</li>
+<li><strong>Transition:</strong> After ordering <span class="math inline">\(q\)</span> cases, available inventory is <span class="math inline">\(s + q\)</span>. Demand <span class="math inline">\(D\)</span> is realized. Leftover inventory is <span class="math inline">\(\max(0, s + q - D)\)</span>, which carries over to the next week (capped at 4). If <span class="math inline">\(D &gt; s + q\)</span>, there is a shortage of <span class="math inline">\(D - (s+q)\)</span> cases.</li>
+</ul>
+<p><strong>(c)</strong> For each state-action pair <span class="math inline">\((s, q)\)</span>, compute the <strong>expected immediate reward</strong> (profit minus costs). Present a table of expected rewards <span class="math inline">\(r(s, q)\)</span> for all feasible state-action pairs.</p>
+<p><strong>(d)</strong> For each state-action pair <span class="math inline">\((s, q)\)</span>, compute the <strong>transition probabilities</strong> <span class="math inline">\(P(s&#39; | s, q)\)</span> for all reachable next states <span class="math inline">\(s&#39;\)</span>. Present these as a set of transition probability tables (one per state-action pair, or a combined table). Verify that all rows sum to 1.</p>
+<p><strong>(e)</strong> Using <strong>policy enumeration</strong>, consider the following three candidate policies and compute their long-run average weekly profit:</p>
+<ul>
+<li><strong>Policy A (Conservative):</strong> Order up to 2 cases (i.e., order <span class="math inline">\(q = \max(0, 2 - s)\)</span>)</li>
+<li><strong>Policy B (Moderate):</strong> Order up to 3 cases (i.e., order <span class="math inline">\(q = \max(0, 3 - s)\)</span>)</li>
+<li><strong>Policy C (Aggressive):</strong> Order up to 4 cases (i.e., order <span class="math inline">\(q = \max(0, 4 - s)\)</span>)</li>
+</ul>
+<p>For each policy, construct the resulting Markov chain transition matrix, find the steady-state distribution, and compute the long-run average weekly profit.</p>
+<p><strong>(f)</strong> David Kim asks: “How sensitive is the optimal policy to the shortage penalty? If we could reduce our shortage penalty to $20 per case by establishing backup supplier agreements, would our ordering policy change?” Re-evaluate Policies A, B, and C for shortage penalties of $20, $50 (baseline), $80, and $120. For each penalty level, determine which of the three candidate policies performs best. Create a table showing how the best policy and average profit change. Plot the average profit of each policy as a function of the shortage penalty.</p>
+<p><strong>(g)</strong> Simulate FreshHarvest’s operation over 52 weeks (one year) under both Policy B (Moderate) and Policy C (Aggressive). Use 500 simulation replications. For each replication, track: - Total annual profit - Number of weeks with shortages - Number of weeks with leftover inventory carried over</p>
+<p>Report the mean and 95% confidence interval of annual profit under each policy. Create a histogram comparing annual profit distributions.</p>
+<p><strong>(h)</strong> Angela wants to present a recommendation to David. Write a brief executive summary (half a page) that explains the key findings in non-technical language. Address: What is the recommended ordering policy? How much better is it than the current approach? Is the new packaging technology worth the investment if it costs an additional $15 per case?</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) containing your analysis, formulations, and recommendations.</li>
+<li>A Google Colab notebook with all computational work, clearly organized.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

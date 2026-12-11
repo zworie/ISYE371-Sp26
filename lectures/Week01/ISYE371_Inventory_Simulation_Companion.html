@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 1–2 Simulation guide – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Inventory_Simulation_Companion.pdf" download>PDF</a> <a class="pill" href="ISYE371_Inventory_Simulation_Companion.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="simulation-companion-understanding-inventory-dynamics">Simulation Companion: Understanding Inventory Dynamics</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This guide was drafted with the assistance of Google Gemini; this public edition was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="introduction">1. Introduction</h2>
+<p>This document serves as a guide to the Python simulation code used in our Inventory Management module (<a href="https://colab.research.google.com/github/zworie/ISYE371-Sp26/blob/main/lectures/Week01/ISYE371_Inventory_Simulation.ipynb" target="_blank" rel="noopener">ISYE371_Inventory_Simulation.ipynb</a>). The simulation compares two distinct strategies for managing inventory in a volatile environment:</p>
+<ol type="1">
+<li><p><strong>Deterministic EOQ Policy:</strong> Optimizes for a "perfect world" (ignoring variability).</p></li>
+<li><p><strong>Probabilistic (Q,r) Policy:</strong> Optimizes for the "real world" (using Safety Stock to buffer against risk).</p></li>
+</ol>
+<h2 id="key-simulation-parameters">2. Key Simulation Parameters</h2>
+<p>You will find these variables at the top of the code. They define the "world" our coffee shop operates in.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th><strong>Parameter</strong></th>
+<th><strong>Variable Name</strong></th>
+<th><strong>Value in Code</strong></th>
+<th><strong>Meaning</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volatility</strong></td>
+<td>STD_DEV_DAILY_DEMAND</td>
+<td>30.0</td>
+<td><strong>The Risk Factor.</strong> Daily demand fluctuates wildly (Mean ≈ 41, <span class="math inline">\(\sigma\)</span> = 30). This represents high uncertainty.</td>
+</tr>
+<tr>
+<td><strong>Lead Time</strong></td>
+<td>LEAD_TIME</td>
+<td>7</td>
+<td><strong>The Exposure Time.</strong> It takes 7 days for an order to arrive. Anything can happen in this week.</td>
+</tr>
+<tr>
+<td><strong>Shortage Penalty</strong></td>
+<td>SHORTAGE_COST</td>
+<td>$25.00</td>
+<td><strong>The Stakes.</strong> Losing a sale is expensive (lost profit + reputation).</td>
+</tr>
+<tr>
+<td><strong>Holding Cost</strong></td>
+<td>HOLDING_COST</td>
+<td>$2.50</td>
+<td><strong>The Cost of Safety.</strong> It costs much less to hold a unit than to lose a sale (1:10 ratio).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-the-simulation-works-the-logic">3. How the Simulation Works (The Logic)</h2>
+<p>The code runs a for loop representing 365 days. Every day, three things happen in strict sequence:</p>
+<h3 id="step-1-order-arrival">Step 1: Order Arrival</h3>
+<ul>
+<li><p><strong>Logic:</strong> The system checks if any truck sent 7 days ago has arrived today.</p></li>
+<li><p><strong>Action:</strong> If yes, the current_inventory increases by <span class="math inline">\(Q\)</span>.</p></li>
+</ul>
+<h3 id="step-2-reorder-decision">Step 2: Reorder Decision</h3>
+<ul>
+<li><p><strong>Logic:</strong> The system checks the <strong>Inventory Position</strong>.</p>
+<ul>
+<li><span class="math inline">\(\text{Inventory Position} = \text{On Hand} + \text{On Order}\)</span></li>
+</ul></li>
+<li><p><strong>Rule:</strong> If <span class="math inline">\(\text{Inventory Position} \le \text{Reorder Point } (r)\)</span>, we place a new order for <span class="math inline">\(Q\)</span> units immediately.</p></li>
+<li><p><strong>Note:</strong> The EOQ model uses <span class="math inline">\(r = 288\)</span> (Average Demand <span class="math inline">\(\times\)</span> Lead Time). The (Q,r) model uses <span class="math inline">\(r = 451\)</span> (Average + Safety Stock).</p></li>
+</ul>
+<h3 id="step-3-customer-demand">Step 3: Customer Demand</h3>
+<ul>
+<li><p><strong>Logic:</strong> A random number is generated for today's demand using a Normal Distribution.</p></li>
+<li><p><strong>Action:</strong> We subtract this demand from inventory. If inventory drops below zero, we record positive <strong>Stockout Units</strong>.</p></li>
+</ul>
+<h2 id="understanding-the-metrics">4. Understanding the Metrics</h2>
+<p>The simulation outputs two different "Service Level" metrics. It is crucial to understand the difference.</p>
+<h3 id="a.-cycle-service-level-type-1-alpha">A. Cycle Service Level (Type 1) <span class="math inline">\(\alpha\)</span></h3>
+<ul>
+<li><p><strong>Definition:</strong> The probability of <strong>not</strong> having a stockout during a replenishment cycle.</p></li>
+<li><p><strong>Question:</strong> "Did we survive the lead time without hitting zero?" (Binary: Yes or No).</p></li>
+<li><p><strong>In the Simulation:</strong> If you order 38 times a year, and you hit zero stock in 20 of those cycles, your Cycle Service Level is <span class="math inline">\(\approx 47\%\)</span>.</p></li>
+</ul>
+<h3 id="b.-fill-rate-type-2-beta">B. Fill Rate (Type 2) <span class="math inline">\(\beta\)</span></h3>
+<ul>
+<li><p><strong>Definition:</strong> The percentage of total customer demand that was satisfied immediately from stock.</p></li>
+<li><p><strong>Question:</strong> "Of the 15,000 customers who walked in, what percentage got their coffee?"</p></li>
+<li><p><strong>The Formula:</strong></p>
+<p><span class="math display">\[\text{Fill Rate} = 1 - \frac{\text{Total Lost Sales}}{\text{Total Annual Demand}}\]</span></p></li>
+<li><p><strong>Observation:</strong> Fill Rate is usually <strong>higher</strong> than Cycle Service Level. Why? Because most days are "safe days" (when you have plenty of stock). These easy wins boost the percentage.</p></li>
+</ul>
+<h3 id="c.-total-cost">C. Total Cost</h3>
+<ul>
+<li><p><strong>The Bottom Line:</strong></p>
+<p><span class="math display">\[\text{Total Cost} = \text{Ordering Cost} + \text{Holding Cost} + \text{Shortage Cost}\]</span></p></li>
+<li><p><strong>Why EOQ Fails:</strong> In the simulation, the EOQ model saves a few hundred dollars in Holding Cost but loses <em>thousands</em> of dollars in Shortage Costs because it hits the expensive $25.00 penalty too often.</p></li>
+</ul>
+<h2 id="student-exercises">5. Student Exercises</h2>
+<p>To deepen your understanding, try modifying the Python code:</p>
+<h3 id="experiment-a-the-calm-world">Experiment A: "The Calm World"</h3>
+<p>Change STD_DEV_DAILY_DEMAND from 30.0 to 5.0.</p>
+<ul>
+<li><p><strong>Hypothesis:</strong> What happens to the difference between EOQ and (Q,r)?</p></li>
+<li><p><strong>Expected Result:</strong> The EOQ model should perform much better. When volatility is low, averages are reliable, and "Safety Stock" becomes unnecessary waste.</p></li>
+</ul>
+<h3 id="experiment-b-the-low-stakes-world">Experiment B: "The Low Stakes World"</h3>
+<p>Change SHORTAGE_COST from 25.00 to 0.50.</p>
+<ul>
+<li><p><strong>Hypothesis:</strong> Does it still make sense to hold 163 units of Safety Stock?</p></li>
+<li><p><strong>Expected Result:</strong> The Total Cost of the (Q,r) model might actually become <em>higher</em> than EOQ. If customers don't care when you run out, insurance is a waste of money.</p></li>
+</ul>
+<h3 id="experiment-c-new-year-new-luck">Experiment C: "New Year, New Luck"</h3>
+<p>Change the random seed: np.random.seed(101) <span class="math inline">\(\rightarrow\)</span> np.random.seed(YOUR_STUDENT_ID).</p>
+<ul>
+<li><strong>Observation:</strong> Does the EOQ model ever get "lucky" and survive a year without major stockouts? (It is possible, though unlikely in this scenario).</li>
+</ul>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>This guide was written by the instructor for ISYE 371 (Spring 2026) with the assistance of Google Gemini, as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Simulation of EOQ and (Q, r) inventory policies: Hillier &amp; Lieberman, §18.6 (A Stochastic Continuous-Review Model) and Ch. 20 (Simulation); Taha, Ch. 13 (Inventory Modeling).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>The simulation notebook uses NumPy (Harris et al., 2020), pandas (McKinney, 2010) and Matplotlib (Hunter, 2007).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

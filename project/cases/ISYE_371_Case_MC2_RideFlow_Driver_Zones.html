@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: RideFlow Driver Zone Transitions in Metro Chicago – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_MC2_RideFlow_Driver_Zones.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_MC2_RideFlow_Driver_Zones.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-rideflow-driver-zone-transitions-in-metro-chicago">Case Study: RideFlow Driver Zone Transitions in Metro Chicago</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>RideFlow is a mid-sized ride-sharing company operating in the greater Chicago metropolitan area. The company divides its service region into four zones: <strong>Downtown (D)</strong>, <strong>North Side (N)</strong>, <strong>South Side (S)</strong>, and <strong>Suburbs (B)</strong>. After completing a ride, a driver’s next pickup is almost always in the same zone where they dropped off the previous passenger, so the drop-off zone effectively determines the driver’s next working zone.</p>
+<p>Priya Sharma, RideFlow’s Director of Operations, has been studying driver movement patterns to optimize incentive programs and driver positioning. She explains the challenge to her analytics team: “Our drivers start their shifts in various zones, but over the course of a day they tend to drift. Some zones become oversaturated while others are underserved. If we can model how drivers move between zones, we can predict where they’ll end up and proactively reposition them or offer surge incentives.”</p>
+<p>After analyzing GPS data from 5,000 completed trips, Priya’s team has estimated the following hourly transition probabilities. Each entry represents the probability that a driver currently in the row zone will be in the column zone after their next trip (approximately one hour later).</p>
+<h2 id="transition-data">Transition Data</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">From  To</th>
+<th style="text-align: left;">Downtown</th>
+<th style="text-align: left;">North Side</th>
+<th style="text-align: left;">South Side</th>
+<th style="text-align: left;">Suburbs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Downtown</strong></td>
+<td style="text-align: left;">0.40</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.15</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>North Side</strong></td>
+<td style="text-align: left;">0.30</td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">0.10</td>
+<td style="text-align: left;">0.25</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>South Side</strong></td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.10</td>
+<td style="text-align: left;">0.45</td>
+<td style="text-align: left;">0.25</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Suburbs</strong></td>
+<td style="text-align: left;">0.10</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>RideFlow currently has <strong>200 active drivers</strong> distributed as follows at the start of the morning shift (7:00 AM): 80 Downtown, 50 North Side, 30 South Side, 40 Suburbs.</p>
+<p>Revenue per trip by zone:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Zone</th>
+<th style="text-align: left;">Avg. Revenue per Trip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Downtown</td>
+<td style="text-align: left;">$18.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">North Side</td>
+<td style="text-align: left;">$14.50</td>
+</tr>
+<tr>
+<td style="text-align: left;">South Side</td>
+<td style="text-align: left;">$12.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">Suburbs</td>
+<td style="text-align: left;">$16.00</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="questions">Questions</h2>
+<p><strong>(a)</strong> Verify the transition matrix is a valid stochastic matrix. For this Markov chain, are there any absorbing states? Is the chain irreducible (i.e., is it possible to get from any zone to any other zone)? Is it aperiodic? What do these properties imply about the long-run behavior of the chain?</p>
+<p><strong>(b)</strong> Draw a complete state transition diagram with all transition probabilities labeled. Use arrow thickness or color coding to highlight the strongest transition flows (probabilities ≥ 0.25).</p>
+<p><strong>(c)</strong> By hand, compute the probability that a driver starting Downtown will be in the Suburbs after exactly 2 hours. Show your work using the Chapman-Kolmogorov equation. Then verify using Python matrix multiplication.</p>
+<p><strong>(d)</strong> Using Python (NumPy), compute the distribution of the 200 drivers across zones after 1, 2, 3, 4, 5, and 8 hours. Create a stacked area chart or grouped bar chart showing how the driver distribution evolves over time. At approximately what hour does the distribution begin to stabilize?</p>
+<p><strong>(e)</strong> Find the steady-state (long-run) distribution <span class="math inline">\(\boldsymbol{\pi}\)</span> by solving the system <span class="math inline">\(\boldsymbol{\pi} P = \boldsymbol{\pi}\)</span> subject to <span class="math inline">\(\sum \pi_i = 1\)</span>. Solve this both analytically (set up the linear system) and computationally (using NumPy’s linear algebra solver or by raising <span class="math inline">\(P\)</span> to a large power). How many drivers does RideFlow expect in each zone in the long run?</p>
+<p><strong>(f)</strong> Using the steady-state distribution and the revenue-per-trip data, compute the expected revenue per trip for a randomly selected driver in the long run. If each driver completes an average of 8 trips per shift, what is the expected total daily revenue across all 200 drivers?</p>
+<p><strong>(g)</strong> Priya is considering a <strong>Downtown Incentive Program</strong> that would increase the probability of drivers staying Downtown (by encouraging shorter Downtown-to-Downtown trips). Under this program, the Downtown row changes to:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">From Downtown To</th>
+<th style="text-align: left;">Downtown</th>
+<th style="text-align: left;">North Side</th>
+<th style="text-align: left;">South Side</th>
+<th style="text-align: left;">Suburbs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Downtown</strong></td>
+<td style="text-align: left;">0.55</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">0.10</td>
+</tr>
+</tbody>
+</table></div>
+<p>All other rows remain unchanged. Compute the new steady-state distribution. How does the long-run Downtown driver count change? What is the impact on expected daily revenue?</p>
+<p><strong>(h)</strong> Compute the <strong>mean first passage times</strong> — the expected number of hours for a driver to first reach each zone starting from each other zone. Which zone is the hardest to reach from the Suburbs? Present your results in a 4×4 table.</p>
+<p><strong>(i)</strong> Simulate 500 driver trajectories over a 10-hour shift, with each driver starting from their assigned initial zone. Track the number of trips each driver completes in each zone. Compute the simulated average fraction of time spent in each zone and compare it to the theoretical steady-state distribution. Create a visualization comparing the two.</p>
+<p><strong>(j)</strong> Priya wants to know: “If we start the day with our current distribution, how many hours until the actual distribution is within 5% of the steady-state distribution for all zones?” Write code to determine this convergence time. How sensitive is this convergence time to the initial distribution? Test with an extreme case where all 200 drivers start Downtown.</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) containing your analysis, interpretations, and recommendations for Priya.</li>
+<li>A Google Colab notebook with all computational work, clearly commented and organized.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

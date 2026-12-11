@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14: Queuing systems – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_Session3_Metrics_LittlesLaw.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_Session3_Metrics_LittlesLaw.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="queuing-systems-session-3-performance-metrics-littles-law">Queuing Systems — Session 3: Performance Metrics &amp; Little’s Law</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-2">Quick Recap from Session 2</h3>
+<p>We now have a shared language for queuing systems: - <strong>Kendall’s notation</strong> (<span class="math inline">\(A/S/s/K/N/D\)</span>) classifies queues precisely - <strong>Poisson process</strong> and <strong>exponential distribution</strong> provide the building blocks (“M” in Kendall’s notation) - <strong>Birth-death processes</strong> model the number of customers as a continuous-time Markov chain - <strong>Steady-state balance equations</strong> give us the distribution <span class="math inline">\(\{P_n\}\)</span></p>
+<p><strong>Today’s agenda:</strong> 1. Define the <strong>performance metrics</strong> that every queuing analyst uses 2. Derive relationships among them 3. Discover <strong>Little’s Law</strong> — arguably the most important result in all of queuing theory</p>
+<hr />
+<h2 id="the-performance-metrics-what-do-we-measure">1 The Performance Metrics: What Do We Measure?</h2>
+<p>Imagine you manage the 3D printing lab in the engineering building. You want to answer questions like:</p>
+<ul>
+<li>“On average, how many print jobs are waiting in the queue?” → You need <span class="math inline">\(L_q\)</span></li>
+<li>“On average, how long does a student wait before their job starts printing?” → You need <span class="math inline">\(W_q\)</span></li>
+<li>“What fraction of the time are all printers busy?” → You need <span class="math inline">\(\rho\)</span></li>
+<li>“On average, how many total jobs are in the system (waiting + printing)?” → You need <span class="math inline">\(L\)</span></li>
+<li>“On average, what’s the total turnaround time from submission to completion?” → You need <span class="math inline">\(W\)</span></li>
+</ul>
+<p>Here are the formal definitions:</p>
+<h3 id="the-core-five-metrics">1.1 The Core Five Metrics</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 23%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Name</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(L\)</span></td>
+<td><strong>Expected number in system</strong></td>
+<td>Average total customers in the system (waiting + in service)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L_q\)</span></td>
+<td><strong>Expected number in queue</strong></td>
+<td>Average number of customers waiting (not including those in service)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W\)</span></td>
+<td><strong>Expected time in system</strong></td>
+<td>Average total time a customer spends (waiting + service)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W_q\)</span></td>
+<td><strong>Expected wait in queue</strong></td>
+<td>Average time a customer spends waiting before service begins</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\rho\)</span></td>
+<td><strong>Server utilization</strong></td>
+<td>Fraction of time the server(s) are busy</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="relationships-between-them">1.2 Relationships Between Them</h3>
+<p>These five metrics are not independent. Several relationships connect them:</p>
+<p><strong>1. System vs. queue quantities:</strong></p>
+<p><span class="math display">\[L = L_q + L_s\]</span></p>
+<p>where <span class="math inline">\(L_s\)</span> is the expected number <em>in service</em>. For a single-server system, <span class="math inline">\(L_s = \rho\)</span> (the server is either busy with 1 customer or idle with 0).</p>
+<p><span class="math display">\[W = W_q + \frac{1}{\mu}\]</span></p>
+<p>The total time in system = time waiting + time in service. For exponential service, the average service time is <span class="math inline">\(1/\mu\)</span>.</p>
+<p><strong>2. Server utilization:</strong></p>
+<p>For a single-server queue: <span class="math display">\[\rho = \frac{\lambda}{\mu}\]</span></p>
+<p>This is the fraction of time the server is busy. For the system to be stable (queue doesn’t grow forever), we need <span class="math inline">\(\rho &lt; 1\)</span>, i.e., <span class="math inline">\(\lambda &lt; \mu\)</span>.</p>
+<p>For a multi-server queue with <span class="math inline">\(s\)</span> servers: <span class="math display">\[\rho = \frac{\lambda}{s\mu}\]</span></p>
+<p>Each server handles a share of the work.</p>
+<blockquote>
+<p><strong>Stability condition:</strong> A queue reaches steady state only if <span class="math inline">\(\rho &lt; 1\)</span>. If <span class="math inline">\(\rho \geq 1\)</span>, the queue grows without bound — arrivals outpace service capacity.</p>
+</blockquote>
+<hr />
+<h2 id="littles-law-the-most-powerful-result-in-queuing">2 Little’s Law: The Most Powerful Result in Queuing</h2>
+<h3 id="a-scenario-first">2.1 A Scenario First</h3>
+<p>Suppose you observe the coffee shop on campus during the lunch rush: - The shop serves <span class="math inline">\(\lambda = 30\)</span> customers per hour (effective throughput) - On average, there are <span class="math inline">\(L = 10\)</span> customers inside at any time (including those waiting and being served)</p>
+<p>How long does the average customer spend inside?</p>
+<p>Your intuition might say: “If there are 10 people inside and 30 come through each hour, each person must spend about <span class="math inline">\(10/30 = 1/3\)</span> of an hour = 20 minutes.” That’s exactly right — and that’s Little’s Law.</p>
+<h3 id="the-theorem">2.2 The Theorem</h3>
+<blockquote>
+<p><strong>Little’s Law.</strong> In any queuing system in steady state:</p>
+<p><span class="math display">\[\boxed{L = \lambda W}\]</span></p>
+<p>where <span class="math inline">\(L\)</span> is the average number of customers in the system, <span class="math inline">\(\lambda\)</span> is the effective arrival rate (throughput), and <span class="math inline">\(W\)</span> is the average time a customer spends in the system.</p>
+</blockquote>
+<p><strong>Why is this remarkable?</strong></p>
+<ol type="1">
+<li><p><strong>It’s distribution-free.</strong> It doesn’t matter if arrivals are Poisson or not, if service is exponential or not, if there’s 1 server or 100. It always holds in steady state.</p></li>
+<li><p><strong>It’s discipline-free.</strong> FCFS, priority, random — doesn’t matter.</p></li>
+<li><p><strong>It’s model-free.</strong> You don’t even need to know the queuing model. If you can measure any two of <span class="math inline">\(\{L, \lambda, W\}\)</span>, you get the third for free.</p></li>
+</ol>
+<h3 id="littles-law-applied-to-the-queue-alone">2.3 Little’s Law Applied to the Queue Alone</h3>
+<p>Little’s Law also applies to any <em>subsystem</em>. In particular, it applies to just the queue (excluding the server):</p>
+<p><span class="math display">\[L_q = \lambda W_q\]</span></p>
+<p>And to just the service facility:</p>
+<p><span class="math display">\[L_s = \lambda \cdot \frac{1}{\mu} = \frac{\lambda}{\mu} = \rho\]</span></p>
+<p>(For a single server: the average number in service equals the utilization.)</p>
+<h3 id="intuitive-proof">2.4 Intuitive Proof</h3>
+<p>Think of a time-lapse of the system over a long period <span class="math inline">\(T\)</span>:</p>
+<ul>
+<li>Total number of arrivals: approximately <span class="math inline">\(\lambda T\)</span></li>
+<li>Total “customer-time” accumulated (sum of all time spent by all customers): this equals <span class="math inline">\(L \times T\)</span> (average number in system times total time observed)</li>
+<li>But it also equals (number of customers) <span class="math inline">\(\times\)</span> (average time each spends) <span class="math inline">\(= \lambda T \times W\)</span></li>
+</ul>
+<p>Setting these equal: <span class="math display">\[L \cdot T = \lambda T \cdot W \quad \Longrightarrow \quad L = \lambda W\]</span></p>
+<h3 id="using-littles-law-worked-examples">2.5 Using Little’s Law: Worked Examples</h3>
+<p><strong>Example 1.</strong> A technical support hotline receives <span class="math inline">\(\lambda = 20\)</span> calls per hour. On average, 8 calls are in the system (on hold + being served). Find the average time each caller spends.</p>
+<p><span class="math display">\[W = \frac{L}{\lambda} = \frac{8}{20} = 0.4 \text{ hours} = 24 \text{ minutes}\]</span></p>
+<p><strong>Example 2.</strong> An automated warehouse fulfills orders at the rate they arrive: <span class="math inline">\(\lambda = 100\)</span> orders per hour. The average order spends <span class="math inline">\(W = 45\)</span> minutes in the system (from placement to shipping). How many orders are “in process” on average?</p>
+<p><span class="math display">\[L = \lambda W = 100 \times \frac{45}{60} = 75 \text{ orders}\]</span></p>
+<p><strong>Example 3.</strong> A manufacturing workstation has arrival rate <span class="math inline">\(\lambda = 8\)</span> jobs/hour, service rate <span class="math inline">\(\mu = 10\)</span> jobs/hour (single server, M/M/1).</p>
+<p>First, compute <span class="math inline">\(\rho\)</span>: <span class="math display">\[\rho = \frac{\lambda}{\mu} = \frac{8}{10} = 0.8\]</span></p>
+<p>From M/M/1 formulas (which we’ll derive next session): <span class="math inline">\(L = \frac{\rho}{1-\rho} = \frac{0.8}{0.2} = 4\)</span></p>
+<p>Using Little’s Law: <span class="math display">\[W = \frac{L}{\lambda} = \frac{4}{8} = 0.5 \text{ hours} = 30 \text{ minutes}\]</span></p>
+<p>Then: <span class="math display">\[W_q = W - \frac{1}{\mu} = 30 - 6 = 24 \text{ minutes}\]</span> <span class="math display">\[L_q = \lambda W_q = 8 \times \frac{24}{60} = 3.2 \text{ jobs}\]</span></p>
+<p><strong>Sanity check:</strong> <span class="math inline">\(L = L_q + \rho = 3.2 + 0.8 = 4\)</span> ✓</p>
+<hr />
+<h2 id="deriving-metrics-from-steady-state-probabilities">3 Deriving Metrics from Steady-State Probabilities</h2>
+<p>In Session 2, we derived the steady-state probabilities <span class="math inline">\(\{P_n\}\)</span> using birth-death balance equations. Now we connect <span class="math inline">\(\{P_n\}\)</span> to the performance metrics.</p>
+<h3 id="expected-number-in-system-l">3.1 Expected Number in System (<span class="math inline">\(L\)</span>)</h3>
+<p>If <span class="math inline">\(P_n\)</span> is the probability of <span class="math inline">\(n\)</span> customers in the system, then:</p>
+<p><span class="math display">\[L = E[N] = \sum_{n=0}^{\infty} n \cdot P_n\]</span></p>
+<p>This is simply the expected value of the state variable <span class="math inline">\(N\)</span>.</p>
+<h3 id="expected-number-in-queue-l_q">3.2 Expected Number in Queue (<span class="math inline">\(L_q\)</span>)</h3>
+<p>A customer is “in the queue” only if they are waiting (not being served). In a single-server system, the customer in service is not in the queue, so <span class="math inline">\(n\)</span> customers in the queue means <span class="math inline">\(n+1\)</span> in the system:</p>
+<p><span class="math display">\[L_q = \sum_{n=1}^{\infty} (n - 1) \cdot P_n = \sum_{n=0}^{\infty} n \cdot P_n - \sum_{n=1}^{\infty} P_n = L - (1 - P_0) = L - \rho\]</span></p>
+<p>For a single-server queue: <span class="math inline">\(L_q = L - \rho\)</span>.</p>
+<h3 id="from-l-to-everything-else-via-littles-law">3.3 From <span class="math inline">\(L\)</span> to Everything Else via Little’s Law</h3>
+<p>Once you have <span class="math inline">\(L\)</span>, you can get everything else:</p>
+<p><span class="math display">\[W = \frac{L}{\lambda}, \quad W_q = W - \frac{1}{\mu}, \quad L_q = \lambda W_q\]</span></p>
+<p>This is the standard workflow:</p>
+<pre><code>Steady-state P_n  →  L = Σ n·P_n  →  W = L/λ  →  W_q = W - 1/μ  →  L_q = λ·W_q</code></pre>
+<p>Or equivalently: <span class="math inline">\(L_q = L - \rho\)</span>.</p>
+<h3 id="probability-of-waiting">3.4 Probability of Waiting</h3>
+<p>What fraction of customers must wait? A customer waits if and only if the server is busy upon their arrival (in FCFS). By the <strong>PASTA property</strong> (Poisson Arrivals See Time Averages), a Poisson arrival sees the system in its steady-state:</p>
+<p><span class="math display">\[P(\text{wait}) = P(\text{server busy upon arrival}) = 1 - P_0 = \rho \quad \text{(for M/M/1)}\]</span></p>
+<blockquote>
+<p><strong>PASTA</strong> is a profound result: if arrivals are Poisson, they see the system as a random outside observer would. This does <em>not</em> hold for non-Poisson arrivals (e.g., scheduled appointments would not satisfy PASTA).</p>
+</blockquote>
+<hr />
+<h2 id="the-complete-metrics-toolbox-summary">4 The Complete Metrics Toolbox (Summary)</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 30%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Symbol</th>
+<th>How to compute</th>
+<th>Little’s Law form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilization</td>
+<td><span class="math inline">\(\rho\)</span></td>
+<td><span class="math inline">\(\lambda/(s\mu)\)</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Avg # in system</td>
+<td><span class="math inline">\(L\)</span></td>
+<td><span class="math inline">\(\sum n P_n\)</span></td>
+<td><span class="math inline">\(L = \lambda W\)</span></td>
+</tr>
+<tr>
+<td>Avg # in queue</td>
+<td><span class="math inline">\(L_q\)</span></td>
+<td><span class="math inline">\(L - \rho\)</span> (single server)</td>
+<td><span class="math inline">\(L_q = \lambda W_q\)</span></td>
+</tr>
+<tr>
+<td>Avg time in system</td>
+<td><span class="math inline">\(W\)</span></td>
+<td><span class="math inline">\(L/\lambda\)</span></td>
+<td>From Little’s Law</td>
+</tr>
+<tr>
+<td>Avg wait in queue</td>
+<td><span class="math inline">\(W_q\)</span></td>
+<td><span class="math inline">\(W - 1/\mu\)</span></td>
+<td>From <span class="math inline">\(W\)</span></td>
+</tr>
+<tr>
+<td>Prob of empty system</td>
+<td><span class="math inline">\(P_0\)</span></td>
+<td>From balance equations</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Prob of waiting</td>
+<td><span class="math inline">\(P_w\)</span></td>
+<td><span class="math inline">\(1 - P_0\)</span> (M/M/1)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="practice-problems">5 Practice Problems</h2>
+<p><strong>Problem 1 — Little’s Law applications.</strong></p>
+<ol type="a">
+<li><p>A hospital pharmacy fills <span class="math inline">\(\lambda = 40\)</span> prescriptions per hour. At any given time, there are on average <span class="math inline">\(L = 12\)</span> prescriptions in the system (waiting to be filled + being filled). What is the average turnaround time for a prescription?</p></li>
+<li><p>A call center has average call duration of 6 minutes and receives 50 calls per hour. On average, how many calls are active simultaneously?</p></li>
+<li><p>An assembly line processes parts. The average part spends 2.5 hours from arrival to completion. The line outputs 20 parts per hour. How many parts are in the line on average?</p></li>
+</ol>
+<p><strong>Problem 2 — From <span class="math inline">\(P_n\)</span> to metrics.</strong></p>
+<p>A queuing system has steady-state probabilities: <span class="math inline">\(P_0 = 0.4\)</span>, <span class="math inline">\(P_1 = 0.24\)</span>, <span class="math inline">\(P_2 = 0.144\)</span>, <span class="math inline">\(P_3 = 0.0864\)</span>, and in general <span class="math inline">\(P_n = 0.4 \times 0.6^n\)</span>.</p>
+<ol type="a">
+<li><p>Verify <span class="math inline">\(\sum P_n = 1\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(L = \sum n P_n\)</span>.</p></li>
+<li><p>If <span class="math inline">\(\lambda = 6\)</span> customers/hour, use Little’s Law to find <span class="math inline">\(W\)</span>.</p></li>
+<li><p>If <span class="math inline">\(\mu = 10\)</span>/hour, find <span class="math inline">\(\rho\)</span>, <span class="math inline">\(W_q\)</span>, and <span class="math inline">\(L_q\)</span>.</p></li>
+<li><p>What Kendall’s notation queue is this?</p></li>
+</ol>
+<p><strong>Problem 3 — Stability check.</strong></p>
+<p>A web server handles requests with service rate <span class="math inline">\(\mu = 200\)</span> requests/second. Determine whether the system is stable (i.e., <span class="math inline">\(\rho &lt; 1\)</span>) for each arrival rate:</p>
+<ol type="a">
+<li><p><span class="math inline">\(\lambda = 150\)</span> req/sec</p></li>
+<li><p><span class="math inline">\(\lambda = 200\)</span> req/sec</p></li>
+<li><p><span class="math inline">\(\lambda = 250\)</span> req/sec</p></li>
+</ol>
+<p>For the stable case(s), compute the utilization.</p>
+<p><strong>Problem 4 — System design.</strong></p>
+<p>A small medical clinic has one doctor. Patients arrive at <span class="math inline">\(\lambda = 3\)</span> per hour (Poisson) and each consultation takes on average 15 minutes (exponential).</p>
+<ol type="a">
+<li><p>Compute <span class="math inline">\(\rho\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(L_q\)</span>, and <span class="math inline">\(W_q\)</span>.</p></li>
+<li><p>If the clinic wants <span class="math inline">\(W_q \leq 10\)</span> minutes, is the current capacity sufficient?</p></li>
+<li><p>A second doctor is being considered. Without computing M/M/2 formulas yet, use Little’s Law reasoning to explain qualitatively why adding a second doctor would reduce <span class="math inline">\(W_q\)</span> dramatically (not just by half).</p></li>
+</ol>
+<hr />
+<blockquote>
+<p><strong>Coming Next (Session 4):</strong> We’ll derive the complete set of <strong>M/M/1 formulas</strong> from the birth-death balance equations, compute all metrics, and apply them to realistic engineering problems. Everything we’ve set up in Sessions 1–3 will come together.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Performance measures and Little’s Law: Hillier &amp; Lieberman, §17.2 (Basic Structure of Queueing Models); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Little’s Law is from Little (1961).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

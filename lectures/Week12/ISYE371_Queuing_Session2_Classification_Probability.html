@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14: Queuing systems – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_Session2_Classification_Probability.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_Session2_Classification_Probability.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="queuing-systems-session-2-classification-notation-probability-foundations">Queuing Systems — Session 2: Classification, Notation &amp; Probability Foundations</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-1">Quick Recap from Session 1</h3>
+<p>We saw that queuing systems appear everywhere — bank lobbies, ERs, cloud servers, ride-sharing, semiconductor fabs — and they all share a common anatomy: arrivals, queue, servers, departures. We previewed two surprises: the <strong>utilization trap</strong> (congestion is highly nonlinear) and the <strong>pooling effect</strong> (one shared line beats separate lines).</p>
+<p><strong>Today’s agenda:</strong> 1. A standard notation system for classifying queues — <strong>Kendall’s notation</strong> 2. The probability distributions that power queuing models — <strong>Poisson process</strong> and <strong>exponential distribution</strong> 3. The <strong>birth-death process</strong> — the Markov chain framework that connects to what you learned in our DTMC sessions</p>
+<hr />
+<h2 id="kendalls-notation-a-language-for-queues">1 Kendall’s Notation: A Language for Queues</h2>
+<p>In the 1950s, British mathematician David Kendall proposed a compact notation to describe queuing systems. Just as chemists use molecular formulas (H₂O, NaCl), queuing theorists use Kendall’s notation.</p>
+<h3 id="the-format">1.1 The Format</h3>
+<p>A queue is described by up to six symbols:</p>
+<p><span class="math display">\[\boxed{A \;/\; S \;/\; s \;/\; K \;/\; N \;/\; D}\]</span></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 19%" />
+<col style="width: 21%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr>
+<th>Position</th>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Common values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1st</td>
+<td><span class="math inline">\(A\)</span></td>
+<td><strong>Arrival</strong> process (interarrival time distribution)</td>
+<td>M, D, G, Ek</td>
+</tr>
+<tr>
+<td>2nd</td>
+<td><span class="math inline">\(S\)</span></td>
+<td><strong>Service</strong> time distribution</td>
+<td>M, D, G, Ek</td>
+</tr>
+<tr>
+<td>3rd</td>
+<td><span class="math inline">\(s\)</span></td>
+<td>Number of <strong>servers</strong></td>
+<td>1, 2, 3, …</td>
+</tr>
+<tr>
+<td>4th</td>
+<td><span class="math inline">\(K\)</span></td>
+<td>System <strong>capacity</strong> (max customers allowed)</td>
+<td>Default: <span class="math inline">\(\infty\)</span></td>
+</tr>
+<tr>
+<td>5th</td>
+<td><span class="math inline">\(N\)</span></td>
+<td><strong>Population</strong> size (calling source)</td>
+<td>Default: <span class="math inline">\(\infty\)</span></td>
+</tr>
+<tr>
+<td>6th</td>
+<td><span class="math inline">\(D\)</span></td>
+<td>Queue <strong>discipline</strong></td>
+<td>Default: FCFS</td>
+</tr>
+</tbody>
+</table></div>
+<p>When the last three are at their defaults (<span class="math inline">\(K = \infty\)</span>, <span class="math inline">\(N = \infty\)</span>, <span class="math inline">\(D = \text{FCFS}\)</span>), we drop them.</p>
+<h3 id="the-distribution-codes">1.2 The Distribution Codes</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 46%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>Code</th>
+<th>Distribution</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M</strong></td>
+<td><strong>M</strong>arkovian (exponential)</td>
+<td>Memoryless — the most common assumption</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td><strong>D</strong>eterministic (constant)</td>
+<td>No randomness in timing</td>
+</tr>
+<tr>
+<td><strong>G</strong></td>
+<td><strong>G</strong>eneral</td>
+<td>Any distribution (no specific assumption)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(E_k\)</span></td>
+<td><strong>E</strong>rlang with <span class="math inline">\(k\)</span> phases</td>
+<td>Between exponential and deterministic</td>
+</tr>
+</tbody>
+</table></div>
+<p>The letter <strong>M</strong> stands for “Markovian” because the exponential distribution has the <strong>memoryless property</strong> — the same property that defines Markov chains. This is not a coincidence; it’s the reason queuing theory and Markov chains are so tightly connected.</p>
+<h3 id="reading-kendalls-notation-examples">1.3 Reading Kendall’s Notation: Examples</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 56%" />
+</colgroup>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Translation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M/M/1</strong></td>
+<td>Poisson arrivals, exponential service, 1 server, infinite capacity, FCFS</td>
+</tr>
+<tr>
+<td><strong>M/M/3</strong></td>
+<td>Poisson arrivals, exponential service, 3 servers</td>
+</tr>
+<tr>
+<td><strong>M/M/1/10</strong></td>
+<td>Same as M/M/1 but system capacity is 10 (at most 10 customers total)</td>
+</tr>
+<tr>
+<td><strong>M/D/1</strong></td>
+<td>Poisson arrivals, deterministic (constant) service, 1 server</td>
+</tr>
+<tr>
+<td><strong>G/G/1</strong></td>
+<td>General arrivals, general service, 1 server</td>
+</tr>
+<tr>
+<td><strong>M/M/3/20/100</strong></td>
+<td>Poisson arrivals, exponential service, 3 servers, max 20 in system, population of 100</td>
+</tr>
+<tr>
+<td><strong>M/G/1</strong></td>
+<td>Poisson arrivals, general service, 1 server</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="matching-scenarios-to-kendalls-notation">1.4 Matching Scenarios to Kendall’s Notation</h3>
+<p>Let’s classify the scenarios from Session 1:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 47%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Kendall’s notation</th>
+<th>Reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bank lobby (3 tellers, unlimited space)</td>
+<td>M/M/3</td>
+<td>Random arrivals ≈ Poisson, service times ≈ exponential, 3 servers</td>
+</tr>
+<tr>
+<td>Manufacturing buffer (1 machine, buffer holds 20 parts)</td>
+<td>M/M/1/21</td>
+<td>Capacity = buffer + 1 in service = 21</td>
+</tr>
+<tr>
+<td>IT help desk (2 techs)</td>
+<td>M/G/2</td>
+<td>Arrivals ≈ Poisson, but repair times vary widely (not exponential)</td>
+</tr>
+<tr>
+<td>Highway toll (5 booths, deterministic E-ZPass service)</td>
+<td>M/D/5</td>
+<td>Poisson arrivals, constant electronic-toll processing time</td>
+</tr>
+<tr>
+<td>Call center (agents, callers may hang up)</td>
+<td>M/M/s + reneging</td>
+<td>Standard notation + behavioral modification</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="the-poisson-process-and-exponential-distribution">2 The Poisson Process and Exponential Distribution</h2>
+<p>The letter “M” appears in almost every basic queue. Understanding <em>why</em> requires a review of two closely related probability concepts.</p>
+<h3 id="starting-with-an-observation">2.1 Starting with an Observation</h3>
+<p>Suppose you sit at the entrance of a hospital ER and record when each patient arrives during a typical Tuesday afternoon:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th>Patient</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrival time (min)</td>
+<td>3.2</td>
+<td>7.8</td>
+<td>9.1</td>
+<td>15.6</td>
+<td>18.0</td>
+<td>22.3</td>
+<td>28.9</td>
+<td>31.4</td>
+</tr>
+<tr>
+<td>Interarrival time</td>
+<td>3.2</td>
+<td>4.6</td>
+<td>1.3</td>
+<td>6.5</td>
+<td>2.4</td>
+<td>4.3</td>
+<td>6.6</td>
+<td>2.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>The interarrival times look random — sometimes short, sometimes long. If you made a histogram of many interarrival times, it would often look like a <strong>decreasing exponential curve</strong>: lots of short gaps, fewer long gaps.</p>
+<p>This is the <strong>exponential distribution</strong> at work.</p>
+<h3 id="the-exponential-distribution">2.2 The Exponential Distribution</h3>
+<blockquote>
+<p><strong>Definition.</strong> A random variable <span class="math inline">\(X\)</span> has an <strong>exponential distribution</strong> with rate <span class="math inline">\(\lambda &gt; 0\)</span>, written <span class="math inline">\(X \sim \text{Exp}(\lambda)\)</span>, if its PDF is: <span class="math display">\[f(x) = \lambda e^{-\lambda x}, \quad x \geq 0\]</span></p>
+</blockquote>
+<p><strong>Key properties:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 25%" />
+<col style="width: 45%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Formula</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean</td>
+<td><span class="math inline">\(E[X] = 1/\lambda\)</span></td>
+<td>If <span class="math inline">\(\lambda = 10\)</span> arrivals/hr, avg interarrival time = 6 min</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td><span class="math inline">\(\text{Var}(X) = 1/\lambda^2\)</span></td>
+<td>Standard deviation equals the mean</td>
+</tr>
+<tr>
+<td>CDF</td>
+<td><span class="math inline">\(P(X \leq t) = 1 - e^{-\lambda t}\)</span></td>
+<td>Probability of arrival within time <span class="math inline">\(t\)</span></td>
+</tr>
+<tr>
+<td>Survival</td>
+<td><span class="math inline">\(P(X &gt; t) = e^{-\lambda t}\)</span></td>
+<td>Probability of no arrival for <span class="math inline">\(t\)</span> time units</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-memoryless-property">2.3 The Memoryless Property</h3>
+<p>The most remarkable property of the exponential distribution:</p>
+<blockquote>
+<p><strong>Memoryless Property.</strong> If <span class="math inline">\(X \sim \text{Exp}(\lambda)\)</span>, then for any <span class="math inline">\(s, t &gt; 0\)</span>: <span class="math display">\[P(X &gt; s + t \mid X &gt; s) = P(X &gt; t)\]</span></p>
+</blockquote>
+<p><strong>In words:</strong> Given that no arrival has occurred in the first <span class="math inline">\(s\)</span> time units, the probability of waiting at least <span class="math inline">\(t\)</span> more time units is the same as if you just started waiting. <strong>The clock resets.</strong></p>
+<p><strong>Analogy:</strong> Imagine you’ve been waiting 10 minutes for a bus. If bus arrivals are exponential, the expected additional wait is still the same as when you first arrived. The bus “doesn’t know” you’ve been waiting. (This frustrating property is actually what makes the math tractable!)</p>
+<p><strong>Connection to Markov chains:</strong> This is exactly the same idea as the Markov property — the future doesn’t depend on the past given the present. The memoryless property of exponential distributions is what makes “M” queues behave as Markov chains.</p>
+<h3 id="the-poisson-process">2.4 The Poisson Process</h3>
+<p>The exponential distribution describes <em>individual</em> interarrival times. The <strong>Poisson process</strong> describes the <em>counting</em> side — how many arrivals occur in a given time window.</p>
+<blockquote>
+<p><strong>Definition.</strong> A <strong>Poisson process</strong> with rate <span class="math inline">\(\lambda\)</span> is a counting process <span class="math inline">\(\{N(t), t \geq 0\}\)</span> where: 1. <span class="math inline">\(N(0) = 0\)</span> (no arrivals at time 0) 2. The number of arrivals in <em>non-overlapping</em> intervals are <strong>independent</strong> 3. The number of arrivals in any interval of length <span class="math inline">\(t\)</span> follows a <strong>Poisson distribution</strong> with mean <span class="math inline">\(\lambda t\)</span>: <span class="math display">\[P(N(t) = k) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}, \quad k = 0, 1, 2, \ldots\]</span></p>
+</blockquote>
+<p><strong>The two-sided coin:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 46%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>View</th>
+<th>Distribution</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time <em>between</em> arrivals</td>
+<td>Exponential(<span class="math inline">\(\lambda\)</span>)</td>
+<td><span class="math inline">\(f(x) = \lambda e^{-\lambda x}\)</span></td>
+</tr>
+<tr>
+<td>Number of arrivals in time <span class="math inline">\(t\)</span></td>
+<td>Poisson(<span class="math inline">\(\lambda t\)</span>)</td>
+<td><span class="math inline">\(P(N(t) = k) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>These are two descriptions of the same random process. If interarrival times are i.i.d. Exponential(<span class="math inline">\(\lambda\)</span>), the count in any interval is Poisson(<span class="math inline">\(\lambda t\)</span>), and vice versa.</p>
+<h3 id="why-poisson-arrivals-are-so-common">2.5 Why Poisson Arrivals Are So Common</h3>
+<p>The Poisson process arises naturally whenever: - A large number of <em>independent</em> potential customers each have a small probability of arriving in any short interval - Arrivals come one at a time (no batches) - The arrival rate is approximately constant during the period studied</p>
+<p>This describes many real-world settings: patients arriving at an ER, phone calls to a call center, web requests to a server, parts arriving at a workstation from many upstream sources.</p>
+<blockquote>
+<p><strong>Quick example.</strong> An ER receives patients at an average rate of <span class="math inline">\(\lambda = 12\)</span> per hour. What’s the probability of exactly 3 arrivals in a 15-minute window?</p>
+<p>Time window: <span class="math inline">\(t = 0.25\)</span> hours. Mean arrivals: <span class="math inline">\(\lambda t = 12 \times 0.25 = 3\)</span>.</p>
+<p><span class="math display">\[P(N(0.25) = 3) = \frac{3^3 e^{-3}}{3!} = \frac{27 \cdot 0.0498}{6} = 0.224\]</span></p>
+<p>There’s about a 22.4% chance of exactly 3 patients in 15 minutes.</p>
+</blockquote>
+<hr />
+<h2 id="birth-death-processes-queues-as-markov-chains">3 Birth-Death Processes: Queues as Markov Chains</h2>
+<p>Here’s where your Markov chain knowledge pays off directly.</p>
+<h3 id="the-connection">3.1 The Connection</h3>
+<p>In many queuing systems, the <strong>number of customers in the system</strong> at any point in time forms a Markov chain. The state is simply a count: <span class="math inline">\(n = 0, 1, 2, 3, \ldots\)</span></p>
+<ul>
+<li>When a customer <strong>arrives</strong>, the system moves from state <span class="math inline">\(n\)</span> to state <span class="math inline">\(n+1\)</span> — a “<strong>birth</strong>”</li>
+<li>When a customer <strong>departs</strong> (finishes service), the system moves from state <span class="math inline">\(n\)</span> to state <span class="math inline">\(n-1\)</span> — a “<strong>death</strong>”</li>
+</ul>
+<p>This is a <strong>birth-death process</strong> — a special type of continuous-time Markov chain where transitions only occur between neighboring states.</p>
+<h3 id="transition-diagram">3.2 Transition Diagram</h3>
+<p>For a single-server queue with arrival rate <span class="math inline">\(\lambda\)</span> and service rate <span class="math inline">\(\mu\)</span>:</p>
+<pre><code>        λ        λ        λ        λ        λ
+   ──────►  ──────►  ──────►  ──────►  ──────►
+  (0)      (1)      (2)      (3)      (4)     ...
+   ◄──────  ◄──────  ◄──────  ◄──────  ◄──────
+        μ        μ        μ        μ        μ</code></pre>
+<p><strong>Reading this diagram:</strong> - State <span class="math inline">\(n\)</span> = “<span class="math inline">\(n\)</span> customers are in the system (waiting + being served)” - From any state <span class="math inline">\(n\)</span>, the system can go “up” (birth/arrival at rate <span class="math inline">\(\lambda\)</span>) or “down” (death/departure at rate <span class="math inline">\(\mu\)</span>) - From state 0, only arrivals are possible (can’t have a departure when the system is empty)</p>
+<p>Compare this to the DTMC transition diagrams you drew in our Markov chain sessions — same idea, but now the transitions happen in continuous time.</p>
+<h3 id="from-discrete-to-continuous-time">3.3 From Discrete to Continuous Time</h3>
+<p>In our Markov chain sessions, we studied <strong>discrete-time</strong> Markov chains where transitions happen at fixed steps (<span class="math inline">\(n = 0, 1, 2, \ldots\)</span>). Queuing systems naturally operate in <strong>continuous time</strong> — arrivals and departures happen at random moments, not at regular ticks.</p>
+<p>The key difference: - <strong>DTMC:</strong> Transition <em>probabilities</em> <span class="math inline">\(p_{ij}\)</span> — “given we’re in state <span class="math inline">\(i\)</span>, the probability of being in state <span class="math inline">\(j\)</span> at the next step” - <strong>CTMC:</strong> Transition <em>rates</em> <span class="math inline">\(q_{ij}\)</span> — “given we’re in state <span class="math inline">\(i\)</span>, the rate at which transitions to state <span class="math inline">\(j\)</span> occur”</p>
+<p>For a birth-death process: - <strong>Birth rate</strong> in state <span class="math inline">\(n\)</span>: <span class="math inline">\(\lambda_n\)</span> (rate of arrivals when there are <span class="math inline">\(n\)</span> customers) - <strong>Death rate</strong> in state <span class="math inline">\(n\)</span>: <span class="math inline">\(\mu_n\)</span> (rate of service completions when there are <span class="math inline">\(n\)</span> customers)</p>
+<p>For the simplest queues (M/M/1), <span class="math inline">\(\lambda_n = \lambda\)</span> for all <span class="math inline">\(n\)</span> and <span class="math inline">\(\mu_n = \mu\)</span> for <span class="math inline">\(n \geq 1\)</span> (constant rates).</p>
+<h3 id="steady-state-equations-for-birth-death-processes">3.4 Steady-State Equations for Birth-Death Processes</h3>
+<p>Just as in DTMC steady-state analysis, we look for a probability distribution <span class="math inline">\(\{P_n\}\)</span> that doesn’t change over time — the system is in <strong>statistical equilibrium</strong>.</p>
+<p>The principle is beautifully simple:</p>
+<blockquote>
+<p><strong>Balance Principle:</strong> In steady state, the rate of flow <em>into</em> each state equals the rate of flow <em>out</em> of that state.</p>
+</blockquote>
+<p>For the birth-death process:</p>
+<p><strong>State 0:</strong> The only way to enter state 0 is from state 1 (a departure). The only way to leave state 0 is to state 1 (an arrival).</p>
+<p><span class="math display">\[\underbrace{\mu_1 P_1}_{\text{rate into state 0}} = \underbrace{\lambda_0 P_0}_{\text{rate out of state 0}}\]</span></p>
+<p><strong>State <span class="math inline">\(n\)</span> (for <span class="math inline">\(n \geq 1\)</span>):</strong> Enter from state <span class="math inline">\(n-1\)</span> (arrival) or state <span class="math inline">\(n+1\)</span> (departure). Leave to state <span class="math inline">\(n+1\)</span> (arrival) or state <span class="math inline">\(n-1\)</span> (departure).</p>
+<p><span class="math display">\[\lambda_{n-1} P_{n-1} + \mu_{n+1} P_{n+1} = (\lambda_n + \mu_n) P_n\]</span></p>
+<p>This is the same idea as <span class="math inline">\(\pi P = \pi\)</span> for DTMCs — but now expressed in terms of rates instead of probabilities.</p>
+<h3 id="solving-by-cutting-between-states">3.5 Solving by “Cutting” Between States</h3>
+<p>There’s an elegant shortcut. Imagine drawing a vertical line between state <span class="math inline">\(n-1\)</span> and state <span class="math inline">\(n\)</span>. In steady state, the net flow across this cut must be zero:</p>
+<p><span class="math display">\[\text{flow from left to right} = \text{flow from right to left}\]</span> <span class="math display">\[\lambda_{n-1} P_{n-1} = \mu_n P_n\]</span></p>
+<p>This gives us <strong>local balance equations</strong> that are much easier to solve than the global ones:</p>
+<p><span class="math display">\[P_1 = \frac{\lambda_0}{\mu_1} P_0\]</span></p>
+<p><span class="math display">\[P_2 = \frac{\lambda_1}{\mu_2} P_1 = \frac{\lambda_0 \lambda_1}{\mu_1 \mu_2} P_0\]</span></p>
+<p><span class="math display">\[P_n = \frac{\lambda_0 \lambda_1 \cdots \lambda_{n-1}}{\mu_1 \mu_2 \cdots \mu_n} P_0\]</span></p>
+<p>Finally, we find <span class="math inline">\(P_0\)</span> using the fact that all probabilities sum to 1:</p>
+<p><span class="math display">\[\sum_{n=0}^{\infty} P_n = 1 \quad \Longrightarrow \quad P_0 = \left( 1 + \sum_{n=1}^{\infty} \frac{\lambda_0 \lambda_1 \cdots \lambda_{n-1}}{\mu_1 \mu_2 \cdots \mu_n} \right)^{-1}\]</span></p>
+<p>This is the <strong>general solution</strong> for any birth-death queuing model. Different queues (M/M/1, M/M/s, etc.) just plug in different <span class="math inline">\(\lambda_n\)</span> and <span class="math inline">\(\mu_n\)</span>.</p>
+<hr />
+<h2 id="summary-of-key-probability-facts-for-queuing">4 Summary of Key Probability Facts for Queuing</h2>
+<p>Here is a reference table of the probability tools we’ll use throughout the queuing unit:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 42%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Formula / Property</th>
+<th>Role in queuing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exponential(<span class="math inline">\(\lambda\)</span>) PDF</td>
+<td><span class="math inline">\(f(x) = \lambda e^{-\lambda x}\)</span></td>
+<td>Models interarrival and service times</td>
+</tr>
+<tr>
+<td>Exponential mean</td>
+<td><span class="math inline">\(E[X] = 1/\lambda\)</span></td>
+<td>Avg interarrival or service time</td>
+</tr>
+<tr>
+<td>Memoryless property</td>
+<td><span class="math inline">\(P(X &gt; s+t \mid X &gt; s) = P(X &gt; t)\)</span></td>
+<td>Makes the queue a Markov chain</td>
+</tr>
+<tr>
+<td>Poisson(<span class="math inline">\(\lambda t\)</span>) PMF</td>
+<td><span class="math inline">\(P(N=k) = (\lambda t)^k e^{-\lambda t}/k!\)</span></td>
+<td>Number of arrivals in interval <span class="math inline">\(t\)</span></td>
+</tr>
+<tr>
+<td>Poisson mean &amp; variance</td>
+<td><span class="math inline">\(E[N] = \text{Var}(N) = \lambda t\)</span></td>
+<td>Both equal <span class="math inline">\(\lambda t\)</span></td>
+</tr>
+<tr>
+<td>Birth-death balance</td>
+<td><span class="math inline">\(\lambda_{n-1} P_{n-1} = \mu_n P_n\)</span></td>
+<td>Finds steady-state distribution</td>
+</tr>
+<tr>
+<td>Normalization</td>
+<td><span class="math inline">\(\sum P_n = 1\)</span></td>
+<td>Determines <span class="math inline">\(P_0\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="practice-problems">5 Practice Problems</h2>
+<p><strong>Problem 1 — Kendall’s notation.</strong> For each scenario, write the Kendall’s notation:</p>
+<ol type="a">
+<li><p>A single copier in an office. Jobs arrive randomly (Poisson). Copy time is approximately exponential. Unlimited queue.</p></li>
+<li><p>A hospital MRI machine. Patients are scheduled at fixed 45-minute intervals (deterministic arrivals). Scan time varies (general distribution). One machine.</p></li>
+<li><p>A call center with 10 agents. Calls arrive following a Poisson process. Call duration is approximately exponential. Maximum 30 callers allowed in the system (including those on hold and being served).</p></li>
+<li><p>A machine repair shop. A factory has 20 machines. When a machine breaks, it joins the repair queue. There are 2 repair technicians. Breakdown times are exponential. Repair times are exponential.</p></li>
+</ol>
+<p><strong>Problem 2 — Poisson calculations.</strong> A web server receives requests at an average rate of 120 per minute.</p>
+<ol type="a">
+<li><p>What is the probability of receiving exactly 5 requests in a 3-second window?</p></li>
+<li><p>What is the probability of receiving no requests in a 1-second window?</p></li>
+<li><p>What is the average time between consecutive requests?</p></li>
+</ol>
+<p><strong>Problem 3 — Exponential memorylessness.</strong> A customer has been waiting on hold for 8 minutes. Service times are exponentially distributed with mean 10 minutes.</p>
+<ol type="a">
+<li><p>What is the probability they will wait at least 5 more minutes?</p></li>
+<li><p>How does your answer compare to the probability that a <em>new</em> customer waits at least 5 minutes? Why?</p></li>
+</ol>
+<p><strong>Problem 4 — Birth-death setup.</strong> Consider a small dental office with 1 dentist. Patients arrive at rate <span class="math inline">\(\lambda = 3\)</span>/hour and service takes on average 15 minutes (<span class="math inline">\(\mu = 4\)</span>/hour). Both are exponential.</p>
+<ol type="a">
+<li><p>Draw the birth-death transition diagram with rates labeled.</p></li>
+<li><p>Write the local balance equation between states 0 and 1, and between states 1 and 2.</p></li>
+<li><p>Express <span class="math inline">\(P_1\)</span> and <span class="math inline">\(P_2\)</span> in terms of <span class="math inline">\(P_0\)</span>.</p></li>
+<li><p>What is the general formula for <span class="math inline">\(P_n\)</span> in terms of <span class="math inline">\(P_0\)</span>?</p></li>
+</ol>
+<hr />
+<blockquote>
+<p><strong>Coming Next (Session 3):</strong> We’ll define the key performance metrics — <span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span>, and <span class="math inline">\(\rho\)</span> — and discover <strong>Little’s Law</strong>, the most powerful and general result in all of queuing theory: <span class="math inline">\(L = \lambda W\)</span>.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Kendall’s notation, the Poisson process, the exponential distribution and birth-death processes: Hillier &amp; Lieberman, §17.2 (Basic Structure of Queueing Models), §17.4 (The Role of the Exponential Distribution) and §17.5 (The Birth-and-Death Process); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Kendall’s notation is from Kendall (1953).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14: Queuing systems – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_Session1_Motivation_Examples.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_Session1_Motivation_Examples.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="queuing-systems-session-1-why-queues-motivation-examples">Queuing Systems — Session 1: Why Queues? Motivation &amp; Examples</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="opening-you-already-know-queuing">Opening: You Already Know Queuing</h2>
+<p>You’ve been in queues your entire life. This morning, maybe you waited for coffee. Yesterday, you might have waited for a web page to load. Last time you called customer service, you heard: <em>“Your call is important to us. Please hold.”</em></p>
+<p>Queuing is so universal that we barely notice it — until the wait becomes painful. But here’s what makes queuing a rich <em>engineering</em> problem: <strong>someone designed that system</strong>, and they made choices about capacity, staffing, and priorities that directly determined your wait time.</p>
+<p>As industrial and systems engineers, you will design, analyze, and improve systems where <em>demand is random</em> and <em>service takes time</em>. Queuing theory gives you the mathematical tools to do this.</p>
+<hr />
+<h2 id="classic-queuing-scenarios">1 Classic Queuing Scenarios</h2>
+<p>Let’s start with five scenarios you can picture immediately. For each, think about: <em>Who or what is waiting? Who or what provides service? What makes this random?</em></p>
+<h3 id="the-bank-lobby">1.1 The Bank Lobby</h3>
+<p>A bank branch has 3 teller windows. Customers arrive throughout the day — sometimes one per minute, sometimes nobody for 5 minutes. Each transaction takes a different amount of time: a quick deposit might take 2 minutes, while opening an account takes 15.</p>
+<p><strong>The queue forms</strong> because customers sometimes arrive faster than tellers can serve them.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers (arrivals)</td>
+<td>Bank patrons</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Teller windows</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>The line of waiting customers</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Completing the banking transaction</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How many tellers should be staffed during lunch hour to keep the average wait under 5 minutes?</p>
+<h3 id="the-emergency-room">1.2 The Emergency Room</h3>
+<p>Patients arrive at an ER at unpredictable times with varying severity. A trauma case needs immediate attention; a sprained ankle can wait. The ER has limited beds, doctors, and nurses.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Patients</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Doctors/nurses + treatment rooms</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Waiting room</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Medical treatment</td>
+</tr>
+<tr>
+<td>Special feature</td>
+<td><strong>Priority</strong> — triage assigns urgency levels</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> If the ER adds one more treatment room, how much does the average wait for non-critical patients decrease?</p>
+<h3 id="the-manufacturing-production-line">1.3 The Manufacturing Production Line</h3>
+<p>Parts arrive at a CNC machining station from an upstream process. The machine processes one part at a time. If the machine is busy, parts wait in a buffer.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Parts/jobs</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>CNC machine</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Buffer/WIP inventory</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Machining operation</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How large should the buffer be so that arriving parts are turned away less than 1% of the time?</p>
+<h3 id="the-checkout-line-at-a-grocery-store">1.4 The Checkout Line at a Grocery Store</h3>
+<p>Shoppers finish selecting items and join a checkout line. Some stores have a single serpentine line feeding multiple registers; others have a separate line per register.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Shoppers</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Checkout registers</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Line(s) of waiting shoppers</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Scanning and payment</td>
+</tr>
+<tr>
+<td>Special feature</td>
+<td><strong>Queue discipline</strong> — single line vs. multiple lines</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> Is a single serpentine line with 4 registers better or worse than 4 independent lines?</p>
+<h3 id="the-highway-toll-plaza">1.5 The Highway Toll Plaza</h3>
+<p>Vehicles approach a toll plaza. Each toll booth processes one vehicle at a time. Before electronic tolling, every car stopped. Now, E-ZPass lanes serve as “fast servers.”</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Vehicles</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Toll booths</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Line of cars</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Toll collection</td>
+</tr>
+<tr>
+<td>Special feature</td>
+<td><strong>Heterogeneous servers</strong> — cash vs. E-ZPass</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How many E-ZPass lanes are needed so that 90% of electronic-toll vehicles experience zero wait?</p>
+<hr />
+<h2 id="modern-and-non-obvious-queuing-scenarios">2 Modern and Non-Obvious Queuing Scenarios</h2>
+<p>Queuing theory isn’t just about people standing in lines. The same mathematical framework applies whenever <em>entities compete for limited resources under uncertainty</em>.</p>
+<h3 id="cloud-computing-and-web-servers">2.1 Cloud Computing and Web Servers</h3>
+<p>When you visit a website, your browser sends a request to a server. If the server is busy handling other requests, yours waits in a queue. Cloud platforms like AWS automatically spin up additional servers when demand spikes — this is <strong>dynamic capacity</strong> in queuing language.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>HTTP requests / API calls</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Virtual machines / containers</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Request buffer</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Processing and returning response</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How many server instances should auto-scale to maintain sub-200ms response times during peak hours?</p>
+<h3 id="call-centers-and-customer-service">2.2 Call Centers and Customer Service</h3>
+<p>A call center routes incoming calls to available agents. Callers who don’t reach an agent immediately hear hold music. Some callers <strong>abandon</strong> (hang up) if the wait is too long — a phenomenon called <strong>reneging</strong>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Callers</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Customer service agents</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Hold queue</td>
+</tr>
+<tr>
+<td>Special features</td>
+<td><strong>Reneging</strong> (impatient customers), <strong>skill-based routing</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> If 5% of callers hang up after 2 minutes on hold, how many agents are needed to keep the abandonment rate below 2%?</p>
+<h3 id="supply-chain-warehouse-order-fulfillment">2.3 Supply Chain: Warehouse Order Fulfillment</h3>
+<p>Online orders arrive at an Amazon fulfillment center. Robots and human pickers process orders. During Prime Day, arrival rates spike dramatically.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Customer orders</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Picking stations (human + robot)</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Order backlog</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Pick, pack, and ship</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How does next-day delivery promise constrain the minimum number of picking stations?</p>
+<h3 id="healthcare-organ-transplant-waiting-list">2.4 Healthcare: Organ Transplant Waiting List</h3>
+<p>Patients needing a kidney transplant are placed on a waiting list. Donor organs become available at random times. Matching rules determine which patient receives each organ.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Patients on the waiting list</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Available donor organs</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>The transplant waiting list</td>
+</tr>
+<tr>
+<td>Special features</td>
+<td><strong>Priority rules</strong> (medical urgency, compatibility), <strong>limited patience</strong> (patient health may deteriorate)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How does expanding the donor pool by 10% affect the median wait time?</p>
+<h3 id="ride-sharing-uberlyft">2.5 Ride-Sharing (Uber/Lyft)</h3>
+<p>A rider requests a car. The platform searches for a nearby available driver. If no driver is close, the rider waits — and sees a dynamic price (<strong>surge pricing</strong>) designed to attract more drivers and reduce demand simultaneously.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Riders</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Drivers</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Rider wait (implicit, in the app)</td>
+</tr>
+<tr>
+<td>Special feature</td>
+<td><strong>Pricing as a control mechanism</strong> to manage the queue</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> How should surge pricing respond to a sudden demand spike (e.g., concert ending) to keep average pickup time under 8 minutes?</p>
+<h3 id="semiconductor-fabrication">2.6 Semiconductor Fabrication</h3>
+<p>A silicon wafer visits dozens of processing stations in a fab. At each station, it may need to wait behind other wafers. The entire fab is a <strong>network of queues</strong> — and a single bottleneck station can slow down the entire production.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>Wafers / lots</td>
+</tr>
+<tr>
+<td>Server(s)</td>
+<td>Processing stations (lithography, etching, etc.)</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>WIP at each station</td>
+</tr>
+<tr>
+<td>Special feature</td>
+<td><strong>Queuing network</strong> — multiple connected queues</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engineering question:</strong> Which station is the bottleneck, and how much does adding a second tool at that station improve fab throughput?</p>
+<hr />
+<h2 id="common-structure-the-anatomy-of-a-queuing-system">3 Common Structure: The Anatomy of a Queuing System</h2>
+<p>Looking across all these examples, every queuing system has the same basic components:</p>
+<pre><code>                        ┌──────────────────────────────────────────┐
+                        │           QUEUING SYSTEM                 │
+                        │                                          │
+   Arrivals             │    Queue          Server(s)              │    Departures
+   ──────────►          │   ┌─┐┌─┐┌─┐     ┌────────┐             │   ──────────►
+   (random)             │   │●││●││●│ ──► │ Service │             │   (served)
+                        │   └─┘└─┘└─┘     └────────┘             │
+                        │                                          │
+                        └──────────────────────────────────────────┘</code></pre>
+<p>Six elements define any queuing system:</p>
+<h3 id="input-process-arrivals">3.1 Input Process (Arrivals)</h3>
+<p>How do customers arrive? The key questions are:</p>
+<ul>
+<li><strong>How are interarrival times distributed?</strong> (e.g., exponential, deterministic, general)</li>
+<li><strong>Do arrivals come one at a time or in batches?</strong></li>
+<li><strong>Is the arrival rate constant or time-varying?</strong></li>
+</ul>
+<p>In many practical systems, arrivals are well-modeled by a <strong>Poisson process</strong> — arrivals occur one at a time, at a constant average rate, independently of each other. We’ll formalize this in Session 2.</p>
+<h3 id="service-mechanism">3.2 Service Mechanism</h3>
+<p>How long does service take? Key questions:</p>
+<ul>
+<li><strong>How are service times distributed?</strong> (e.g., exponential, deterministic, general)</li>
+<li><strong>Is service time the same for all customers?</strong></li>
+<li><strong>Does the server speed depend on how many customers are waiting?</strong></li>
+</ul>
+<h3 id="number-of-servers">3.3 Number of Servers</h3>
+<p>How many servers work in parallel? A single-server system forces all customers through one bottleneck. A multi-server system (like a bank with 3 tellers) can serve multiple customers simultaneously.</p>
+<h3 id="system-capacity">3.4 System Capacity</h3>
+<p>Is the queue infinite or finite? An infinite-capacity system lets the line grow without bound (at least in the model). A finite-capacity system <strong>turns away</strong> customers when the queue is full — like a parking garage with limited spaces.</p>
+<h3 id="population-size-calling-population">3.5 Population Size (Calling Population)</h3>
+<p>How large is the pool of potential customers? If the population is very large relative to the system (e.g., web users), we model it as <strong>infinite</strong> — arrivals are unaffected by how many customers are already in the system. If the population is small (e.g., 10 machines that may break down), having 3 machines in repair <em>reduces</em> the rate at which new breakdowns occur.</p>
+<h3 id="queue-discipline">3.6 Queue Discipline</h3>
+<p>In what order are waiting customers served?</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Discipline</th>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FCFS / FIFO</td>
+<td>First come, first served</td>
+<td>Bank line, grocery checkout</td>
+</tr>
+<tr>
+<td>LCFS / LIFO</td>
+<td>Last come, first served</td>
+<td>Stack of parts, elevator</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>Highest priority first</td>
+<td>ER triage, first-class boarding</td>
+</tr>
+<tr>
+<td>Random (SIRO)</td>
+<td>Service in random order</td>
+<td>Some government offices</td>
+</tr>
+<tr>
+<td>Round Robin</td>
+<td>Fixed time slices</td>
+<td>CPU scheduling</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most queuing models assume FCFS, and that’s what we’ll focus on. Priority queues are an important extension but beyond our scope.</p>
+<hr />
+<h2 id="the-fundamental-questions-of-queuing-analysis">4 The Fundamental Questions of Queuing Analysis</h2>
+<p>Across all these scenarios, the same questions keep appearing. These are the <strong>performance metrics</strong> we’ll learn to compute:</p>
+<h3 id="questions-about-waiting">Questions about waiting</h3>
+<ul>
+<li><strong>How long</strong> does a customer wait on average before being served? → <span class="math inline">\(W_q\)</span> (average wait in queue)</li>
+<li><strong>How long</strong> does a customer spend in the system total (waiting + service)? → <span class="math inline">\(W\)</span> (average time in system)</li>
+</ul>
+<h3 id="questions-about-congestion">Questions about congestion</h3>
+<ul>
+<li><strong>How many</strong> customers are waiting in line on average? → <span class="math inline">\(L_q\)</span> (average queue length)</li>
+<li><strong>How many</strong> customers are in the system total? → <span class="math inline">\(L\)</span> (average number in system)</li>
+</ul>
+<h3 id="questions-about-utilization-and-design">Questions about utilization and design</h3>
+<ul>
+<li><strong>How busy</strong> are the servers? → <span class="math inline">\(\rho\)</span> (server utilization)</li>
+<li><strong>What fraction</strong> of customers must wait? → <span class="math inline">\(P(\text{wait} &gt; 0)\)</span></li>
+<li><strong>What fraction</strong> of time is the system empty? → <span class="math inline">\(P_0\)</span> (probability of zero customers)</li>
+<li><strong>What capacity</strong> is needed to meet a service level target?</li>
+</ul>
+<h3 id="the-central-trade-off">The central trade-off</h3>
+<blockquote>
+<p><strong>Every queuing design problem is a trade-off between the cost of waiting and the cost of capacity.</strong></p>
+</blockquote>
+<p>More servers → shorter waits → happier customers, but higher staffing/equipment costs.</p>
+<p>Fewer servers → longer waits → lower costs, but risk of losing customers or violating service agreements.</p>
+<p>Queuing theory quantifies this trade-off so you can make informed decisions rather than guessing.</p>
+<hr />
+<h2 id="where-queuing-theory-fits-in-this-course">5 Where Queuing Theory Fits in This Course</h2>
+<p>We’ve been building toward this. Consider the progression:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>What it gave you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probability review</td>
+<td>Tools for modeling randomness</td>
+</tr>
+<tr>
+<td>Bayesian modeling</td>
+<td>Updating beliefs with data</td>
+</tr>
+<tr>
+<td>Markov chains (DTMC)</td>
+<td>Modeling systems that evolve randomly over discrete time</td>
+</tr>
+<tr>
+<td><strong>Markov decision processes</strong></td>
+<td><strong>Optimal decisions in stochastic systems</strong></td>
+</tr>
+<tr>
+<td><strong>Queuing theory</strong></td>
+<td><strong>Analyzing systems where random arrivals compete for service</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Queuing theory uses several tools you’ve already learned:</p>
+<ul>
+<li><strong>Exponential distribution</strong> and <strong>Poisson process</strong> (from your probability course)</li>
+<li><strong>Birth-death processes</strong> — a special class of <strong>continuous-time Markov chains</strong> (extending what you learned about DTMCs)</li>
+<li><strong>Steady-state analysis</strong> — the same idea as steady-state probabilities <span class="math inline">\(\pi\)</span> in Markov chains</li>
+</ul>
+<p>In fact, many basic queues are analyzed by modeling the number of customers in the system as a birth-death Markov chain and finding its steady-state distribution. So your Markov chain knowledge will pay off directly.</p>
+<hr />
+<h2 id="a-first-look-why-intuition-fails">6 A First Look: Why Intuition Fails</h2>
+<p>Before we develop the theory, let’s see why we <em>need</em> it — because intuition about queues is often wrong.</p>
+<h3 id="the-utilization-trap">The Utilization Trap</h3>
+<p>Consider a single-server system where: - Customers arrive at rate <span class="math inline">\(\lambda = 9\)</span> per hour (on average, one every 6.67 minutes) - The server processes at rate <span class="math inline">\(\mu = 10\)</span> per hour (on average, 6 minutes per customer)</p>
+<p>The server is busy <span class="math inline">\(\lambda/\mu = 90\%\)</span> of the time. That sounds efficient! But the average number of customers in the system turns out to be <strong>9</strong> — and the average time a customer spends in the system is <strong>60 minutes</strong>.</p>
+<p>Now change the arrival rate to <span class="math inline">\(\lambda = 5\)</span> per hour (50% utilization). The average number in the system drops to just <strong>1</strong>, and the average time drops to <strong>12 minutes</strong>.</p>
+<p>Going from 90% to 50% utilization <strong>cut congestion by a factor of 9</strong>. That’s not linear — it’s dramatically nonlinear. This is the key insight: <strong>congestion explodes as utilization approaches 100%.</strong></p>
+<p>We will derive these numbers precisely in Session 4. For now, recognize that <strong>you cannot design queuing systems by intuition alone</strong> — the math reveals surprises.</p>
+<h3 id="the-pooling-effect">The Pooling Effect</h3>
+<p>Another surprise: combining separate queues into one pooled system dramatically improves performance.</p>
+<p>Suppose a bank has 2 tellers, each with their own line. A customer picks a line and stays in it. Alternatively, the bank could use a single serpentine line feeding both tellers.</p>
+<p>Intuition might say: “Same number of tellers, same total arrival rate — shouldn’t it be the same?”</p>
+<p>It’s not. The pooled system is significantly better, because: - In separate lines, one teller can be idle while the other has a long line. - In the pooled system, a teller finishing a customer immediately serves whoever has waited longest, regardless of which “line” they would have been in.</p>
+<p>We’ll quantify this precisely when we compare M/M/1 systems to M/M/<span class="math inline">\(s\)</span> systems.</p>
+<hr />
+<h2 id="preview-of-upcoming-sessions">7 Preview of Upcoming Sessions</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 22%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr>
+<th>Session</th>
+<th>Topic</th>
+<th>Key questions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 (Today)</strong></td>
+<td>Motivation &amp; examples</td>
+<td>What is a queuing system? Why study it?</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Classification &amp; notation (Kendall’s notation), probability review</td>
+<td>How do we describe and categorize queues? What probability do we need?</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Performance metrics &amp; Little’s Law</td>
+<td>How do we measure queue performance? How are <span class="math inline">\(L\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(\lambda\)</span> related?</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>M/M/1 queue: derivation and computation</td>
+<td>How do we analyze the simplest queue?</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>M/M/<span class="math inline">\(s\)</span>, M/M/1/<span class="math inline">\(K\)</span>, and design applications</td>
+<td>Multi-server queues, finite capacity, and engineering design</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="practice-identifying-queuing-systems">Practice: Identifying Queuing Systems</h2>
+<p>For each scenario below, identify: (a) the customers, (b) the server(s), (c) the queue, (d) any special features (finite capacity, priority, etc.), and (e) one engineering question queuing theory could answer.</p>
+<p><strong>Exercise 1.</strong> A university’s IT help desk receives trouble tickets via email. Two technicians work on tickets in the order received. During finals week, tickets arrive much faster than usual.</p>
+<p><strong>Exercise 2.</strong> An automated warehouse uses 5 autonomous guided vehicles (AGVs) to transport pallets between storage locations and the shipping dock. Transport requests arrive randomly. If all AGVs are busy, requests wait in a dispatch queue.</p>
+<p><strong>Exercise 3.</strong> A 3D printing lab has 4 printers. Students submit print jobs online. Each job takes between 30 minutes and 8 hours. The lab operates 24/7 but has a policy: if all printers are occupied AND more than 10 jobs are waiting, new submissions are rejected.</p>
+<p><strong>Exercise 4.</strong> Patients arrive at a COVID testing site. There are 3 testing booths. Patients with appointments are served before walk-ins. On average, 20 patients per hour arrive, and each test takes about 8 minutes.</p>
+<p><strong>Exercise 5.</strong> A cloud-based machine learning platform receives model training jobs from data scientists across a company. Each job requires a GPU. The platform has 8 GPUs. Jobs are queued by submission time, but “production” jobs are prioritized over “experimental” jobs.</p>
+<hr />
+<blockquote>
+<p><strong>Coming Next (Session 2):</strong> We’ll introduce <strong>Kendall’s notation</strong> (<span class="math inline">\(A/S/s/K/N/D\)</span>) to classify queues precisely, review the <strong>Poisson process</strong> and <strong>exponential distribution</strong> as the building blocks of queuing models, and introduce <strong>birth-death processes</strong> as the Markov chain framework for analyzing queues.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Why queues form; the anatomy of a queuing system: Hillier &amp; Lieberman, §§17.1–17.3 (Prototype Example; Basic Structure of Queueing Models; Some Common Types of Real Queueing Systems); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>The notebook simulates queues with NumPy (Harris et al., 2020) and Matplotlib (Hunter, 2007).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>
