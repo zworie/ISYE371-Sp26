@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14: Queuing systems – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_Session4_MM1.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_Session4_MM1.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="queuing-systems-session-4-the-mm1-queue">Queuing Systems — Session 4: The M/M/1 Queue</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="quick-recap-from-session-3">Quick Recap from Session 3</h3>
+<p>We defined five performance metrics (<span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span>, <span class="math inline">\(\rho\)</span>) and discovered <strong>Little’s Law</strong> (<span class="math inline">\(L = \lambda W\)</span>), which connects them across any queuing system in steady state. We also established the workflow:</p>
+<p><span class="math display">\[P_n \;\longrightarrow\; L = \sum n P_n \;\longrightarrow\; W = L/\lambda \;\longrightarrow\; W_q = W - 1/\mu \;\longrightarrow\; L_q = \lambda W_q\]</span></p>
+<p><strong>Today:</strong> We apply this workflow to the <strong>M/M/1 queue</strong> — the simplest and most fundamental queuing model. By the end of this session, you’ll derive every formula from scratch and use them to solve design problems.</p>
+<hr />
+<h2 id="setting-up-the-mm1-model">1 Setting Up the M/M/1 Model</h2>
+<h3 id="assumptions">1.1 Assumptions</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>M/M/1 assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrivals</td>
+<td>Poisson process with rate <span class="math inline">\(\lambda\)</span></td>
+</tr>
+<tr>
+<td>Service times</td>
+<td>Exponential with rate <span class="math inline">\(\mu\)</span> (mean <span class="math inline">\(1/\mu\)</span>)</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Infinite (no customers turned away)</td>
+</tr>
+<tr>
+<td>Population</td>
+<td>Infinite</td>
+</tr>
+<tr>
+<td>Discipline</td>
+<td>FCFS</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="birth-death-rates">1.2 Birth-Death Rates</h3>
+<p>The number of customers <span class="math inline">\(N(t)\)</span> in the system is a birth-death process with constant rates:</p>
+<p><span class="math display">\[\lambda_n = \lambda \quad \text{(for all } n \geq 0\text{)}, \qquad \mu_n = \mu \quad \text{(for } n \geq 1\text{)}\]</span></p>
+<pre><code>        λ        λ        λ        λ        λ
+   ──────►  ──────►  ──────►  ──────►  ──────►
+  (0)      (1)      (2)      (3)      (4)     ...
+   ◄──────  ◄──────  ◄──────  ◄──────  ◄──────
+        μ        μ        μ        μ        μ</code></pre>
+<hr />
+<h2 id="derivation-of-steady-state-probabilities">2 Derivation of Steady-State Probabilities</h2>
+<h3 id="balance-equations">2.1 Balance Equations</h3>
+<p>Using the “cutting” method from Session 2, the local balance equation between states <span class="math inline">\(n-1\)</span> and <span class="math inline">\(n\)</span> is:</p>
+<p><span class="math display">\[\lambda P_{n-1} = \mu P_n \quad \Longrightarrow \quad P_n = \frac{\lambda}{\mu} P_{n-1}\]</span></p>
+<p>Define <span class="math inline">\(\rho = \lambda / \mu\)</span> (the <strong>traffic intensity</strong> or <strong>utilization</strong>). Then:</p>
+<p><span class="math display">\[P_n = \rho \cdot P_{n-1}\]</span></p>
+<h3 id="solving-recursively">2.2 Solving Recursively</h3>
+<p><span class="math display">\[P_1 = \rho P_0\]</span> <span class="math display">\[P_2 = \rho P_1 = \rho^2 P_0\]</span> <span class="math display">\[P_3 = \rho P_2 = \rho^3 P_0\]</span></p>
+<p>In general:</p>
+<p><span class="math display">\[\boxed{P_n = \rho^n P_0, \quad n = 0, 1, 2, \ldots}\]</span></p>
+<p>This is a <strong>geometric distribution</strong> — the same pattern as the geometric series.</p>
+<h3 id="finding-p_0">2.3 Finding <span class="math inline">\(P_0\)</span></h3>
+<p>All probabilities must sum to 1:</p>
+<p><span class="math display">\[\sum_{n=0}^{\infty} P_n = P_0 \sum_{n=0}^{\infty} \rho^n = 1\]</span></p>
+<p>The geometric series <span class="math inline">\(\sum_{n=0}^{\infty} \rho^n = \frac{1}{1-\rho}\)</span> converges if and only if <span class="math inline">\(\rho &lt; 1\)</span>.</p>
+<p><span class="math display">\[P_0 \cdot \frac{1}{1-\rho} = 1 \quad \Longrightarrow \quad \boxed{P_0 = 1 - \rho}\]</span></p>
+<p>Therefore:</p>
+<p><span class="math display">\[\boxed{P_n = (1 - \rho)\rho^n, \quad n = 0, 1, 2, \ldots}\]</span></p>
+<blockquote>
+<p><strong>Stability condition:</strong> The M/M/1 queue has a steady-state solution if and only if <span class="math inline">\(\rho = \lambda/\mu &lt; 1\)</span>, i.e., the arrival rate must be strictly less than the service rate.</p>
+</blockquote>
+<h3 id="interpretation">2.4 Interpretation</h3>
+<ul>
+<li><span class="math inline">\(P_0 = 1 - \rho\)</span> is the probability the system is <strong>empty</strong> (server is idle)</li>
+<li><span class="math inline">\(1 - P_0 = \rho\)</span> is the fraction of time the server is <strong>busy</strong> — confirming that <span class="math inline">\(\rho\)</span> is indeed the utilization</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> A tech support agent handles calls at rate <span class="math inline">\(\mu = 5\)</span>/hr. Calls arrive at <span class="math inline">\(\lambda = 4\)</span>/hr. Then <span class="math inline">\(\rho = 0.8\)</span>.</p>
+<ul>
+<li><span class="math inline">\(P_0 = 0.2\)</span>: the agent is idle 20% of the time</li>
+<li><span class="math inline">\(P_1 = 0.2 \times 0.8 = 0.16\)</span>: exactly 1 customer 16% of the time</li>
+<li><span class="math inline">\(P_{\geq 5} = \rho^5 = 0.8^5 = 0.328\)</span>: five or more customers 33% of the time</li>
+</ul>
+<p>That last number surprises people. Even at 80% utilization, there’s a 33% chance of 5+ customers!</p>
+</blockquote>
+<hr />
+<h2 id="performance-metrics-for-mm1">3 Performance Metrics for M/M/1</h2>
+<h3 id="expected-number-in-system-l">3.1 Expected Number in System (<span class="math inline">\(L\)</span>)</h3>
+<p><span class="math display">\[L = \sum_{n=0}^{\infty} n P_n = \sum_{n=0}^{\infty} n (1-\rho)\rho^n = (1-\rho) \sum_{n=1}^{\infty} n \rho^n\]</span></p>
+<p>Using the identity <span class="math inline">\(\sum_{n=1}^{\infty} n x^n = \frac{x}{(1-x)^2}\)</span> (for <span class="math inline">\(|x| &lt; 1\)</span>):</p>
+<p><span class="math display">\[L = (1 - \rho) \cdot \frac{\rho}{(1-\rho)^2} = \frac{\rho}{1-\rho}\]</span></p>
+<p><span class="math display">\[\boxed{L = \frac{\rho}{1 - \rho} = \frac{\lambda}{\mu - \lambda}}\]</span></p>
+<h3 id="all-other-metrics-via-littles-law">3.2 All Other Metrics via Little’s Law</h3>
+<p>Once we have <span class="math inline">\(L\)</span>, the rest follows:</p>
+<p><span class="math display">\[\boxed{W = \frac{L}{\lambda} = \frac{1}{\mu - \lambda}}\]</span></p>
+<p><span class="math display">\[\boxed{W_q = W - \frac{1}{\mu} = \frac{1}{\mu - \lambda} - \frac{1}{\mu} = \frac{\lambda}{\mu(\mu - \lambda)} = \frac{\rho}{\mu - \lambda}}\]</span></p>
+<p><span class="math display">\[\boxed{L_q = \lambda W_q = \frac{\lambda^2}{\mu(\mu - \lambda)} = \frac{\rho^2}{1 - \rho}}\]</span></p>
+<p><strong>Sanity check:</strong> <span class="math inline">\(L = L_q + \rho = \frac{\rho^2}{1-\rho} + \rho = \frac{\rho^2 + \rho(1-\rho)}{1-\rho} = \frac{\rho}{1-\rho}\)</span> ✓</p>
+<h3 id="the-complete-mm1-formula-sheet">3.3 The Complete M/M/1 Formula Sheet</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 26%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Alternative form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilization</td>
+<td><span class="math inline">\(\rho = \lambda/\mu\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td>Prob empty</td>
+<td><span class="math inline">\(P_0 = 1 - \rho\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td>Prob of <span class="math inline">\(n\)</span></td>
+<td><span class="math inline">\(P_n = (1-\rho)\rho^n\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td>Prob of <span class="math inline">\(\geq k\)</span></td>
+<td><span class="math inline">\(P(N \geq k) = \rho^k\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="math inline">\(L\)</span></td>
+<td><span class="math inline">\(\frac{\rho}{1-\rho}\)</span></td>
+<td><span class="math inline">\(\frac{\lambda}{\mu - \lambda}\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(L_q\)</span></td>
+<td><span class="math inline">\(\frac{\rho^2}{1-\rho}\)</span></td>
+<td><span class="math inline">\(\frac{\lambda^2}{\mu(\mu-\lambda)}\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(W\)</span></td>
+<td><span class="math inline">\(\frac{1}{\mu - \lambda}\)</span></td>
+<td><span class="math inline">\(\frac{L}{\lambda}\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(W_q\)</span></td>
+<td><span class="math inline">\(\frac{\rho}{\mu - \lambda}\)</span></td>
+<td><span class="math inline">\(\frac{L_q}{\lambda}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="worked-examples">4 Worked Examples</h2>
+<h3 id="manufacturing-workstation">4.1 Manufacturing Workstation</h3>
+<p>A CNC machine processes parts that arrive from upstream at <span class="math inline">\(\lambda = 6\)</span> parts/hour. The machine’s processing time is exponentially distributed with mean 8 minutes (<span class="math inline">\(\mu = 60/8 = 7.5\)</span> parts/hour).</p>
+<p><strong>Compute all metrics:</strong></p>
+<p><span class="math inline">\(\rho = 6/7.5 = 0.8\)</span></p>
+<p><span class="math inline">\(L = 0.8/(1-0.8) = 4\)</span> parts in the system</p>
+<p><span class="math inline">\(W = 1/(7.5-6) = 0.667\)</span> hours = <strong>40 minutes</strong> per part</p>
+<p><span class="math inline">\(W_q = 0.667 - 1/7.5 = 0.667 - 0.133 = 0.533\)</span> hours = <strong>32 minutes</strong> waiting</p>
+<p><span class="math inline">\(L_q = 6 \times 0.533 = 3.2\)</span> parts waiting in queue</p>
+<p><strong>Interpretation:</strong> Even though the machine can handle 7.5 parts/hour and only 6 arrive, the <em>average</em> part waits 32 minutes before processing even begins. The total time from arrival to completion is 40 minutes, even though machining itself takes only 8 minutes on average.</p>
+<h3 id="it-help-desk">4.2 IT Help Desk</h3>
+<p>A university IT help desk receives trouble tickets at <span class="math inline">\(\lambda = 3\)</span> per hour. A single technician resolves tickets at rate <span class="math inline">\(\mu = 4\)</span> per hour.</p>
+<p><span class="math inline">\(\rho = 3/4 = 0.75\)</span></p>
+<p><span class="math inline">\(L = 0.75/0.25 = 3\)</span> tickets in system</p>
+<p><span class="math inline">\(W = 1/(4-3) = 1\)</span> hour per ticket</p>
+<p><span class="math inline">\(W_q = 1 - 0.25 = 0.75\)</span> hours = <strong>45 minutes</strong> waiting</p>
+<p><span class="math inline">\(L_q = 3 \times 0.75 = 2.25\)</span> tickets waiting</p>
+<p><strong>Additional questions:</strong></p>
+<ol type="a">
+<li><p>What fraction of time is the technician idle? <span class="math inline">\(P_0 = 1 - 0.75 = 25\%\)</span></p></li>
+<li><p>What is the probability a student submits a ticket and gets immediate service? <span class="math inline">\(P_0 = 25\%\)</span></p></li>
+<li><p>What is the probability there are 5 or more tickets in the system?</p></li>
+</ol>
+<p><span class="math inline">\(P(N \geq 5) = \rho^5 = 0.75^5 = 0.237 = 23.7\%\)</span></p>
+<h3 id="design-problem-what-service-rate-is-needed">4.3 Design Problem: What Service Rate Is Needed?</h3>
+<p>A web application receives <span class="math inline">\(\lambda = 100\)</span> requests/second. The operations team wants <span class="math inline">\(W \leq 50\)</span> milliseconds. What service rate <span class="math inline">\(\mu\)</span> is required?</p>
+<p><span class="math display">\[W = \frac{1}{\mu - \lambda} \leq 0.050 \text{ sec}\]</span></p>
+<p><span class="math display">\[\mu - \lambda \geq \frac{1}{0.050} = 20\]</span></p>
+<p><span class="math display">\[\mu \geq 120 \text{ requests/sec}\]</span></p>
+<p><span class="math display">\[\rho = 100/120 = 83.3\%\]</span></p>
+<p><strong>Engineering takeaway:</strong> To achieve 50ms response time with 100 req/sec arrival rate, you need a server capable of 120 req/sec — 20% headroom above the arrival rate.</p>
+<h3 id="design-problem-what-arrival-rate-can-we-handle">4.4 Design Problem: What Arrival Rate Can We Handle?</h3>
+<p>A single toll booth processes vehicles at rate <span class="math inline">\(\mu = 120\)</span> vehicles/hour (30 seconds per vehicle). The highway authority wants average wait <span class="math inline">\(W_q \leq 1\)</span> minute = <span class="math inline">\(1/60\)</span> hour.</p>
+<p><span class="math display">\[W_q = \frac{\rho}{\mu - \lambda} = \frac{\lambda}{\mu(\mu - \lambda)} \leq \frac{1}{60}\]</span></p>
+<p><span class="math display">\[\frac{\lambda}{120(120 - \lambda)} \leq \frac{1}{60}\]</span></p>
+<p><span class="math display">\[60\lambda \leq 120(120 - \lambda)\]</span></p>
+<p><span class="math display">\[60\lambda \leq 14400 - 120\lambda\]</span></p>
+<p><span class="math display">\[180\lambda \leq 14400\]</span></p>
+<p><span class="math display">\[\lambda \leq 80 \text{ vehicles/hour}\]</span></p>
+<p>At <span class="math inline">\(\lambda = 80\)</span>: <span class="math inline">\(\rho = 80/120 = 66.7\%\)</span>, <span class="math inline">\(L = 2\)</span>, <span class="math inline">\(W = 1.5\)</span> minutes.</p>
+<hr />
+<h2 id="sensitivity-analysis-how-metrics-respond-to-changes">5 Sensitivity Analysis: How Metrics Respond to Changes</h2>
+<p>One of the most important uses of queuing formulas is <strong>sensitivity analysis</strong> — understanding how performance changes when parameters change.</p>
+<h3 id="the-nonlinear-explosion">5.1 The Nonlinear Explosion</h3>
+<p>As <span class="math inline">\(\rho \to 1\)</span>, all metrics blow up:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><span class="math inline">\(\rho\)</span></th>
+<th><span class="math inline">\(L\)</span></th>
+<th><span class="math inline">\(W\)</span> (if <span class="math inline">\(\mu=10\)</span>)</th>
+<th><span class="math inline">\(W_q\)</span> (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.50</td>
+<td>1.0</td>
+<td>12.0 min</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>2.3</td>
+<td>20.0 min</td>
+<td>14.0</td>
+</tr>
+<tr>
+<td>0.80</td>
+<td>4.0</td>
+<td>30.0 min</td>
+<td>24.0</td>
+</tr>
+<tr>
+<td>0.85</td>
+<td>5.7</td>
+<td>40.0 min</td>
+<td>34.0</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>9.0</td>
+<td>60.0 min</td>
+<td>54.0</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>19.0</td>
+<td>120.0 min</td>
+<td>114.0</td>
+</tr>
+<tr>
+<td>0.99</td>
+<td>99.0</td>
+<td>600.0 min</td>
+<td>594.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Going from 80% to 90% utilization <strong>doubles</strong> <span class="math inline">\(L\)</span>. Going from 90% to 95% <strong>doubles</strong> it again. This nonlinearity is the reason that queuing systems should <em>never</em> be designed to operate near 100% utilization.</p>
+<h3 id="the-rule-of-thumb">5.2 The Rule of Thumb</h3>
+<blockquote>
+<p><strong>Practical guideline:</strong> For M/M/1 systems, keep <span class="math inline">\(\rho \leq 0.8\)</span> for manageable queue lengths. Above 85%, performance degrades rapidly. Many practitioners use <span class="math inline">\(\rho \leq 0.7\)</span> as a safety margin.</p>
+</blockquote>
+<hr />
+<h2 id="practice-problems">6 Practice Problems</h2>
+<p><strong>Problem 1 — Basic M/M/1.</strong> A pharmacy fills prescriptions at an average rate of <span class="math inline">\(\mu = 20\)</span>/hour (exponential). Prescriptions arrive at <span class="math inline">\(\lambda = 15\)</span>/hour (Poisson).</p>
+<ol type="a">
+<li><p>Compute <span class="math inline">\(\rho\)</span>, <span class="math inline">\(P_0\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span>.</p></li>
+<li><p>What is the probability that a customer arrives and finds 3 or more prescriptions ahead of them?</p></li>
+<li><p>The pharmacy promises “turnaround in under 10 minutes.” What fraction of prescriptions take longer than 10 minutes?</p></li>
+</ol>
+<p><em>Hint for (c):</em> For M/M/1, the time in system <span class="math inline">\(T\)</span> has distribution <span class="math inline">\(P(T &gt; t) = e^{-(\mu - \lambda)t}\)</span>.</p>
+<p><strong>Problem 2 — Design.</strong> An automated guided vehicle (AGV) serves a warehouse. Transport requests arrive at <span class="math inline">\(\lambda = 12\)</span>/hour (Poisson). Each transport takes on average 4 minutes (exponential).</p>
+<ol type="a">
+<li><p>Compute all M/M/1 metrics.</p></li>
+<li><p>Management wants <span class="math inline">\(W_q \leq 5\)</span> minutes. Is the single AGV sufficient?</p></li>
+<li><p>If a faster AGV is purchased with mean transport time of 3 minutes, recompute all metrics. Is the target met now?</p></li>
+</ol>
+<p><strong>Problem 3 — Staffing.</strong> A single-server call center agent handles calls at rate <span class="math inline">\(\mu = 6\)</span>/hour. Currently <span class="math inline">\(\lambda = 4\)</span>/hour.</p>
+<ol type="a">
+<li><p>Compute all metrics.</p></li>
+<li><p>Marketing launches a campaign expected to increase calls to <span class="math inline">\(\lambda = 5\)</span>/hour. How do metrics change?</p></li>
+<li><p>At what arrival rate does <span class="math inline">\(W\)</span> exceed 30 minutes? Solve for <span class="math inline">\(\lambda\)</span>.</p></li>
+</ol>
+<p><strong>Problem 4 — Probability calculations.</strong> For the IT help desk (<span class="math inline">\(\lambda = 3\)</span>, <span class="math inline">\(\mu = 4\)</span>):</p>
+<ol type="a">
+<li><p>What is <span class="math inline">\(P(N = 0)\)</span>, <span class="math inline">\(P(N = 1)\)</span>, <span class="math inline">\(P(N = 2)\)</span>, <span class="math inline">\(P(N = 3)\)</span>?</p></li>
+<li><p>Verify that <span class="math inline">\(L = \sum_{n=0}^{3} n P_n + \sum_{n=4}^{\infty} n P_n\)</span> gives the same answer as <span class="math inline">\(L = \rho/(1-\rho)\)</span>. (Use the partial sum and the remainder of the geometric series.)</p></li>
+<li><p>What is <span class="math inline">\(P(N \leq 3)\)</span>? <span class="math inline">\(P(N \geq 5)\)</span>?</p></li>
+</ol>
+<hr />
+<blockquote>
+<p><strong>Coming Next (Session 5):</strong> We extend to <strong>M/M/<span class="math inline">\(s\)</span></strong> (multi-server queues), <strong>M/M/1/<span class="math inline">\(K\)</span></strong> (finite capacity), and use these models for engineering <strong>design and capacity planning</strong> problems.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>The M/M/1 queue: Hillier &amp; Lieberman, §17.6 (Queueing Models Based on the Birth-and-Death Process); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

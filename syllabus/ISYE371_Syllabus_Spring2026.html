@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Syllabus – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../index.html">Home</a></li><li><a href="../weeks.html">Weeks</a></li><li><a href="../homework.html">Homework</a></li><li><a href="../resources.html">Resources</a></li><li><a href="../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="ISYE371_Syllabus_Spring2026.html" aria-current="page">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE371_Syllabus_Spring2026.pdf" download>PDF</a> <a class="pill" href="ISYE371_Syllabus_Spring2026.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-operations-research-probabilistic-models">ISYE 371: Operations Research: Probabilistic Models</h1>
+<h2 id="syllabus-public-edition">Syllabus (public edition)</h2>
+<p><em>This public edition of the syllabus was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<blockquote>
+<p><strong>Public edition.</strong> This is the Spring 2026 syllabus kept as an archive of how the course ran. Room numbers, office hours, teaching-assistant details and exam locations are removed. References to the course website and learning management system (LMS) apply to enrolled students.</p>
+</blockquote>
+<hr />
+<p><strong>Term</strong>: Spring 2026</p>
+<p><strong>Credit hours</strong>: 3</p>
+<p><strong>Days and times</strong>: Monday/Wednesday, 75-minute sessions</p>
+<p><strong>Instructor</strong>: Dr. Ziteng Wang, Department of Industrial and Systems Engineering, Northern Illinois University (zwang3@niu.edu)</p>
+<p><strong>Course description</strong> (from NIU Undergraduate Catalog): Introduction to elementary probabilistic models of operations research. Reliability of simple systems, applications of Markov chains, probabilistic decision models, applications of the Poisson process, elementary models for queueing systems.</p>
+<p><strong>Spring 2026 course description:</strong> This course provides a comprehensive introduction to probabilistic models in Operations Research, focusing on decision-making under uncertainty and risk. Core topics include Bayesian inference, decision analysis, Markov Chains, Markov Decision Processes (MDP), and Queuing Theory. To enhance modeling efficiency, the course integrates generative AI tools to assist with code generation and computational mechanics. This approach reduces the burden of manual syntax, allowing students to prioritize rigorous problem formulation, model verification, and the interpretation of stochastic system behaviors. The goal is to prepare engineers who can architect, solve, and audit complex industrial models in a modern computational environment.</p>
+<p><strong>Prerequisites</strong>:</p>
+<ul>
+<li>ISYE 335 or STAT 300 (Basic probability and statistics)</li>
+<li>Basic spreadsheet skills</li>
+<li>Basic computer coding skills</li>
+</ul>
+<p><strong>Textbook</strong>:</p>
+<ul>
+<li><em>Operations Research: An Introduction</em>, 11th Edition, Hamdy A. Taha, Pearson Education, 2023. <a href="https://www.pearson.com/en-us/subject-catalog/p/operations-research-an-introduction/P200000003221/9780137625727" class="uri">https://www.pearson.com/en-us/subject-catalog/p/operations-research-an-introduction/P200000003221/9780137625727</a></li>
+<li>[optional] <em>Introduction to Operations Research</em>, 2024 release, Frederick S. Hillier and Gerald J. Lieberman, McGraw Hill, 2024. <a href="https://www.mheducation.com/highered/product/introduction-to-operations-research-hillier.html" class="uri">https://www.mheducation.com/highered/product/introduction-to-operations-research-hillier.html</a></li>
+</ul>
+<p><strong>Course objective</strong>: To provide students with a working knowledge of probabilistic operations research models, methods, and applications, and a basic skill of using artificial intelligence tools to enhance their learning and problem-solving.</p>
+<p><strong>Learning outcomes</strong>: Upon completion of this course, a student should be able to do the following:</p>
+<ul>
+<li>Determine an appropriate OR model for formulation and understanding of a practical engineering problem or system.
+<ul>
+<li>This is associated with ABET outcome 1.2 “Formulates the given system appropriately for the purpose of understanding qualitative and/or quantitative behavior.”</li>
+</ul></li>
+<li>Formulate a valid model with clearly defined problem statement, key elements of the model, and appropriate representation of the available data.
+<ul>
+<li>This is associated with ABET outcome 6.1 “Defines a problem statement, dependent/independent variables and/or appropriate hypothesis.”</li>
+</ul></li>
+<li>Solve the model by using techniques learned to identify areas of improvement and to achieve optimal solution.
+<ul>
+<li>This is associated with ABET outcome 1.1 “Identifies problem/project requirements for a system where improvements can be made” and ABET outcome 1.3 “Applies appropriate engineering, science and/or mathematical principles to solve complex industrial and systems engineering problems.”</li>
+</ul></li>
+<li>Interpret results of the model in the context of the original engineering problem.
+<ul>
+<li>This is associated with ABET outcome 6.4 “Interprets results and draws conclusions with respect to the assumptions and constraints.”</li>
+</ul></li>
+</ul>
+<p><strong>Assignments and Grading</strong>:</p>
+<ul>
+<li>Homework: 25%
+<ul>
+<li>Homework must be completed individually.</li>
+<li>No late homework will be accepted.</li>
+</ul></li>
+<li>Midterm exam: 25%
+<ul>
+<li>Time: Wednesday, March 4, in class</li>
+</ul></li>
+<li>Final exam: 25%
+<ul>
+<li>Time: Wednesday, May 6, 8:00 am – 9:50 am (university exam schedule)</li>
+</ul></li>
+<li>Project: 25%
+<ul>
+<li>Students must complete the project individually or in team of two.</li>
+<li>A list of case studies will be provided. Students may choose a case study from the list or use one found elsewhere which must be approved by the instructor.</li>
+<li>Project sign-up due: Wednesday, April 1, 11:59 pm</li>
+<li>Project presentation: Wednesday, April 29, in class</li>
+<li>Project report: Friday, May 8, 11:59 pm</li>
+</ul></li>
+<li>Bonus: 0 – 4 points
+<ul>
+<li>The bonus assignment is optional.</li>
+<li>The bonus assignment is a 15-minute in-class presentation. Topics of the presentation may be a successful story of Operations Research, a case study, an introduction to an emerging field/trend in Operations Research, a review of an industry where Operations Research is extensively applied, and other self-study of Operations Research related topics.</li>
+<li>The bonus assignment can be done individually or by a group of two students.</li>
+<li>Students should sign up with the instructor and get approval for the topic to be presented.</li>
+<li>There will be no more than one presentation in each class. Once all available spots are signed up, no more presentations will be accepted.</li>
+</ul></li>
+<li>Honor section
+<ul>
+<li>Students in the honor section will be assigned extra questions in homework assignments. The purpose of these questions is to motivate self-learning topics that are not covered in class.</li>
+</ul></li>
+<li>Each student will receive a letter grade based on their cumulative percentage score according to the following scales:</li>
+</ul>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Grade</th>
+<th>Score</th>
+<th>Grade</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>94 – 100</td>
+<td>C+</td>
+<td>64 – 69.99</td>
+</tr>
+<tr>
+<td>A-</td>
+<td>88 – 93.99</td>
+<td>C</td>
+<td>58 – 63.99</td>
+</tr>
+<tr>
+<td>B+</td>
+<td>82 – 87.99</td>
+<td>C-</td>
+<td>52 – 57.99</td>
+</tr>
+<tr>
+<td>B</td>
+<td>76 – 81.99</td>
+<td>D</td>
+<td>46 – 51.99</td>
+</tr>
+<tr>
+<td>B-</td>
+<td>70 – 75.99</td>
+<td>F</td>
+<td>0 – 45.99</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Exam policies:
+<ul>
+<li>Students must complete the exams individually. Receiving help from others or giving help to others is strictly prohibited. No late work will be accepted.</li>
+<li>Students must contact the instructor ahead of time if unable to take an exam within its specified time frame except for medical or other emergencies after which proper documentation will be required.</li>
+<li>No make-up exams will be allowed without the instructor’s approval.</li>
+</ul></li>
+</ul>
+<p><strong>Tentative course schedule</strong>:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 28%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">Week</th>
+<th style="text-align: center;">Date(s)</th>
+<th>Monday</th>
+<th>Wednesday</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">01/12, 01/14</td>
+<td>Course overview. Introduction to Operations Research modeling.</td>
+<td>Review of probability. Probabilistic inventory models.</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">01/19, 01/21</td>
+<td>No class. MLK Day.</td>
+<td>Probabilistic inventory models</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">01/26, 01/28</td>
+<td>Bayesian models</td>
+<td>Bayesian models</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">02/02, 02/04</td>
+<td>Bayesian models</td>
+<td>Decision under uncertainty</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">02/09, 02/11</td>
+<td>Decision under uncertainty</td>
+<td>Markov chains</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">02/16, 02/18</td>
+<td>Markov chains</td>
+<td>Markov chains</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">02/23, 02/25</td>
+<td>Markov chains</td>
+<td>Midterm review</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">03/02, 03/04</td>
+<td>Markov chains</td>
+<td>Midterm exam: in class.</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">03/09, 03/11</td>
+<td>No class. Spring recess.</td>
+<td>No class. Spring recess.</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">03/16, 03/18</td>
+<td>Markov Decision Processes</td>
+<td>Markov Decision Processes</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">03/23, 03/25</td>
+<td>Markov Decision Processes</td>
+<td>Markov Decision Processes</td>
+</tr>
+<tr>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;">03/30, 04/01</td>
+<td>Queuing systems</td>
+<td>Queuing systems. Project sign-up due.</td>
+</tr>
+<tr>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">04/06, 04/08</td>
+<td>Queuing systems</td>
+<td>Queuing systems</td>
+</tr>
+<tr>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">04/13, 04/15</td>
+<td>Queuing systems</td>
+<td>Queuing systems</td>
+</tr>
+<tr>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">04/20, 04/22</td>
+<td>Advanced topics</td>
+<td>No class. Dr. Wang’s conference travel.</td>
+</tr>
+<tr>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">04/27, 04/29</td>
+<td>Final review</td>
+<td>Project presentations</td>
+</tr>
+<tr>
+<td style="text-align: center;">17</td>
+<td style="text-align: center;">05/04-05/08</td>
+<td>Final exam: Wednesday, May 6, 8:00 am – 9:50 am</td>
+<td>Project report due.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Policy on artificial intelligence and generative tools:</strong></p>
+<ol type="1">
+<li><strong>Encouraged and integrated use.</strong> In this course, students are permitted and encouraged to use Artificial Intelligence (AI) tools, including generative AI (e.g., ChatGPT, Gemini, Claude), AI coding assistants, and other automated systems. Learning to leverage AI effectively is an emerging and essential skill; therefore, you are expected to experiment with these tools to identify their benefits and limitations.</li>
+<li><strong>Student responsibility for content.</strong> While AI is a powerful tool for augmenting human decision-making and brainstorming, it is not a replacement for your own critical thinking. You are fully responsible for any work you submit, including AI-generated content. You must verify all information to ensure it does not contain “hallucinations,” factual errors, biased information, or unethical content. You are required to thoroughly read and certify the accuracy and suitability of every submission.</li>
+<li><strong>Disclosure of usage.</strong> To maintain academic transparency, you must disclose if you used AI in your work. Every assignment that utilizes AI must include a clear explanation of how the tool was used in your process (e.g., for brainstorming, drafting, debugging code, or refining style) and which specific platforms were employed. Failure to acknowledge the use of these tools may be considered a violation of academic honesty policies.</li>
+<li><strong>Scientific defense of work.</strong> You must be prepared to explain and scientifically defend all aspects of your work product, including content originally generated by an AI. Because AI often lacks critical thinking and can produce inaccurate outputs, you must be able to argue a rationale for why the AI-generated portions of your assignment are appropriate, accurate, and scientifically sound.</li>
+<li><strong>Documentation and chat history requirements.</strong> For any work involving chat-based AI tools (such as ChatGPT, Gemini, Claude, or Grok), you must provide a sharable link to the complete chat and prompt history. This documentation must:
+<ul>
+<li>Be referred to directly within your assignment.</li>
+<li>Include the entire exchange and the specific input parameters/prompts used to guide the tool.</li>
+<li>Remain accessible for the duration of the entire semester for instructor review.</li>
+</ul></li>
+</ol>
+<p><strong>Academic integrity statement</strong>: Good academic work must be based on honesty. The attempt of any student to present as his or her own work that which he or she has not produced is regarded by the faculty and administration as a serious offense. Students are considered to have cheated if they copy the work of another during an examination or turn in a paper or an assignment written, in whole or in part, by someone else. Students are guilty of plagiarism, intentional or not, if they copy material from books, magazines, or other sources without identifying and acknowledging those sources or if they paraphrase ideas from such sources without acknowledging them. Students guilty of, or assisting others in, either cheating or plagiarism on an assignment, quiz, or examination may receive a grade of F for the course involved and may be suspended or dismissed from the university.</p>
+<p><strong>Americans with disabilities and non-discrimination statement</strong>: If you need an accommodation for this class, please contact the Disability Resource Center as soon as possible. The DRC coordinates accommodations for students with disabilities. It is located in the Campus Life Building, Suite 180, and can be reached at 815-753-1303 or drc@niu.edu.</p>
+<p>Also, please contact me privately as soon as possible so we can discuss your accommodations. Please note that you will not be required to disclose your disability, only your accommodations. The sooner you let me know your needs, the sooner I can assist you in achieving your learning goals in this course.</p>
+<p><strong>Syllabus change policy statement</strong>: This syllabus is a guide and every attempt is made to provide an accurate overview of the course and its requirements. However, certain circumstances may make it necessary for me to modify the syllabus during the semester for your benefit and the changes may depend, in part, on course progress and our needs. I will announce any change to the syllabus as early as possible so that you can adjust your schedule. The department/school will also be notified of any change.</p>
+<p><strong>Mental health and well-being statement:</strong> I understand that college students may experience a range of academic, social, and personal stressors, which can be overwhelming. You are not alone. Well-being at NIU offers resources, programs, and services. If you or someone you know need assistance with comprehensive or crisis mental health support, Counseling and Consultation Services (CCS) at 815-753-1206 is ready to help 24 hours a day, 7 days a week. Additionally, the National Suicide Prevention Lifeline can be reached at 988.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

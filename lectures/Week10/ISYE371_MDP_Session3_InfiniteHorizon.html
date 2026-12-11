@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 10–11: Markov decision processes – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_MDP_Session3_InfiniteHorizon.pdf" download>PDF</a> <a class="pill" href="ISYE371_MDP_Session3_InfiniteHorizon.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="mdp-session-3-infinite-horizon-mdps-policies-iteration-and-discounting">MDP Session 3: Infinite-Horizon MDPs — Policies, Iteration, and Discounting</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="recap-from-session-2">Recap from Session 2</h3>
+<p>We solved finite-horizon MDPs using <strong>backward induction</strong> (dynamic programming). The optimal policy was time-varying — the best action in state <span class="math inline">\(s\)</span> could differ between stages.</p>
+<p>We also saw the <strong>horizon effect</strong>: maintenance is worthless near the end because there’s no future to improve. But as the horizon grows, the early-stage policy stabilizes.</p>
+<p><strong>Today’s question:</strong> What if the system runs indefinitely — no known endpoint? How do we find the best <em>long-run</em> strategy?</p>
+<hr />
+<h2 id="from-finite-to-infinite-horizon">1 From Finite to Infinite Horizon</h2>
+<h3 id="why-infinite-horizon">1.1 Why Infinite Horizon?</h3>
+<p>Many real systems don’t have a known endpoint: - A manufacturing line runs continuously - Inventory is replenished week after week - A ride-share driver works shift after shift - A patient manages a chronic condition for years</p>
+<p>For these systems, a finite-horizon solution with <span class="math inline">\(N = 1{,}000\)</span> stages would work, but: - The policy would be time-varying (1,000 different rules) - The solution depends on the arbitrary choice of <span class="math inline">\(N\)</span> - Near the end, the horizon effect distorts the policy</p>
+<p>The infinite-horizon formulation avoids all these issues.</p>
+<h3 id="stationary-policies">1.2 Stationary Policies</h3>
+<p>In a finite-horizon MDP, the optimal policy can change every stage. In an infinite-horizon MDP, something powerful happens:</p>
+<blockquote>
+<p><strong>Key Result:</strong> For infinite-horizon MDPs (with discounting or average-reward criterion), there exists an <strong>optimal stationary policy</strong> — a single rule <span class="math inline">\(\delta^*: S \to A\)</span> that is optimal to use at <em>every</em> stage, regardless of the current time.</p>
+</blockquote>
+<p>This is an enormous simplification! Instead of searching over time-varying policies, we only need to search over stationary policies.</p>
+<p><strong>Recall from Session 1:</strong> A stationary policy <span class="math inline">\(\delta\)</span> maps each state to a single action. The number of stationary policies is <span class="math inline">\(|A|^{|S|}\)</span>: - 3D Printer: <span class="math inline">\(3^3 = 27\)</span> - Ride-share driver: <span class="math inline">\(2^3 = 8\)</span> - Inventory (<span class="math inline">\(S = \{0,1,2,3\}\)</span>): <span class="math inline">\(4 \times 3 \times 2 \times 1 = 24\)</span></p>
+<h3 id="two-performance-criteria">1.3 Two Performance Criteria</h3>
+<p>How do we measure how “good” a policy is over an infinite horizon?</p>
+<p><strong>Criterion 1: Expected Total Discounted Reward</strong></p>
+<p><span class="math display">\[V^{\delta}(s) = E\left[\sum_{t=0}^{\infty} \gamma^t \cdot r(X_t, \delta(X_t)) \;\middle|\; X_0 = s\right]\]</span></p>
+<p>where <span class="math inline">\(\gamma \in (0, 1)\)</span> is the <strong>discount factor</strong>. Future rewards are worth less than immediate rewards.</p>
+<p><strong>Criterion 2: Long-Run Average Reward per Stage</strong></p>
+<p><span class="math display">\[g^{\delta} = \lim_{N \to \infty} \frac{1}{N} E\left[\sum_{t=0}^{N-1} r(X_t, \delta(X_t))\right]\]</span></p>
+<p>This is the steady-state expected reward, which we computed in Session 1 using <span class="math inline">\(\bar{r} = \sum_s \pi_s \cdot r(s, \delta(s))\)</span>.</p>
+<blockquote>
+<p><strong>Which to use?</strong> - Discounted reward when the “time value” of rewards matters (finance, depreciation) or for technical convenience - Average reward when all periods are equally important (manufacturing, inventory) - Both criteria often yield the <em>same</em> optimal policy</p>
+</blockquote>
+<hr />
+<h2 id="the-discount-factor-gamma">2 The Discount Factor <span class="math inline">\(\gamma\)</span></h2>
+<h3 id="what-does-it-mean">2.1 What Does It Mean?</h3>
+<p>The discount factor <span class="math inline">\(\gamma\)</span> captures the idea that <strong>a dollar today is worth more than a dollar tomorrow</strong>:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><span class="math inline">\(\gamma\)</span></th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\gamma = 0.99\)</span></td>
+<td>Very patient; values future almost as much as present</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\gamma = 0.9\)</span></td>
+<td>Moderate discounting; $1 in 10 stages is worth $0.35 today</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\gamma = 0.5\)</span></td>
+<td>Impatient; future rewards fade quickly</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\gamma \to 1\)</span></td>
+<td>Approaches the average-reward criterion</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Example:</strong> With <span class="math inline">\(\gamma = 0.9\)</span>, a reward of $100 received at stage <span class="math inline">\(t\)</span> is worth <span class="math inline">\(100 \times 0.9^t\)</span> today:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>0</th>
+<th>1</th>
+<th>5</th>
+<th>10</th>
+<th>20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Present value of $100</td>
+<td>$100</td>
+<td>$90</td>
+<td>$59</td>
+<td>$35</td>
+<td>$12</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-discount">2.2 Why Discount?</h3>
+<p>Three reasons: 1. <strong>Economic:</strong> Money has a time value (interest rates, inflation) 2. <strong>Practical:</strong> Ensures the infinite sum <span class="math inline">\(\sum \gamma^t r\)</span> converges (bounded by <span class="math inline">\(r_{\max} / (1 - \gamma)\)</span>) 3. <strong>Modeling:</strong> Captures the risk that the process might terminate at any stage (probability <span class="math inline">\(1 - \gamma\)</span> of termination)</p>
+<hr />
+<h2 id="method-1-exhaustive-enumeration">3 Method 1: Exhaustive Enumeration</h2>
+<p>For small MDPs, we can simply try every stationary policy.</p>
+<h3 id="algorithm">Algorithm:</h3>
+<ol type="1">
+<li>List all <span class="math inline">\(|A|^{|S|}\)</span> stationary policies</li>
+<li>For each policy <span class="math inline">\(\delta\)</span>:
+<ul>
+<li>Build the induced Markov chain <span class="math inline">\(P^{\delta}\)</span></li>
+<li>Compute long-run average reward <span class="math inline">\(g^{\delta} = \pi^{\delta} \cdot r^{\delta}\)</span>, or</li>
+<li>Solve for discounted value <span class="math inline">\(V^{\delta}\)</span></li>
+</ul></li>
+<li>Pick the policy with the best performance</li>
+</ol>
+<h3 id="d-printer-exhaustive-enumeration-average-reward">3.1 3D Printer: Exhaustive Enumeration (Average Reward)</h3>
+<p>We did this in Session 1! With 27 policies, we evaluated each one by computing the steady-state distribution <span class="math inline">\(\pi^{\delta}\)</span> and the average reward <span class="math inline">\(g^{\delta}\)</span>.</p>
+<p><em>(Results are in the Session 1 Colab notebook. Refer back for the full ranking.)</em></p>
+<h3 id="limitation">3.2 Limitation</h3>
+<p>Enumeration works only for tiny problems. For 50 states and 5 actions: <span class="math inline">\(5^{50} \approx 10^{35}\)</span> policies. We need smarter methods.</p>
+<hr />
+<h2 id="method-2-policy-iteration">4 Method 2: Policy Iteration</h2>
+<p>Policy iteration is an elegant algorithm that <strong>starts with any policy and iteratively improves it</strong> until it reaches the optimum.</p>
+<h3 id="the-algorithm-average-reward-version">4.1 The Algorithm (Average Reward Version)</h3>
+<p><strong>Step 0: Initialize.</strong> Choose any stationary policy <span class="math inline">\(\delta^{(0)}\)</span>.</p>
+<p><strong>Step 1: Policy Evaluation.</strong> Given the current policy <span class="math inline">\(\delta^{(k)}\)</span>, solve for the average reward <span class="math inline">\(g^{(k)}\)</span> and relative values <span class="math inline">\(v(s)\)</span>:</p>
+<p><span class="math display">\[g^{(k)} + v(s) = r(s, \delta^{(k)}(s)) + \sum_j p_{sj}(\delta^{(k)}(s)) \cdot v(j), \quad \text{for all } s \in S\]</span></p>
+<p>This is a system of <span class="math inline">\(|S|\)</span> equations in <span class="math inline">\(|S| + 1\)</span> unknowns (<span class="math inline">\(g\)</span> and <span class="math inline">\(v(s)\)</span> for each <span class="math inline">\(s\)</span>). We fix one value (e.g., <span class="math inline">\(v(s_M) = 0\)</span>) to get a unique solution.</p>
+<p><strong>What is <span class="math inline">\(v(s)\)</span>?</strong> The <strong>relative value</strong> <span class="math inline">\(v(s)\)</span> measures how much better (or worse) it is to start in state <span class="math inline">\(s\)</span> compared to average. Think of it as the “head start” or “handicap” of being in state <span class="math inline">\(s\)</span>.</p>
+<p><strong>Step 2: Policy Improvement.</strong> For each state <span class="math inline">\(s\)</span>, find the action that maximizes:</p>
+<p><span class="math display">\[\delta^{(k+1)}(s) = \arg\max_{a \in A(s)} \left[ r(s, a) + \sum_j p_{sj}(a) \cdot v^{(k)}(j) \right]\]</span></p>
+<p><strong>Step 3: Check convergence.</strong> If <span class="math inline">\(\delta^{(k+1)} = \delta^{(k)}\)</span>, stop — you’ve found the optimal policy. Otherwise, return to Step 1.</p>
+<h3 id="why-does-it-work">4.2 Why Does It Work?</h3>
+<p>Each iteration is guaranteed to <strong>strictly improve</strong> the policy (or confirm it’s already optimal). Since there are only finitely many stationary policies, the algorithm must terminate.</p>
+<blockquote>
+<p><strong>💡 Intuition:</strong> Policy evaluation tells us “how good is the current strategy?” Policy improvement says “given what we know, can we do better in any state?” If yes, switch. If no, we’re done.</p>
+</blockquote>
+<h3 id="worked-example-3d-printer">4.3 Worked Example: 3D Printer</h3>
+<p><strong>Iteration 0:</strong> Start with <span class="math inline">\(\delta^{(0)} = (\text{DN, DN, DN})\)</span> (never maintain).</p>
+<p><strong>Policy Evaluation:</strong> We need to solve:</p>
+<p><span class="math display">\[g + v(O) = 100 + 0.7 v(O) + 0.2 v(D) + 0.1 v(X)\]</span> <span class="math display">\[g + v(D) = 60 + 0.3 v(O) + 0.5 v(D) + 0.2 v(X)\]</span> <span class="math display">\[g + v(X) = 0 + 0.2 v(O) + 0.3 v(D) + 0.5 v(X)\]</span></p>
+<p>Setting <span class="math inline">\(v(X) = 0\)</span> and solving (details in Colab):</p>
+<p><span class="math display">\[g^{(0)} = 65.37, \quad v(O) = 180.49, \quad v(D) = 97.56, \quad v(X) = 0\]</span></p>
+<p><strong>Policy Improvement:</strong> For each state, check all actions:</p>
+<p><strong>State O:</strong> - DN: <span class="math inline">\(100 + 0.7(180.49) + 0.2(97.56) + 0.1(0) = 245.85\)</span> - PM: <span class="math inline">\(50 + 0.9(180.49) + 0.1(97.56) + 0.0(0) = 222.20\)</span> - MR: <span class="math inline">\(-100 + 0.95(180.49) + 0.05(97.56) + 0.0(0) = 76.34\)</span></p>
+<p>Best: <strong>DN</strong> ✓ (no change)</p>
+<p><strong>State D:</strong> - DN: <span class="math inline">\(60 + 0.3(180.49) + 0.5(97.56) + 0.2(0) = 162.93\)</span> - PM: <span class="math inline">\(10 + 0.6(180.49) + 0.3(97.56) + 0.1(0) = 147.56\)</span> - MR: <span class="math inline">\(-140 + 0.85(180.49) + 0.10(97.56) + 0.05(0) = 23.17\)</span></p>
+<p>Best: <strong>DN</strong> ✓ (no change)</p>
+<p><strong>State X:</strong> - DN: <span class="math inline">\(0 + 0.2(180.49) + 0.3(97.56) + 0.5(0) = 65.37\)</span> - PM: <span class="math inline">\(-50 + 0.4(180.49) + 0.4(97.56) + 0.2(0) = 61.22\)</span> - MR: <span class="math inline">\(-200 + 0.70(180.49) + 0.20(97.56) + 0.10(0) = -54.15\)</span></p>
+<p>Best: <strong>DN</strong> ✓ (no change)</p>
+<p><strong>Convergence!</strong> <span class="math inline">\(\delta^{(1)} = \delta^{(0)}\)</span>. The “Never Maintain” policy is optimal under the average-reward criterion.</p>
+<blockquote>
+<p><strong>Why?</strong> With these particular costs and transition probabilities, the maintenance costs are too high relative to the improvement they provide. The Colab notebook will let you experiment with different cost parameters.</p>
+</blockquote>
+<h3 id="policy-iteration-for-discounted-reward">4.4 Policy Iteration for Discounted Reward</h3>
+<p>The discounted version is similar. Policy evaluation solves:</p>
+<p><span class="math display">\[V^{\delta}(s) = r(s, \delta(s)) + \gamma \sum_j p_{sj}(\delta(s)) \cdot V^{\delta}(j), \quad \forall s\]</span></p>
+<p>This is a system of <span class="math inline">\(|S|\)</span> equations in <span class="math inline">\(|S|\)</span> unknowns (no extra variable <span class="math inline">\(g\)</span>), so it always has a unique solution.</p>
+<p>Policy improvement: <span class="math display">\[\delta^{(k+1)}(s) = \arg\max_{a} \left[ r(s, a) + \gamma \sum_j p_{sj}(a) \cdot V^{(k)}(j) \right]\]</span></p>
+<hr />
+<h2 id="method-3-value-iteration">5 Method 3: Value Iteration</h2>
+<p>Value iteration takes a different approach: <strong>directly iterate the value function</strong> without explicitly constructing policies.</p>
+<h3 id="the-algorithm-discounted-version">5.1 The Algorithm (Discounted Version)</h3>
+<p><strong>Step 0:</strong> Initialize <span class="math inline">\(V^{(0)}(s) = 0\)</span> for all <span class="math inline">\(s\)</span>.</p>
+<p><strong>Step 1:</strong> Update: <span class="math display">\[V^{(k+1)}(s) = \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_j p_{sj}(a) \cdot V^{(k)}(j) \right], \quad \forall s\]</span></p>
+<p><strong>Step 2:</strong> Check convergence: if <span class="math inline">\(\max_s |V^{(k+1)}(s) - V^{(k)}(s)| &lt; \epsilon\)</span>, stop.</p>
+<p><strong>Step 3:</strong> Extract the policy: <span class="math display">\[\delta^*(s) = \arg\max_{a} \left[ r(s, a) + \gamma \sum_j p_{sj}(a) \cdot V^{(k)}(j) \right]\]</span></p>
+<h3 id="intuition">5.2 Intuition</h3>
+<p>Value iteration is like “simulating” backward induction for an increasingly long horizon: - <span class="math inline">\(V^{(0)}\)</span> = value with 0 stages remaining (= 0) - <span class="math inline">\(V^{(1)}\)</span> = value with 1 stage remaining (= best immediate reward) - <span class="math inline">\(V^{(k)}\)</span> = value with <span class="math inline">\(k\)</span> stages remaining</p>
+<p>As <span class="math inline">\(k \to \infty\)</span>, <span class="math inline">\(V^{(k)}\)</span> converges to the true infinite-horizon value function.</p>
+<h3 id="worked-example-3d-printer-gamma-0.9">5.3 Worked Example: 3D Printer (<span class="math inline">\(\gamma = 0.9\)</span>)</h3>
+<p><strong>Iteration 0:</strong> <span class="math inline">\(V^{(0)} = (0, 0, 0)\)</span></p>
+<p><strong>Iteration 1:</strong> <span class="math display">\[V^{(1)}(O) = \max(100, 50, -100) = 100 \quad (\text{DN})\]</span> <span class="math display">\[V^{(1)}(D) = \max(60, 10, -140) = 60 \quad (\text{DN})\]</span> <span class="math display">\[V^{(1)}(X) = \max(0, -50, -200) = 0 \quad (\text{DN})\]</span></p>
+<p><strong>Iteration 2:</strong> (using <span class="math inline">\(\gamma = 0.9\)</span>) <span class="math display">\[V^{(2)}(O) = \max_a [r(O,a) + 0.9 \sum_j P^a_{Oj} V^{(1)}(j)]\]</span></p>
+<p>DN: <span class="math inline">\(100 + 0.9[0.7(100) + 0.2(60) + 0.1(0)] = 100 + 73.8 = 173.8\)</span> PM: <span class="math inline">\(50 + 0.9[0.9(100) + 0.1(60)] = 50 + 86.4 = 136.4\)</span> MR: <span class="math inline">\(-100 + 0.9[0.95(100) + 0.05(60)] = -100 + 88.2 = -11.8\)</span></p>
+<p><span class="math display">\[V^{(2)}(O) = 173.8 \quad (\text{DN})\]</span></p>
+<p><em>(Continuing iterations converges quickly — see the Colab notebook for the full trace.)</em></p>
+<h3 id="convergence">5.4 Convergence</h3>
+<p>Value iteration converges geometrically with rate <span class="math inline">\(\gamma\)</span>: <span class="math display">\[\|V^{(k)} - V^*\| \leq \frac{\gamma^k}{1 - \gamma} \|V^{(1)} - V^{(0)}\|\]</span></p>
+<p>For <span class="math inline">\(\gamma = 0.9\)</span>, after 50 iterations the error is bounded by <span class="math inline">\(0.9^{50}/(1-0.9) \approx 0.0052\)</span> — very accurate.</p>
+<hr />
+<h2 id="comparing-the-three-methods">6 Comparing the Three Methods</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Exhaustive Enumeration</strong></td>
+<td>Try all policies</td>
+<td>Simple, guaranteed optimal</td>
+<td>Only for tiny problems</td>
+</tr>
+<tr>
+<td><strong>Policy Iteration</strong></td>
+<td>Evaluate → Improve → Repeat</td>
+<td>Few iterations (often 3–5)</td>
+<td>Each iteration solves a linear system</td>
+</tr>
+<tr>
+<td><strong>Value Iteration</strong></td>
+<td>Iterate the Bellman equation</td>
+<td>Simple to implement, no linear systems</td>
+<td>Many iterations for high <span class="math inline">\(\gamma\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>In practice:</strong> - Policy iteration typically converges in very few iterations (often 2–5) - Value iteration may need many iterations but each is cheap - For moderate-size problems, policy iteration is usually faster - For very large problems, value iteration is preferred because it avoids solving linear systems</p>
+<hr />
+<h2 id="the-ride-share-driver-full-solution">7 The Ride-Share Driver: Full Solution</h2>
+<p>Let’s apply all three methods to the ride-share driver MDP.</p>
+<p><strong>Setup (from Session 1):</strong> States <span class="math inline">\(\{Su, N, Q\}\)</span>, Actions <span class="math inline">\(\{S, R\}\)</span> (Stay, Relocate).</p>
+<h3 id="exhaustive-enumeration">7.1 Exhaustive Enumeration</h3>
+<p>With <span class="math inline">\(2^3 = 8\)</span> policies, we compute the average reward for each:</p>
+<p><em>(Full results in the Colab notebook. The optimal policy is: Stay in Surge, Stay in Normal, Relocate from Quiet.)</em></p>
+<h3 id="policy-iteration">7.2 Policy Iteration</h3>
+<p>Start with <span class="math inline">\(\delta^{(0)} = (S, S, S)\)</span> (always stay): 1. Evaluate: compute <span class="math inline">\(g^{(0)}\)</span> and <span class="math inline">\(v(s)\)</span> 2. Improve: check each state — find that Quiet should switch to Relocate 3. New policy: <span class="math inline">\(\delta^{(1)} = (S, S, R)\)</span> 4. Evaluate and improve: no further changes → optimal!</p>
+<p>Converges in <strong>2 iterations</strong>.</p>
+<h3 id="value-iteration-gamma-0.95">7.3 Value Iteration (<span class="math inline">\(\gamma = 0.95\)</span>)</h3>
+<p>Starting from <span class="math inline">\(V^{(0)} = (0, 0, 0)\)</span>, iterate until convergence. Typically 30–50 iterations for this discount factor. Produces the same optimal policy.</p>
+<p><em>(All three methods verified in the Colab notebook.)</em></p>
+<hr />
+<h2 id="summary">8 Summary</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What It Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Infinite horizon</strong></td>
+<td>No known endpoint; system runs indefinitely</td>
+</tr>
+<tr>
+<td><strong>Stationary policy</strong></td>
+<td>Same action rule at every stage</td>
+</tr>
+<tr>
+<td><strong>Discount factor <span class="math inline">\(\gamma\)</span></strong></td>
+<td>Future rewards discounted; ensures convergence</td>
+</tr>
+<tr>
+<td><strong>Average reward <span class="math inline">\(g\)</span></strong></td>
+<td>Long-run expected reward per stage</td>
+</tr>
+<tr>
+<td><strong>Value function <span class="math inline">\(V(s)\)</span></strong></td>
+<td>Total discounted expected reward from state <span class="math inline">\(s\)</span></td>
+</tr>
+<tr>
+<td><strong>Relative value <span class="math inline">\(v(s)\)</span></strong></td>
+<td>How much better/worse than average is state <span class="math inline">\(s\)</span></td>
+</tr>
+<tr>
+<td><strong>Policy iteration</strong></td>
+<td>Evaluate → Improve → converges fast</td>
+</tr>
+<tr>
+<td><strong>Value iteration</strong></td>
+<td>Iterate Bellman equation → converges surely</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-big-picture">The Big Picture</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Session</th>
+<th>What We Learned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session 1</td>
+<td>MDP components, policies, policy evaluation</td>
+</tr>
+<tr>
+<td>Session 2</td>
+<td>Finite horizon → backward induction (DP)</td>
+</tr>
+<tr>
+<td><strong>Session 3</strong></td>
+<td><strong>Infinite horizon → stationary policies, PI, VI</strong></td>
+</tr>
+<tr>
+<td>Session 4 (next)</td>
+<td>LP formulation, connection to Reinforcement Learning</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="practice-problems">Practice Problems</h2>
+<p><strong>Problem 1: Policy Iteration by Hand.</strong> For the 2-state MDP (<span class="math inline">\(G, B\)</span> with actions <span class="math inline">\(a_1, a_2\)</span>):</p>
+<p><span class="math display">\[P^{a_1} = \begin{pmatrix} 0.8 &amp; 0.2 \\ 0.4 &amp; 0.6 \end{pmatrix}, \quad P^{a_2} = \begin{pmatrix} 0.6 &amp; 0.4 \\ 0.7 &amp; 0.3 \end{pmatrix}\]</span></p>
+<p><span class="math inline">\(r(G, a_1) = 10\)</span>, <span class="math inline">\(r(G, a_2) = 6\)</span>, <span class="math inline">\(r(B, a_1) = 2\)</span>, <span class="math inline">\(r(B, a_2) = 5\)</span>.</p>
+<p>Starting from policy <span class="math inline">\(\delta^{(0)} = (a_1, a_1)\)</span>: (a) Perform policy evaluation (solve for <span class="math inline">\(g\)</span> and <span class="math inline">\(v\)</span>, setting <span class="math inline">\(v(B) = 0\)</span>). (b) Perform policy improvement. (c) Continue until convergence. How many iterations?</p>
+<p><strong>Problem 2: Value Iteration.</strong> For the same 2-state MDP with <span class="math inline">\(\gamma = 0.9\)</span>: (a) Perform 5 iterations of value iteration starting from <span class="math inline">\(V^{(0)} = (0, 0)\)</span>. (b) What policy does iteration 5 suggest? (c) Verify convergence in the Colab notebook. How many iterations until <span class="math inline">\(\max_s |V^{(k+1)}(s) - V^{(k)}(s)| &lt; 0.01\)</span>?</p>
+<p><strong>Problem 3: Discount Factor Sensitivity.</strong> Using the 3D printer MDP: (a) Find the optimal policy (value iteration) for <span class="math inline">\(\gamma = 0.5, 0.7, 0.9, 0.95, 0.99\)</span>. (b) At what discount factor does maintenance first appear in the optimal policy? (c) Explain intuitively why a higher <span class="math inline">\(\gamma\)</span> makes maintenance more attractive.</p>
+<p><strong>Problem 4: Average Reward vs. Discounted.</strong> For the ride-share driver MDP: (a) Find the optimal policy under the average-reward criterion using policy iteration. (b) Find the optimal policy under the discounted criterion with <span class="math inline">\(\gamma = 0.9\)</span>. (c) Are they the same? (d) Experiment with <span class="math inline">\(\gamma = 0.5\)</span>. Does the optimal policy change?</p>
+<p><strong>Problem 5: Build Your Own MDP.</strong> Think of a system from your engineering experience (or senior design project). (a) Define the five MDP components. (b) Is the horizon naturally finite or infinite? (c) What performance criterion makes sense? (d) If the state and action spaces are small enough, solve it in the Colab notebook.</p>
+<p><em>All computational verification in the companion Colab notebook.</em></p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Infinite-horizon MDPs: exhaustive enumeration, policy iteration, value iteration and discounting: Hillier &amp; Lieberman, Ch. 19 (Markov Decision Processes); Taha, Ch. 17 (Markovian Decision Process).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Policy iteration is due to Howard (1960); value iteration follows Bellman (1957). A graduate-level treatment is Puterman (1994).</li>
+<li>The notebook uses NumPy (Harris et al., 2020) and Matplotlib (Hunter, 2007).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

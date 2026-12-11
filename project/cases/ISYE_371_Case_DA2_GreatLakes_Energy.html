@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: Renewable Energy Investment at GreatLakes Power Cooperative – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_DA2_GreatLakes_Energy.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_DA2_GreatLakes_Energy.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-renewable-energy-investment-at-greatlakes-power-cooperative">Case Study: Renewable Energy Investment at GreatLakes Power Cooperative</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>GreatLakes Power Cooperative (GLPC) is a rural electric cooperative serving 45,000 member-households across six counties in northern Illinois and southern Wisconsin. With its current coal-fired power plant aging and new federal carbon regulations looming, GLPC’s Board of Directors must decide how to invest in the cooperative’s energy future over the next 20 years.</p>
+<p>Board Chair Patricia Walsh opens the strategic planning session: “We have three major options on the table, and we need to make a decision within the next two months. Each path carries significant uncertainty — about future energy prices, regulatory policy, and technology costs. We owe it to our member-owners to choose wisely.”</p>
+<p>GLPC’s General Manager, James Okonkwo, has assembled the following data with help from engineering consultants and financial advisors.</p>
+<h2 id="the-three-investment-options">The Three Investment Options</h2>
+<h3 id="option-a-solar-farm-battery-storage">Option A: Solar Farm + Battery Storage</h3>
+<p>Build a 50 MW solar installation with 20 MWh battery storage on cooperative-owned farmland.</p>
+<ul>
+<li><strong>Capital cost:</strong> $62 million</li>
+<li><strong>Annual operating cost:</strong> $1.2 million</li>
+<li><strong>Useful life:</strong> 25 years</li>
+<li><strong>Financing:</strong> 70% through USDA Rural Utilities Service loan at 3.5% interest; 30% from reserves</li>
+</ul>
+<h3 id="option-b-natural-gas-combined-cycle-plant">Option B: Natural Gas Combined Cycle Plant</h3>
+<p>Replace the coal plant with a modern, efficient natural gas plant.</p>
+<ul>
+<li><strong>Capital cost:</strong> $45 million</li>
+<li><strong>Annual operating cost:</strong> $8 million (heavily dependent on natural gas prices)</li>
+<li><strong>Useful life:</strong> 30 years</li>
+<li><strong>Financing:</strong> Conventional utility bond at 4.2% interest</li>
+</ul>
+<h3 id="option-c-hybrid-approach">Option C: Hybrid Approach</h3>
+<p>Build a 25 MW solar installation (no battery) combined with a smaller natural gas peaker plant.</p>
+<ul>
+<li><strong>Capital cost:</strong> $52 million</li>
+<li><strong>Annual operating cost:</strong> $5.5 million</li>
+<li><strong>Useful life:</strong> 25 years</li>
+<li><strong>Financing:</strong> Mixed (USDA loan for solar, bonds for gas)</li>
+</ul>
+<p>GLPC also has the option to <strong>delay the decision by 2 years</strong> at a cost of $4 million (to keep the aging coal plant running with required maintenance). After the delay, more information about regulations and gas prices will be available, and the same three options remain.</p>
+<h2 id="uncertain-factors">Uncertain Factors</h2>
+<h3 id="uncertainty-1-federal-carbon-regulation-resolved-in-year-1">Uncertainty 1: Federal Carbon Regulation (resolved in Year 1)</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 31%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Regulation Outcome</th>
+<th style="text-align: left;">Probability</th>
+<th style="text-align: left;">Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Strict carbon tax</strong> ($50/ton)</td>
+<td style="text-align: left;">0.30</td>
+<td style="text-align: left;">Adds $6M/year to Option B operating cost; adds $3M/year to gas portion of Option C</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Moderate regulation</strong> ($25/ton)</td>
+<td style="text-align: left;">0.45</td>
+<td style="text-align: left;">Adds $3M/year to Option B; adds $1.5M/year to Option C</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>No new regulation</strong></td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">No additional cost</td>
+</tr>
+</tbody>
+</table></div>
+<p>Option A (solar) is unaffected by carbon regulation.</p>
+<h3 id="uncertainty-2-natural-gas-prices-affects-annual-operating-costs">Uncertainty 2: Natural Gas Prices (affects annual operating costs)</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 12%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Gas Price Scenario</th>
+<th style="text-align: left;">Probability</th>
+<th style="text-align: left;">Option B Annual Cost Multiplier</th>
+<th style="text-align: left;">Option C Annual Cost Multiplier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>High prices</strong></td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">1.40 (=$11.2M/yr)</td>
+<td style="text-align: left;">1.30 (=$7.15M/yr)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Medium prices</strong></td>
+<td style="text-align: left;">0.50</td>
+<td style="text-align: left;">1.00 (=$8.0M/yr)</td>
+<td style="text-align: left;">1.00 (=$5.5M/yr)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Low prices</strong></td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.70 (=$5.6M/yr)</td>
+<td style="text-align: left;">0.80 (=$4.4M/yr)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Option A (solar) operating costs are not affected by gas prices.</p>
+<h3 id="uncertainty-3-solar-technology-cost-reduction-relevant-if-delaying">Uncertainty 3: Solar Technology Cost Reduction (relevant if delaying)</h3>
+<p>If GLPC delays 2 years, solar costs may decrease:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 12%" />
+<col style="width: 34%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Solar Cost Trend</th>
+<th style="text-align: left;">Probability</th>
+<th style="text-align: left;">Effect on Option A Capital Cost</th>
+<th style="text-align: left;">Effect on Option C Capital Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Rapid decline</strong></td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">Reduces by 20% (to $49.6M)</td>
+<td style="text-align: left;">Reduces by 10% (to $46.8M)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Moderate decline</strong></td>
+<td style="text-align: left;">0.45</td>
+<td style="text-align: left;">Reduces by 10% (to $55.8M)</td>
+<td style="text-align: left;">Reduces by 5% (to $49.4M)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>No change</strong></td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">Stays at $62M</td>
+<td style="text-align: left;">Stays at $52M</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="financial-evaluation">Financial Evaluation</h2>
+<p>All options should be evaluated using a <strong>20-year Net Present Value (NPV)</strong> analysis with a discount rate of <strong>5%</strong>. Revenue is assumed to be the same across all options (GLPC will meet the same demand regardless). Therefore, the decision should minimize total NPV of costs (capital + operating + carbon costs).</p>
+<p>For simplicity, assume: - All capital costs are incurred at Year 0 (or Year 2 if delayed) - Annual operating costs (including carbon costs and gas price effects) are constant over the evaluation period - The present value of an annuity of $1/year for 20 years at 5% is approximately <strong>$12.46</strong></p>
+<hr />
+<h2 id="questions">Questions</h2>
+<p><strong>(a)</strong> For each of the three options (A, B, C), compute the <strong>total 20-year NPV of costs</strong> under each combination of carbon regulation and gas price scenario (that’s 3 × 3 = 9 scenarios for Options B and C, and 3 scenarios for Option A since it’s not affected by gas prices). Present your results in a clearly organized payoff table. Which option has the lowest cost under the most likely scenario (moderate regulation, medium gas prices)?</p>
+<p><strong>(b)</strong> Construct a <strong>decision tree</strong> for the “decide now” problem (ignoring the delay option for now). The tree should include: - Decision node: Choose Option A, B, or C - Chance node: Carbon regulation outcome - Chance node: Gas price scenario</p>
+<p>Assume carbon regulation and gas prices are independent. Using the rollback method, compute the expected NPV of costs for each option. Which option minimizes expected cost?</p>
+<p><strong>(c)</strong> Apply the following <strong>decision criteria</strong> to the payoff table from part (a): 1. <strong>Maximin criterion</strong> (minimize the maximum possible cost) 2. <strong>Minimax regret criterion</strong> (minimize the maximum regret) 3. <strong>Hurwicz criterion</strong> with optimism parameter <span class="math inline">\(\alpha = 0.4\)</span></p>
+<p>Do all criteria agree on the best option? Discuss which criterion is most appropriate for a rural electric cooperative and why.</p>
+<p><strong>(d)</strong> Compute the <strong>Expected Value of Perfect Information (EVPI)</strong> for: 1. Carbon regulation outcome 2. Natural gas price scenario 3. Both carbon regulation and gas prices simultaneously</p>
+<p>Interpret each EVPI in practical terms. How much should GLPC be willing to pay for a perfect crystal ball about future regulations? About gas prices?</p>
+<p><strong>(e)</strong> Now incorporate the <strong>delay option</strong> into the decision tree. If GLPC delays 2 years: - They incur the $4M delay cost immediately - After 2 years, they observe the carbon regulation outcome (it is resolved with certainty) - They also observe the solar cost trend - Gas prices remain uncertain at the time of the delayed decision - The delayed project then runs for 18 years (not 20) from the time of construction</p>
+<p>Extend the decision tree to include the delay branch. Solve using rollback. Is delaying the decision worth the $4M cost? Under what conditions is delay optimal?</p>
+<p><strong>(f)</strong> James Okonkwo can commission a <strong>regulatory forecast study</strong> from a Washington consulting firm for $500,000. The study will predict the carbon regulation outcome as “Strict likely,” “Moderate likely,” or “No regulation likely.” The study’s reliability is:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Study says “Strict likely”</th>
+<th style="text-align: left;">Study says “Moderate likely”</th>
+<th style="text-align: left;">Study says “No regulation likely”</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Actual: Strict</strong></td>
+<td style="text-align: left;">0.70</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">0.10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Actual: Moderate</strong></td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">0.65</td>
+<td style="text-align: left;">0.20</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Actual: None</strong></td>
+<td style="text-align: left;">0.05</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.70</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compute the EVSI (Expected Value of Sample Information) for this study. Should GLPC commission the study? Compute posterior probabilities of each regulation outcome given each possible study result.</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) presenting your analysis and a clear strategic recommendation for the GLPC Board.</li>
+<li>A Google Colab notebook with all computational work, clearly organized.</li>
+<li>A one-page executive summary suitable for presentation to the cooperative’s member-owners.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

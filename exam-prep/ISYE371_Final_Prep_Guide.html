@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Final prep guide – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../index.html">Home</a></li><li><a href="../weeks.html">Weeks</a></li><li><a href="../homework.html">Homework</a></li><li><a href="../resources.html" aria-current="page">Resources</a></li><li><a href="../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../resources.html">← Resources</a><span class="dl"><a class="pill" href="ISYE371_Final_Prep_Guide.pdf" download>PDF</a> <a class="pill" href="ISYE371_Final_Prep_Guide.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="final-exam-preparation-guide-spring-2026">Final Exam Preparation Guide — Spring 2026</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong></p>
+<p><em>This guide was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<blockquote>
+<p><strong>Public edition.</strong> The Spring 2026 practice exams, exams and their keys are not part of this public edition. For practice, use the homework sets and the practice problems at the end of each lecture note.</p>
+</blockquote>
+<hr />
+<p><strong>Exam Format:</strong> 110 min, computer lab, open everything (notes, internet, AI). Two problems, designed for ~90 minutes of working time.</p>
+<hr />
+<h2 id="topic-coverage">Topic Coverage</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: center;">Weight</th>
+<th style="text-align: left;">What to Expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Markov Decision Processes (MDPs)</td>
+<td style="text-align: center;">~50%</td>
+<td style="text-align: left;">One full problem</td>
+</tr>
+<tr>
+<td style="text-align: left;">Queuing Systems</td>
+<td style="text-align: center;">~50%</td>
+<td style="text-align: left;">One full problem</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="markov-decision-processes-mdps">1. Markov Decision Processes (MDPs)</h2>
+<h3 id="what-you-must-know">1.1 What You Must Know</h3>
+<ul>
+<li><strong>Five MDP components</strong>: States <span class="math inline">\(S\)</span>, Actions <span class="math inline">\(A\)</span>, Transition probabilities <span class="math inline">\(p_{ij}(a)\)</span>, Rewards <span class="math inline">\(r(s,a)\)</span>, Decision horizon</li>
+<li><strong>Policy</strong>: A rule <span class="math inline">\(\delta: S \to A\)</span> mapping each state to an action. A stationary policy uses the same rule at every stage.</li>
+<li><strong>Policy evaluation</strong>: Given a stationary policy <span class="math inline">\(\delta\)</span>, the induced Markov chain has transition matrix <span class="math inline">\(P^\delta\)</span> where row <span class="math inline">\(i\)</span> is taken from <span class="math inline">\(P^{\delta(i)}\)</span>. The steady-state distribution <span class="math inline">\(\pi\)</span> and average reward <span class="math inline">\(g = \sum_s \pi(s) \cdot r(s, \delta(s))\)</span> characterize long-run performance.</li>
+<li><strong>Number of stationary policies</strong>: <span class="math inline">\(|A|^{|S|}\)</span> (e.g., 3 actions, 3 states → <span class="math inline">\(3^3 = 27\)</span> policies)</li>
+</ul>
+<h3 id="solution-methods">1.2 Solution Methods</h3>
+<p><strong>Exhaustive Enumeration (small problems):</strong> - Evaluate every stationary policy → pick the one with highest <span class="math inline">\(g\)</span> - Only feasible when <span class="math inline">\(|A|^{|S|}\)</span> is small</p>
+<p><strong>Finite-Horizon (Backward Induction):</strong> <span class="math display">\[V_t(s) = \max_a \left[ r(s,a) + \sum_j p_{sj}(a) \cdot V_{t+1}(j) \right]\]</span> - Solve from the last stage backward - Terminal stage: <span class="math inline">\(V_N(s) = \max_a\, r(s,a)\)</span> (immediate reward only) - <strong>Key insight</strong>: The optimal policy can change across stages (time-varying). Near the end, short-term actions dominate; early on, long-term investments pay off.</p>
+<p><strong>Infinite-Horizon:</strong> - Stationary optimal policy exists (one rule for all time) - <strong>Policy iteration</strong>: Evaluate → Improve → repeat until stable - <strong>Value iteration</strong> (with discount <span class="math inline">\(\gamma &lt; 1\)</span>): Iterate the Bellman equation until convergence</p>
+<h3 id="key-concepts-to-interpret">1.3 Key Concepts to Interpret</h3>
+<ul>
+<li><strong>Why does the optimal action differ between finite and infinite horizon?</strong> The horizon effect — near the end, there’s no future to invest in, so maintenance/improvement actions lose value.</li>
+<li><strong>Why does a policy that looks expensive per-stage sometimes win?</strong> Because it shifts the steady-state distribution toward high-revenue states. Evaluate total <span class="math inline">\(g\)</span>, not per-state costs.</li>
+<li><strong>When does “Do Nothing” dominate?</strong> When maintenance costs are too high relative to the transition improvement they buy, OR when the horizon is too short.</li>
+<li><strong>How do you read a steady-state distribution?</strong> <span class="math inline">\(\pi(s)\)</span> is the long-run fraction of time spent in state <span class="math inline">\(s\)</span>. A good policy pushes <span class="math inline">\(\pi\)</span> toward high-reward states.</li>
+</ul>
+<h3 id="exam-strategy-for-mdp">1.4 Exam Strategy for MDP</h3>
+<ul>
+<li><strong>Read the scenario first.</strong> Identify states, actions, and what makes this a decision problem (not just a Markov chain).</li>
+<li><strong>Set up the reward table and transition matrices</strong> before computing anything.</li>
+<li><strong>Use Python for policy evaluation</strong> — solving <span class="math inline">\(\pi P = \pi\)</span> by hand for a <span class="math inline">\(3 \times 3\)</span> matrix is error-prone and slow. Pre-load your notebook with the steady-state solver from class.</li>
+<li><strong>Interpretation questions carry significant weight.</strong> Don’t skip them. Phrases like “explain to a non-technical manager” or “why does this make sense” are where strong students separate themselves.</li>
+</ul>
+<hr />
+<h2 id="queuing-systems">2. Queuing Systems</h2>
+<h3 id="what-you-must-know-1">2.1 What You Must Know</h3>
+<p><strong>Core metrics and their meaning:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 26%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\lambda\)</span></td>
+<td>Arrival rate</td>
+<td>Average customers per unit time</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\mu\)</span></td>
+<td>Service rate</td>
+<td>Average customers served per unit time (per server)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\rho\)</span></td>
+<td>Utilization</td>
+<td>Fraction of server capacity used</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L\)</span></td>
+<td>Expected number in system</td>
+<td>Queue + being served</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L_q\)</span></td>
+<td>Expected number in queue</td>
+<td>Waiting only</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W\)</span></td>
+<td>Expected time in system</td>
+<td>Waiting + service</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W_q\)</span></td>
+<td>Expected waiting time</td>
+<td>Queue time only</td>
+</tr>
+<tr>
+<td><span class="math inline">\(P_0\)</span></td>
+<td>Prob system empty</td>
+<td>Server(s) idle</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Little’s Law</strong> (the most powerful relationship): <span class="math display">\[L = \lambda W, \qquad L_q = \lambda W_q\]</span></p>
+<p>This is <strong>universal</strong> — works for any queuing system, any distribution, any discipline.</p>
+<h3 id="model-specific-formulas">2.2 Model-Specific Formulas</h3>
+<p><strong>M/M/1</strong> (<span class="math inline">\(\rho = \lambda/\mu &lt; 1\)</span>):</p>
+<p><span class="math display">\[P_n = (1-\rho)\rho^n, \quad L = \frac{\rho}{1-\rho}, \quad W = \frac{1}{\mu - \lambda}, \quad L_q = \frac{\rho^2}{1-\rho}, \quad W_q = \frac{\rho}{\mu - \lambda}\]</span></p>
+<p><strong>M/M/s</strong> (<span class="math inline">\(\rho = \lambda/(s\mu) &lt; 1\)</span>, offered load <span class="math inline">\(a = \lambda/\mu\)</span>):</p>
+<p><span class="math display">\[P_0 = \left[\sum_{n=0}^{s-1} \frac{a^n}{n!} + \frac{a^s}{s!(1-\rho)}\right]^{-1}\]</span></p>
+<p>Erlang C (probability of waiting): <span class="math inline">\(C(s, a) = \frac{a^s}{s!(1-\rho)} \cdot P_0\)</span></p>
+<p><span class="math display">\[L_q = C(s,a) \cdot \frac{\rho}{1-\rho}, \quad W_q = \frac{L_q}{\lambda}, \quad W = W_q + \frac{1}{\mu}, \quad L = \lambda W\]</span></p>
+<p>Conditional wait: <span class="math inline">\(P(W_q &gt; t) = C(s,a) \cdot e^{-s\mu(1-\rho)t}\)</span></p>
+<p><strong>M/M/1/K</strong> (finite capacity <span class="math inline">\(K\)</span>, <span class="math inline">\(\rho = \lambda/\mu\)</span>, and <span class="math inline">\(\rho \neq 1\)</span>):</p>
+<p><span class="math display">\[P_n = \frac{(1-\rho)\rho^n}{1 - \rho^{K+1}}, \quad n = 0, 1, \ldots, K\]</span></p>
+<p>Blocking probability: <span class="math inline">\(P_K\)</span>. Effective arrival rate: <span class="math inline">\(\lambda_{\text{eff}} = \lambda(1 - P_K)\)</span>.</p>
+<p>Always stable (even if <span class="math inline">\(\rho \geq 1\)</span>) because the finite buffer rejects excess arrivals.</p>
+<h3 id="key-concepts-to-interpret-1">2.3 Key Concepts to Interpret</h3>
+<ul>
+<li><strong>Stability condition</strong>: <span class="math inline">\(\rho &lt; 1\)</span> for M/M/1 and M/M/s. If <span class="math inline">\(\rho \geq 1\)</span>, the queue grows without bound.</li>
+<li><strong>The congestion cliff</strong>: As <span class="math inline">\(\rho \to 1\)</span>, metrics explode nonlinearly. Going from <span class="math inline">\(\rho = 0.8\)</span> to <span class="math inline">\(\rho = 0.9\)</span> is much worse than <span class="math inline">\(0.5\)</span> to <span class="math inline">\(0.6\)</span>.</li>
+<li><strong>Pooling effect</strong>: One M/M/<span class="math inline">\(s\)</span> queue outperforms <span class="math inline">\(s\)</span> independent M/M/1 queues (same total capacity) because idle servers can absorb temporary surges.</li>
+<li><strong>Finite capacity trade-off</strong>: M/M/1/K never blows up, but you <strong>lose</strong> customers. Design question: how big should <span class="math inline">\(K\)</span> be to keep blocking below a target?</li>
+<li><strong>Cost trade-off</strong>: <span class="math inline">\(TC = c_s \cdot s + c_w \cdot L\)</span>. More servers reduce waiting cost but increase server cost. Find the minimum.</li>
+</ul>
+<h3 id="common-mistakes">2.4 Common Mistakes</h3>
+<ul>
+<li>Using <span class="math inline">\(\rho = \lambda/\mu\)</span> for M/M/s (correct: <span class="math inline">\(\rho = \lambda/(s\mu)\)</span>)</li>
+<li>Forgetting to check stability before computing metrics</li>
+<li>In M/M/1/K, using <span class="math inline">\(\lambda\)</span> instead of <span class="math inline">\(\lambda_{\text{eff}}\)</span> in Little’s Law</li>
+<li>Confusing <span class="math inline">\(L\)</span> (in system) with <span class="math inline">\(L_q\)</span> (in queue only)</li>
+</ul>
+<h3 id="exam-strategy-for-queuing">2.5 Exam Strategy for Queuing</h3>
+<ul>
+<li><strong>Start by identifying the model type</strong> from the scenario description: How many servers? Is capacity finite? This determines which formulas to use.</li>
+<li><strong>Check stability immediately</strong> — compute <span class="math inline">\(\rho\)</span> and confirm <span class="math inline">\(\rho &lt; 1\)</span> (or note instability if <span class="math inline">\(\rho \geq 1\)</span>).</li>
+<li><strong>Use Python for M/M/s computations</strong> — the Erlang C formula involves factorials that are tedious by hand. Pre-load <code>mms_metrics()</code> from the class notebooks.</li>
+<li><strong>Little’s Law is your best friend</strong> — once you have any one of <span class="math inline">\(\{L, L_q, W, W_q\}\)</span>, you can derive the others.</li>
+<li><strong>Interpretation and design questions are high-value.</strong> “Should the manager add a 4th server?” requires cost analysis, not just metric computation.</li>
+</ul>
+<hr />
+<h2 id="general-exam-tips">3. General Exam Tips</h2>
+<ul>
+<li><strong>Have Python ready.</strong> Before the exam starts, open a Colab notebook with NumPy, SciPy, and the reusable functions from class (steady-state solver, <code>mm1_metrics()</code>, <code>mms_metrics()</code>, <code>mm1k_metrics()</code>, backward induction code).</li>
+<li><strong>Read the full problem before computing.</strong> Identify what’s conceptual vs. computational. Budget your time: ~45 min per problem.</li>
+<li><strong>Show your setup, not just your answer.</strong> Defining the reward table, identifying Kendall’s notation, writing the Bellman equation — these demonstrate understanding even if a calculation goes wrong.</li>
+<li><strong>AI is a tool, not a substitute.</strong> Use it to check calculations, debug code, or verify formulas. But you must interpret results in your own words and justify decisions in context.</li>
+</ul>
+<hr />
+<h2 id="practice-checklist">4. Practice Checklist</h2>
+<p>Before the exam, make sure you can:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Formulate an MDP from a word problem (identify all 5 components)</label></li>
+<li><label><input type="checkbox" />Evaluate a given policy: build induced chain → find steady state → compute <span class="math inline">\(g\)</span></label></li>
+<li><label><input type="checkbox" />Perform backward induction for a finite-horizon MDP (at least 3 stages)</label></li>
+<li><label><input type="checkbox" />Explain why the optimal policy can differ between finite and infinite horizons</label></li>
+<li><label><input type="checkbox" />Classify a queuing scenario using Kendall’s notation</label></li>
+<li><label><input type="checkbox" />Compute M/M/1 metrics from <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span></label></li>
+<li><label><input type="checkbox" />Compute M/M/s metrics (including Erlang C) using Python</label></li>
+<li><label><input type="checkbox" />Compute M/M/1/K metrics (blocking probability, effective arrival rate)</label></li>
+<li><label><input type="checkbox" />Perform cost optimization to find the optimal number of servers</label></li>
+<li><label><input type="checkbox" />Use Little’s Law to derive metrics from partial information</label></li>
+<li><label><input type="checkbox" />Interpret results for a non-technical audience</label></li>
+</ul>
+<p><em>Good luck!</em></p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

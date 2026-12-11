@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 10–11: Markov decision processes – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_MDP_Session1_Introduction_v2.pdf" download>PDF</a> <a class="pill" href="ISYE371_MDP_Session1_Introduction_v2.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="mdp-session-1-introduction-to-markov-decision-processes">MDP Session 1: Introduction to Markov Decision Processes</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="where-weve-been-where-were-going">Where We’ve Been, Where We’re Going</h3>
+<p>In the first half of this course, we studied two frameworks:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>What It Does</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision Analysis</td>
+<td>Choose the best action under uncertainty</td>
+<td>One-shot decisions — no evolving system</td>
+</tr>
+<tr>
+<td>Markov Chains</td>
+<td>Model how a system evolves over time</td>
+<td>No decisions — we just watch the chain</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The gap:</strong> What if we have a system that evolves over time <em>and</em> we can make decisions at each step to influence its behavior?</p>
+<blockquote>
+<p><strong>Example:</strong> Your 3D printer transitions between Optimal, Degraded, and Down states (Markov chain). But now you can <em>choose</em> at each step whether to do preventive maintenance, perform a major repair, or just keep printing. Your choice affects both the immediate cost and the future state of the printer. <em>How should you decide?</em></p>
+</blockquote>
+<p>This is a <strong>Markov Decision Process (MDP)</strong> — the natural marriage of Markov chains and decision analysis.</p>
+<hr />
+<h2 id="from-markov-chains-to-mdps-the-3d-printer-revisited">1 From Markov Chains to MDPs: The 3D Printer Revisited</h2>
+<h3 id="the-markov-chain-version-what-we-had-before">1.1 The Markov Chain Version (What We Had Before)</h3>
+<p>Recall from Sessions 1–3: our 3D printer has states <span class="math inline">\(S = \{\text{Optimal (O), Degraded (D), Down (X)}\}\)</span> and a fixed transition matrix:</p>
+<p><span class="math display">\[
+P = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}
+\]</span></p>
+<p>We computed steady-state probabilities, long-run costs, and so on. But there was an implicit assumption: <strong>we never intervene.</strong> The printer just transitions on its own, and we passively observe.</p>
+<h3 id="adding-decisions-the-mdp-version">1.2 Adding Decisions: The MDP Version</h3>
+<p>Now suppose the print farm manager can choose one of three <strong>actions</strong> after observing the printer’s state:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Do Nothing (DN)</strong></td>
+<td>Continue printing; no maintenance</td>
+<td>$0</td>
+</tr>
+<tr>
+<td><strong>Preventive Maintenance (PM)</strong></td>
+<td>Clean nozzle, recalibrate, tighten belts</td>
+<td>$50</td>
+</tr>
+<tr>
+<td><strong>Major Repair (MR)</strong></td>
+<td>Replace hot-end, full rebuild</td>
+<td>$200</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each action leads to a <strong>different</strong> set of transition probabilities:</p>
+<p><strong>Action: Do Nothing (DN)</strong></p>
+<p><span class="math display">\[
+P^{DN} = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}
+\]</span></p>
+<p><em>(This is the original Markov chain — no intervention.)</em></p>
+<p><strong>Action: Preventive Maintenance (PM)</strong></p>
+<p><span class="math display">\[
+P^{PM} = \begin{pmatrix} 0.9 &amp; 0.1 &amp; 0.0 \\ 0.6 &amp; 0.3 &amp; 0.1 \\ 0.4 &amp; 0.4 &amp; 0.2 \end{pmatrix}
+\]</span></p>
+<p><em>(PM improves the odds of staying in or returning to Optimal.)</em></p>
+<p><strong>Action: Major Repair (MR)</strong></p>
+<p><span class="math display">\[
+P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05 \\ 0.70 &amp; 0.20 &amp; 0.10 \end{pmatrix}
+\]</span></p>
+<p><em>(MR is expensive but dramatically improves transition probabilities.)</em></p>
+<p>Additionally, each state has a <strong>revenue</strong> that depends on print quality:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Revenue per Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal (O)</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Degraded (D)</td>
+<td>$60</td>
+</tr>
+<tr>
+<td>Down (X)</td>
+<td>$0 (no production)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>The decision-making question:</strong> At each time step, the manager observes the printer’s current state and must choose an action. The action affects both the immediate cost <em>and</em> the probability distribution over future states. <strong>What action should the manager choose in each state to maximize long-run net profit?</strong></p>
+</blockquote>
+<h3 id="why-this-is-harder-than-what-weve-seen">1.3 Why This Is Harder Than What We’ve Seen</h3>
+<p>This question combines challenges from both previous topics:</p>
+<ul>
+<li><strong>Unlike Decision Analysis:</strong> The problem doesn’t end after one decision. Today’s action affects tomorrow’s state, which affects the next decision, and so on — there’s a <em>chain of consequences</em>.</li>
+<li><strong>Unlike Markov Chains:</strong> The transition probabilities aren’t fixed. They depend on which action we choose, so we need to think about <em>strategy</em> — a rule that tells us what to do in every possible state.</li>
+</ul>
+<blockquote>
+<p><strong>💡 Key Insight:</strong> In an MDP, we’re not just modeling randomness — we’re <em>optimizing within</em> the randomness. The chain still evolves stochastically, but we steer it toward desirable states through our decisions.</p>
+</blockquote>
+<hr />
+<h2 id="formal-definition-the-five-components-of-an-mdp">2 Formal Definition: The Five Components of an MDP</h2>
+<p>Let’s formalize what we just saw. Every MDP has five components:</p>
+<h3 id="states-s">2.1 States (<span class="math inline">\(S\)</span>)</h3>
+<p>The set of all possible conditions the system can be in. Same as in a Markov chain.</p>
+<p><span class="math display">\[S = \{s_1, s_2, \ldots, s_M\}\]</span></p>
+<p><em>3D Printer:</em> <span class="math inline">\(S = \{O, D, X\}\)</span>, so <span class="math inline">\(M = 3\)</span>.</p>
+<h3 id="actions-a">2.2 Actions (<span class="math inline">\(A\)</span>)</h3>
+<p>The set of decisions available. In general, the available actions may depend on the current state — we write <span class="math inline">\(A(s)\)</span> for the actions available in state <span class="math inline">\(s\)</span>.</p>
+<p><em>3D Printer:</em> <span class="math inline">\(A = \{\text{DN, PM, MR}\}\)</span> in every state.</p>
+<h3 id="transition-probabilities-p_ija">2.3 Transition Probabilities (<span class="math inline">\(p_{ij}(a)\)</span>)</h3>
+<p>For each action <span class="math inline">\(a\)</span>, the probability of moving from state <span class="math inline">\(i\)</span> to state <span class="math inline">\(j\)</span>:</p>
+<p><span class="math display">\[p_{ij}(a) = P(X_{n+1} = j \mid X_n = i, \text{action } a)\]</span></p>
+<p>This is the <strong>controlled</strong> version of the Markov property — the next state depends on the current state <em>and</em> the action chosen, but not on the history.</p>
+<p><em>3D Printer:</em> We specified <span class="math inline">\(P^{DN}\)</span>, <span class="math inline">\(P^{PM}\)</span>, <span class="math inline">\(P^{MR}\)</span> above — three separate transition matrices, one per action.</p>
+<h3 id="rewards-or-costs-rs-a">2.4 Rewards (or Costs) (<span class="math inline">\(r(s, a)\)</span>)</h3>
+<p>The immediate payoff received when taking action <span class="math inline">\(a\)</span> in state <span class="math inline">\(s\)</span>. This can represent profit, cost, utility, or any performance measure.</p>
+<p><em>3D Printer:</em> Net reward = revenue <span class="math inline">\(-\)</span> action cost:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>DN</th>
+<th>PM</th>
+<th>MR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O</td>
+<td><span class="math inline">\(100 - 0 = \$100\)</span></td>
+<td><span class="math inline">\(100 - 50 = \$50\)</span></td>
+<td><span class="math inline">\(100 - 200 = -\$100\)</span></td>
+</tr>
+<tr>
+<td>D</td>
+<td><span class="math inline">\(60 - 0 = \$60\)</span></td>
+<td><span class="math inline">\(60 - 50 = \$10\)</span></td>
+<td><span class="math inline">\(60 - 200 = -\$140\)</span></td>
+</tr>
+<tr>
+<td>X</td>
+<td><span class="math inline">\(0 - 0 = \$0\)</span></td>
+<td><span class="math inline">\(0 - 50 = -\$50\)</span></td>
+<td><span class="math inline">\(0 - 200 = -\$200\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="decision-epochs">2.5 Decision Epochs</h3>
+<p>The time points at which decisions are made: <span class="math inline">\(t = 0, 1, 2, \ldots\)</span></p>
+<p>If there’s a known endpoint (e.g., “plan for the next 5 jobs”), we have a <strong>finite-horizon</strong> MDP. If the process continues indefinitely, we have an <strong>infinite-horizon</strong> MDP.</p>
+<h3 id="putting-it-all-together">2.6 Putting It All Together</h3>
+<blockquote>
+<p><strong>Definition (Markov Decision Process).</strong> An MDP is a tuple <span class="math inline">\((S, A, P, R, T)\)</span> where: - <span class="math inline">\(S\)</span> = finite state space - <span class="math inline">\(A\)</span> = finite action space (possibly state-dependent) - <span class="math inline">\(P = \{p_{ij}(a)\}\)</span> = transition probabilities indexed by action - <span class="math inline">\(R = \{r(s, a)\}\)</span> = immediate rewards indexed by state and action - <span class="math inline">\(T\)</span> = planning horizon (finite <span class="math inline">\(N\)</span> or infinite)</p>
+</blockquote>
+<hr />
+<h2 id="a-second-example-the-ride-share-drivers-strategy">3 A Second Example: The Ride-Share Driver’s Strategy</h2>
+<h3 id="setup">3.1 Setup</h3>
+<p>Recall the ride-share driver from our Markov chain sessions with demand states <span class="math inline">\(S = \{\text{Surge (Su), Normal (N), Quiet (Q)}\}\)</span>.</p>
+<p>Previously, the transition probabilities were fixed. Now suppose the driver can make a strategic <strong>decision</strong> after each trip:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stay (S)</strong></td>
+<td>Remain in the current zone</td>
+</tr>
+<tr>
+<td><strong>Relocate (R)</strong></td>
+<td>Drive to a different zone (costs time and fuel)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Transition probabilities under Stay:</strong></p>
+<p><span class="math display">\[
+P^{S} = \begin{pmatrix} 0.5 &amp; 0.3 &amp; 0.2 \\ 0.2 &amp; 0.5 &amp; 0.3 \\ 0.1 &amp; 0.4 &amp; 0.5 \end{pmatrix}
+\]</span></p>
+<p><em>(Same as the original Markov chain — no intervention.)</em></p>
+<p><strong>Transition probabilities under Relocate:</strong></p>
+<p><span class="math display">\[
+P^{R} = \begin{pmatrix} 0.4 &amp; 0.4 &amp; 0.2 \\ 0.5 &amp; 0.3 &amp; 0.2 \\ 0.4 &amp; 0.4 &amp; 0.2 \end{pmatrix}
+\]</span></p>
+<p><em>(Relocating improves chances of reaching Surge or Normal, especially from Quiet.)</em></p>
+<p><strong>Rewards:</strong> Earnings per trip minus relocation cost.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Stay</th>
+<th>Relocate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Surge</td>
+<td>$25</td>
+<td>$25 − $8 = $17</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>$15</td>
+<td>$15 − $8 = $7</td>
+</tr>
+<tr>
+<td>Quiet</td>
+<td>$8</td>
+<td>$8 − $8 = $0</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Decision question:</strong> Should the driver relocate when in a Quiet zone? What about Normal? Is relocating from Surge ever worthwhile?</p>
+</blockquote>
+<h3 id="intuition-check">3.2 Intuition Check</h3>
+<p>Before we formalize anything, let’s reason:</p>
+<ul>
+<li><strong>Surge → Stay</strong> seems obvious: high earnings, already in a good zone.</li>
+<li><strong>Quiet → Relocate</strong> seems tempting: earnings are low, and relocating dramatically improves the chance of Surge (from 10% to 40%).</li>
+<li><strong>Normal → ???</strong> This is the interesting case. The driver earns $15 staying versus $7 relocating, but relocating boosts the Surge probability from 20% to 50%.</li>
+</ul>
+<p>The right answer depends on the <em>future</em> consequences — not just the immediate payoff. This is why MDPs require more sophisticated solution methods.</p>
+<hr />
+<h2 id="a-third-example-it-help-desk-staffing-a-queueing-mdp">4 A Third Example: IT Help Desk Staffing (A Queueing MDP)</h2>
+<h3 id="the-scenario">4.1 The Scenario</h3>
+<p>NIU’s IT help desk serves students and faculty who submit support tickets. At the end of each hour, the help desk manager checks the ticket queue and decides how many agents to assign for the next hour. This is a <strong>queueing system</strong> — requests arrive randomly, agents serve them, and the queue length fluctuates. The twist: the manager can <em>control</em> the service capacity by adjusting staffing.</p>
+<blockquote>
+<p><strong>💡 Preview:</strong> Queueing systems are a major topic later in this course. Here we’ll see that a queue with controllable staffing is naturally an MDP — the concepts you’re learning now will give you a powerful lens for analyzing queues.</p>
+</blockquote>
+<h3 id="mdp-formulation">4.2 MDP Formulation</h3>
+<p><strong>States:</strong> Number of tickets in the queue at decision time: <span class="math inline">\(S = \{0, 1, 2, 3^+\}\)</span></p>
+<p>(We cap the state at <span class="math inline">\(3^+\)</span> = “3 or more” to keep the model small. Real queueing MDPs can have much larger state spaces.)</p>
+<p><strong>Actions:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+<th>Staffing Cost per Hour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 Agent</strong></td>
+<td>Single agent handles tickets</td>
+<td>$15</td>
+</tr>
+<tr>
+<td><strong>2 Agents</strong></td>
+<td>Two agents work in parallel</td>
+<td>$30</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Random arrivals and service:</strong> During each hour, independently: - A new ticket arrives with probability <span class="math inline">\(\lambda = 0.6\)</span> - If the queue is nonempty, a ticket is resolved with probability <span class="math inline">\(\mu(a)\)</span>, where <span class="math inline">\(\mu(\text{1 Agent}) = 0.5\)</span> and <span class="math inline">\(\mu(\text{2 Agents}) = 0.8\)</span></p>
+<p><strong>Transition probabilities under 1 Agent</strong> (<span class="math inline">\(\mu = 0.5\)</span>):</p>
+<p>For state <span class="math inline">\(0\)</span>: only an arrival can occur (nothing to serve).</p>
+<p>For states <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>: arrivals and service happen independently, so: - Queue grows by 1: arrival but no service → probability <span class="math inline">\(\lambda(1 - \mu) = 0.6 \times 0.5 = 0.30\)</span> - Queue stays the same: both happen or neither → probability <span class="math inline">\(\lambda\mu + (1-\lambda)(1-\mu) = 0.30 + 0.20 = 0.50\)</span> - Queue shrinks by 1: service but no arrival → probability <span class="math inline">\((1-\lambda)\mu = 0.4 \times 0.5 = 0.20\)</span></p>
+<p><span class="math display">\[
+P^{1\text{Ag}} = \begin{pmatrix} 0.4 &amp; 0.6 &amp; 0 &amp; 0 \\ 0.2 &amp; 0.5 &amp; 0.3 &amp; 0 \\ 0 &amp; 0.2 &amp; 0.5 &amp; 0.3 \\ 0 &amp; 0 &amp; 0.2 &amp; 0.8 \end{pmatrix}
+\]</span></p>
+<p>Notice state <span class="math inline">\(3^+\)</span> is “sticky” — with 1 agent, there’s an 80% chance of staying at <span class="math inline">\(3^+\)</span>. The queue is building up faster than the agent can clear it.</p>
+<p><strong>Transition probabilities under 2 Agents</strong> (<span class="math inline">\(\mu = 0.8\)</span>):</p>
+<p><span class="math display">\[
+P^{2\text{Ag}} = \begin{pmatrix} 0.4 &amp; 0.6 &amp; 0 &amp; 0 \\ 0.32 &amp; 0.56 &amp; 0.12 &amp; 0 \\ 0 &amp; 0.32 &amp; 0.56 &amp; 0.12 \\ 0 &amp; 0 &amp; 0.32 &amp; 0.68 \end{pmatrix}
+\]</span></p>
+<p>With 2 agents, the <span class="math inline">\(3^+\)</span> sticky probability drops from 0.80 to 0.68 — much better at draining the queue.</p>
+<p><strong>Rewards (negative costs):</strong> Each waiting customer costs $20/hour in user dissatisfaction, lost productivity, and SLA penalties.</p>
+<p><span class="math display">\[r(s, a) = -\big[\underbrace{20 \cdot s}_{\text{waiting cost}} + \underbrace{\text{staffing cost}(a)}_{\$15 \text{ or } \$30}\big]\]</span></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Queue Length</th>
+<th>1 Agent</th>
+<th>2 Agents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><span class="math inline">\(-15\)</span></td>
+<td><span class="math inline">\(-30\)</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td><span class="math inline">\(-35\)</span></td>
+<td><span class="math inline">\(-50\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math inline">\(-55\)</span></td>
+<td><span class="math inline">\(-70\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(3^+\)</span></td>
+<td><span class="math inline">\(-75\)</span></td>
+<td><span class="math inline">\(-90\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>In every individual state, 1 Agent has a less negative (better) immediate reward. But 2 Agents keeps the queue shorter in the <em>future</em>, which avoids accumulating those $20/customer waiting penalties.</p>
+<h3 id="the-decision-question">4.3 The Decision Question</h3>
+<blockquote>
+<p>At each hour, the manager observes the queue length and decides: 1 agent or 2? Using 1 agent is cheaper <em>right now</em> but risks letting the queue grow. Using 2 agents is expensive but prevents congestion. <strong>What is the optimal staffing policy?</strong></p>
+</blockquote>
+<h3 id="intuition-check-1">4.4 Intuition Check</h3>
+<ul>
+<li><strong>Queue = 0:</strong> Nobody’s waiting. Paying for 2 agents seems wasteful → probably <strong>1 Agent</strong>.</li>
+<li><strong>Queue = <span class="math inline">\(3^+\)</span>:</strong> Tickets are piling up, SLA penalties are mounting. We need firepower → probably <strong>2 Agents</strong>.</li>
+<li><strong>Queue = 1 or 2:</strong> The interesting middle ground. Is the queue likely to grow or shrink? That depends on <span class="math inline">\(\lambda\)</span> vs. <span class="math inline">\(\mu\)</span>, and 1 agent has <span class="math inline">\(\mu = 0.5 &lt; \lambda = 0.6\)</span> — arrivals outpace service! So even at queue = 1, the system is unstable with 1 agent. This suggests switching to 2 agents early.</li>
+</ul>
+<p>With <span class="math inline">\(2^4 = 16\)</span> possible policies, we can enumerate them all (in the Colab notebook). The optimal policy turns out to be <strong>(1 Agent, 2 Agents, 2 Agents, 2 Agents)</strong> — use 1 agent only when the queue is empty, and scale up immediately once a single ticket arrives. The long-run average cost is $47.30/hour.</p>
+<p>The worst policy? Using 2 agents when the queue is empty but only 1 agent when it’s at 1 or 2 — exactly backwards. That costs $59.93/hour.</p>
+<blockquote>
+<p><strong>🎯 Takeaway:</strong> This example illustrates a fundamental queueing insight: <strong>it’s much cheaper to prevent congestion than to fight it.</strong> The MDP framework quantifies exactly <em>when</em> to scale up staffing — a question that pure queueing analysis (without decisions) cannot answer.</p>
+</blockquote>
+<h3 id="why-this-is-a-queueing-system-and-an-mdp">4.5 Why This Is a Queueing System <em>and</em> an MDP</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Queueing Perspective</th>
+<th>MDP Perspective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrival rate <span class="math inline">\(\lambda\)</span></td>
+<td>Part of transition probabilities</td>
+</tr>
+<tr>
+<td>Service rate <span class="math inline">\(\mu\)</span></td>
+<td>Controlled by action (staffing decision)</td>
+</tr>
+<tr>
+<td>Queue length</td>
+<td>State <span class="math inline">\(s\)</span></td>
+</tr>
+<tr>
+<td>Staffing level</td>
+<td>Action <span class="math inline">\(a\)</span></td>
+</tr>
+<tr>
+<td>Steady-state queue distribution <span class="math inline">\(\pi\)</span></td>
+<td>Depends on the policy chosen</td>
+</tr>
+<tr>
+<td>Performance metrics (wait time, utilization)</td>
+<td>Computed from <span class="math inline">\(\pi\)</span> under optimal policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>When we study queueing systems later in the course, we’ll analyze arrival processes, service distributions, and performance formulas in much greater depth. The MDP framework you’re learning now will provide the <em>decision-making layer</em> on top of that analysis.</p>
+<hr />
+<h2 id="a-fourth-example-inventory-management-the-newsvendor-mdp">5 A Fourth Example: Inventory Management (The “Newsvendor” MDP)</h2>
+<h3 id="setup-1">5.1 Setup</h3>
+<p>A small electronics retailer stocks a specialty component. At the <strong>beginning of each week</strong>, the manager checks inventory and decides how many units to order.</p>
+<p><strong>States:</strong> Inventory level at the start of the week: <span class="math inline">\(S = \{0, 1, 2, 3\}\)</span></p>
+<p><strong>Actions:</strong> Number of units to order, constrained by warehouse capacity of 3:</p>
+<p><span class="math display">\[A(s) = \{0, 1, \ldots, 3 - s\}\]</span></p>
+<p><em>(E.g., if <span class="math inline">\(s = 2\)</span>, the manager can order 0 or 1 unit.)</em></p>
+<p><strong>Demand:</strong> Weekly demand <span class="math inline">\(D\)</span> is random:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><span class="math inline">\(d\)</span></th>
+<th><span class="math inline">\(P(D = d)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Transition:</strong> Orders arrive instantly (beginning of week). Then demand is realized: <span class="math display">\[s&#39; = \max(0, \; s + a - D)\]</span></p>
+<p><strong>Costs:</strong> Ordering cost = $30 per unit. Holding cost = $5 per unit remaining at end of week. Shortage cost = $70 per unit of unmet demand.</p>
+<p><strong>Reward (negative cost):</strong> <span class="math inline">\(r(s, a) = -\big[30a + 5 \cdot E[\max(0, s+a-D)] + 70 \cdot E[\max(0, D - s - a)]\big]\)</span></p>
+<blockquote>
+<p><strong>Decision question:</strong> How many units should the manager order in each inventory state to minimize long-run average cost per week?</p>
+</blockquote>
+<h3 id="why-this-is-an-mdp">5.2 Why This Is an MDP</h3>
+<p>Let’s verify the five components: - <strong>States:</strong> <span class="math inline">\(S = \{0, 1, 2, 3\}\)</span> ✓ - <strong>Actions:</strong> <span class="math inline">\(A(s) = \{0, 1, \ldots, 3-s\}\)</span> — state-dependent ✓ - <strong>Transitions:</strong> <span class="math inline">\(p_{ij}(a) = P(D = s + a - j)\)</span> for valid <span class="math inline">\(j\)</span>, with adjustments for <span class="math inline">\(j = 0\)</span> ✓ - <strong>Rewards:</strong> Depend on state and action ✓ - <strong>Horizon:</strong> Ongoing weekly decisions — infinite horizon ✓</p>
+<hr />
+<h2 id="what-is-a-policy-preview">6 What Is a “Policy”? (Preview)</h2>
+<p>In decision analysis, the answer to a problem was a single action (“Drill for oil”). In an MDP, the answer is a <strong>policy</strong> — a complete rule that specifies what to do in every possible state.</p>
+<blockquote>
+<p><strong>Definition (Policy).</strong> A policy <span class="math inline">\(\delta\)</span> is a function that maps each state to an action: <span class="math display">\[\delta: S \to A, \quad \delta(s) \in A(s) \text{ for all } s \in S\]</span></p>
+</blockquote>
+<p><strong>3D Printer example policies:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th><span class="math inline">\(\delta(O)\)</span></th>
+<th><span class="math inline">\(\delta(D)\)</span></th>
+<th><span class="math inline">\(\delta(X)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Never maintain”</td>
+<td>DN</td>
+<td>DN</td>
+<td>DN</td>
+</tr>
+<tr>
+<td>“Always repair”</td>
+<td>MR</td>
+<td>MR</td>
+<td>MR</td>
+</tr>
+<tr>
+<td>“Fix only when broken”</td>
+<td>DN</td>
+<td>DN</td>
+<td>MR</td>
+</tr>
+<tr>
+<td>“Proactive maintenance”</td>
+<td>DN</td>
+<td>PM</td>
+<td>MR</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each policy turns the MDP back into an ordinary Markov chain with a fixed transition matrix. For example, under the “Proactive maintenance” policy:</p>
+<p><span class="math display">\[P^{\delta} = \begin{pmatrix} p_{OO}(\text{DN}) &amp; p_{OD}(\text{DN}) &amp; p_{OX}(\text{DN}) \\ p_{DO}(\text{PM}) &amp; p_{DD}(\text{PM}) &amp; p_{DX}(\text{PM}) \\ p_{XO}(\text{MR}) &amp; p_{XD}(\text{MR}) &amp; p_{XX}(\text{MR}) \end{pmatrix} = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.6 &amp; 0.3 &amp; 0.1 \\ 0.7 &amp; 0.2 &amp; 0.1 \end{pmatrix}
+\]</span></p>
+<p>We already know how to analyze Markov chains! So we can compute the steady-state distribution and long-run cost for <em>each</em> policy. The <strong>optimal policy</strong> is the one with the best long-run performance.</p>
+<blockquote>
+<p><strong>💡 Key Insight:</strong> A policy reduces an MDP to a Markov chain. Solving an MDP means finding the policy that produces the <em>best</em> Markov chain.</p>
+</blockquote>
+<h3 id="how-many-policies-are-there">6.1 How Many Policies Are There?</h3>
+<p>For the 3D printer: 3 states × 3 actions per state = <span class="math inline">\(3^3 = 27\)</span> possible policies.</p>
+<p>For the IT help desk: 4 states × 2 actions per state = <span class="math inline">\(2^4 = 16\)</span> policies.</p>
+<p>For the inventory problem: <span class="math inline">\(|A(0)| \times |A(1)| \times |A(2)| \times |A(3)| = 4 \times 3 \times 2 \times 1 = 24\)</span> policies.</p>
+<p>These are small enough to enumerate. But in real-world problems, the number of policies grows explosively: a system with 100 states and 5 actions per state has <span class="math inline">\(5^{100} \approx 10^{70}\)</span> policies — more than atoms in the universe. We’ll need smarter methods (dynamic programming, in Sessions 2–3).</p>
+<hr />
+<h2 id="evaluating-a-policy-connecting-back-to-markov-chains">7 Evaluating a Policy: Connecting Back to Markov Chains</h2>
+<p>Let’s evaluate two policies for the 3D printer to build intuition.</p>
+<h3 id="policy-a-never-maintain-delta_a-textdn-dn-dn">7.1 Policy A: “Never Maintain” — <span class="math inline">\(\delta_A = (\text{DN, DN, DN})\)</span></h3>
+<p>This uses <span class="math inline">\(P^{DN}\)</span> everywhere. Solving <span class="math inline">\(\pi P^{DN} = \pi\)</span>:</p>
+<p><span class="math display">\[\pi_A = (0.463, 0.317, 0.220)\]</span></p>
+<p>Long-run average net reward per job:</p>
+<p><span class="math display">\[\bar{r}_A = \pi_O \cdot r(O, \text{DN}) + \pi_D \cdot r(D, \text{DN}) + \pi_X \cdot r(X, \text{DN})\]</span> <span class="math display">\[= 0.463(100) + 0.317(60) + 0.220(0) = 46.3 + 19.0 + 0 = \$65.37 \text{ per job}\]</span></p>
+<h3 id="policy-b-proactive-maintenance-delta_b-textdn-pm-mr">7.2 Policy B: “Proactive Maintenance” — <span class="math inline">\(\delta_B = (\text{DN, PM, MR})\)</span></h3>
+<p>Under this policy:</p>
+<p><span class="math display">\[P^{\delta_B} = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.6 &amp; 0.3 &amp; 0.1 \\ 0.7 &amp; 0.2 &amp; 0.1 \end{pmatrix}\]</span></p>
+<p>Solving <span class="math inline">\(\pi P^{\delta_B} = \pi\)</span>:</p>
+<p><span class="math display">\[\pi_B = (0.678, 0.222, 0.100)\]</span></p>
+<p>Long-run average net reward per job:</p>
+<p><span class="math display">\[\bar{r}_B = 0.678(100) + 0.222(10) + 0.100(-200) = 67.8 + 2.2 - 20.0 = \$50.00 \text{ per job}\]</span></p>
+<h3 id="comparing-policies">7.3 Comparing Policies</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th><span class="math inline">\(\pi_O\)</span></th>
+<th><span class="math inline">\(\pi_D\)</span></th>
+<th><span class="math inline">\(\pi_X\)</span></th>
+<th>Avg. Reward/Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A: Never Maintain</td>
+<td>0.463</td>
+<td>0.317</td>
+<td>0.220</td>
+<td><strong>$65.37</strong></td>
+</tr>
+<tr>
+<td>B: Proactive Maint.</td>
+<td>0.678</td>
+<td>0.222</td>
+<td>0.100</td>
+<td>$50.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Interesting! Policy B keeps the printer in Optimal condition much more often (66.7% vs. 46.3%), but the maintenance costs eat into the reward. Policy A wins — but is it the <em>best</em> among all 27 policies? We’ll answer that in Sessions 2 and 3.</p>
+<blockquote>
+<p><strong>🎯 Takeaway:</strong> More maintenance isn’t always better. The optimal policy balances the cost of intervention against the benefit of better states. This is the core trade-off in MDPs.</p>
+</blockquote>
+<hr />
+<h2 id="mdp-applications-in-engineering-and-beyond">8 MDP Applications in Engineering and Beyond</h2>
+<p>MDPs are everywhere once you know what to look for:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Domain</th>
+<th>States</th>
+<th>Actions</th>
+<th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Manufacturing</strong></td>
+<td>Machine condition</td>
+<td>Maintain, replace, do nothing</td>
+<td>Minimize downtime + cost</td>
+</tr>
+<tr>
+<td><strong>Queueing / Service</strong></td>
+<td>Queue length</td>
+<td>Staffing level, routing</td>
+<td>Minimize waiting + staffing cost</td>
+</tr>
+<tr>
+<td><strong>Healthcare</strong></td>
+<td>Patient health status</td>
+<td>Treatment options</td>
+<td>Maximize quality-adjusted life years</td>
+</tr>
+<tr>
+<td><strong>Supply Chain</strong></td>
+<td>Inventory level</td>
+<td>Order quantity</td>
+<td>Minimize holding + shortage cost</td>
+</tr>
+<tr>
+<td><strong>Robotics</strong></td>
+<td>Robot position/task</td>
+<td>Move, grasp, wait</td>
+<td>Complete task efficiently</td>
+</tr>
+<tr>
+<td><strong>Energy</strong></td>
+<td>Battery charge level</td>
+<td>Charge, discharge, idle</td>
+<td>Maximize revenue in energy market</td>
+</tr>
+<tr>
+<td><strong>Finance</strong></td>
+<td>Portfolio allocation</td>
+<td>Buy, sell, hold</td>
+<td>Maximize risk-adjusted return</td>
+</tr>
+<tr>
+<td><strong>AI/Games</strong></td>
+<td>Game state</td>
+<td>Player moves</td>
+<td>Maximize score (→ Reinforcement Learning!)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Connection to AI:</strong> Reinforcement Learning — the technology behind AlphaGo, ChatGPT’s fine-tuning (RLHF), and self-driving cars — is essentially solving MDPs where the transition probabilities are <em>unknown</em> and must be learned from experience. We’ll explore this connection in Session 4.</p>
+</blockquote>
+<hr />
+<h2 id="summary-and-whats-coming">9 Summary and What’s Coming</h2>
+<h3 id="todays-key-concepts">Today’s Key Concepts</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What It Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MDP</strong></td>
+<td>Markov chain + decisions at each step</td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>Choice available to the decision maker</td>
+</tr>
+<tr>
+<td><strong>Transition probabilities <span class="math inline">\(p_{ij}(a)\)</span></strong></td>
+<td>How actions influence the next state</td>
+</tr>
+<tr>
+<td><strong>Reward <span class="math inline">\(r(s, a)\)</span></strong></td>
+<td>Immediate payoff from state-action pair</td>
+</tr>
+<tr>
+<td><strong>Policy <span class="math inline">\(\delta\)</span></strong></td>
+<td>Complete strategy: what to do in every state</td>
+</tr>
+<tr>
+<td><strong>Policy evaluation</strong></td>
+<td>Fix a policy → get a Markov chain → compute steady-state metrics</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="road-map-for-the-next-three-sessions">Road Map for the Next Three Sessions</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Session</th>
+<th>Topic</th>
+<th>Key Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Session 2</strong></td>
+<td>Finite-Horizon MDP</td>
+<td>Dynamic programming: work backwards from the end</td>
+</tr>
+<tr>
+<td><strong>Session 3</strong></td>
+<td>Infinite-Horizon MDP</td>
+<td>Stationary policies, policy iteration, value iteration</td>
+</tr>
+<tr>
+<td><strong>Session 4</strong></td>
+<td>Advanced Topics</td>
+<td>Linear programming for MDPs, bridge to Reinforcement Learning</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="practice-problems">Practice Problems</h2>
+<p><strong>Problem 1: Understanding the Components.</strong> A hospital manages patient bed assignments. Patients can be in states: Emergency (E), Acute (A), Stable (S), Discharged (D). Each day, the hospital can choose: Standard Care (SC), Intensive Treatment (IT), or Early Discharge Protocol (ED). (a) What is the state space? (b) Which state might be absorbing? (c) How many possible stationary policies exist if all 3 actions are available in states E, A, S, but only “remain discharged” is available in D? (d) If a policy is chosen, what familiar mathematical object does the MDP reduce to?</p>
+<p><strong>Problem 2: Policy Evaluation.</strong> Consider a simplified 2-state MDP with <span class="math inline">\(S = \{G, B\}\)</span> (Good, Bad) and <span class="math inline">\(A = \{a_1, a_2\}\)</span>.</p>
+<p>Transition matrices:</p>
+<p><span class="math display">\[P^{a_1} = \begin{pmatrix} 0.8 &amp; 0.2 \\ 0.4 &amp; 0.6 \end{pmatrix}, \quad P^{a_2} = \begin{pmatrix} 0.6 &amp; 0.4 \\ 0.7 &amp; 0.3 \end{pmatrix}\]</span></p>
+<p>Rewards: <span class="math inline">\(r(G, a_1) = 10\)</span>, <span class="math inline">\(r(G, a_2) = 6\)</span>, <span class="math inline">\(r(B, a_1) = 2\)</span>, <span class="math inline">\(r(B, a_2) = 5\)</span>.</p>
+<ol type="a">
+<li>List all four possible policies.</li>
+<li>For each policy, write the induced transition matrix.</li>
+<li>Compute the steady-state distribution for each policy.</li>
+<li>Compute the long-run average reward for each policy.</li>
+<li>Which policy is optimal?</li>
+</ol>
+<p><strong>Problem 3: Formulating an MDP.</strong> A solar panel cleaning company inspects panels weekly. After inspection, each panel is classified as Clean (C), Dusty (D), or Heavily Soiled (H). The company can choose: Skip (no cleaning), Light Wash, or Deep Clean. Clean panels generate $50/week in energy, Dusty panels $30/week, and Heavily Soiled panels $10/week. Light Wash costs $15, Deep Clean costs $40. (a) Define all five MDP components. (b) Write out reasonable transition matrices for each action (make up plausible numbers). (c) How many stationary policies exist?</p>
+<p><strong>Problem 4: Counting Policies.</strong> A warehouse has 5 inventory levels (0–4) and 3 possible order quantities at each level. A hospital has 4 patient acuity levels with 2 treatment options per level. A traffic system has 6 intersection states with 4 signal timing plans per state. For each, compute the total number of possible stationary policies. Which problem is feasible to solve by exhaustive enumeration?</p>
+<p><strong>Problem 5: Help Desk Variant.</strong> The NIU IT help desk MDP from Section 4 currently has a waiting cost of $20 per customer per hour. (a) If the waiting cost drops to $5 (minor inconvenience tickets only), what do you predict happens to the optimal policy? Why? (b) If the waiting cost rises to $50 (critical system outages), what changes? (c) Use the Colab notebook to verify your predictions by enumerating all 16 policies under each cost scenario. (d) At what waiting cost does the optimal policy switch from “always use 1 agent” to something else?</p>
+<p><em>Solutions will be verified computationally in the Colab notebook.</em></p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Markov decision processes: model components, policies and policy evaluation: Hillier &amp; Lieberman, §§19.1–19.2 (A Prototype Example; A Model for Markov Decision Processes); Taha, Ch. 17 (Markovian Decision Process).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>The notebook uses NumPy (Harris et al., 2020) and Matplotlib (Hunter, 2007).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

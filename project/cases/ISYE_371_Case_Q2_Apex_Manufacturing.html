@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Case Study: Production Bottleneck at Apex Precision Components – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../ISYE371_Project_Requirements.html" aria-current="page">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../index.html">← Home</a><span class="dl"><a class="pill" href="ISYE_371_Case_Q2_Apex_Manufacturing.pdf" download>PDF</a> <a class="pill" href="ISYE_371_Case_Q2_Apex_Manufacturing.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="case-study-production-bottleneck-at-apex-precision-components">Case Study: Production Bottleneck at Apex Precision Components</h1>
+<h2 id="isye-371-probabilistic-operations-research">ISYE 371 — Probabilistic Operations Research</h2>
+<p><em>This case study was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="background">Background</h2>
+<p>Apex Precision Components manufactures custom metal brackets for the aerospace industry at its plant in Aurora, Illinois. The production process follows a linear flow: raw stock is cut, then sent to the <strong>CNC milling station</strong> for precision shaping, then on to finishing and inspection. The CNC milling station has been identified as the plant’s bottleneck — upstream cutting is fast and downstream finishing has excess capacity, so the milling station dictates the plant’s throughput.</p>
+<p>Operations Manager Diane Kowalski explains the situation to plant director Frank Reyes during their Monday morning meeting: “We’re bleeding money from two sides. First, our WIP inventory at the milling station keeps growing — parts pile up waiting to be machined, and each part sitting in that buffer ties up material cost. Second, when the buffer is full, upstream cutting has to stop, which idles that equipment and its operator.”</p>
+<p>Frank replies: “I’ve been hearing complaints from our aerospace customer too. They want us to guarantee a 90-minute turnaround from when a part arrives at the milling station to when it leaves. What percentage of parts are we making that target right now?”</p>
+<p>Diane doesn’t know, and neither does anyone else — the plant hasn’t been tracking queuing metrics. She asks you, the plant’s industrial engineering intern, to build a quantitative model of the milling station and evaluate several improvement options.</p>
+<h2 id="milling-station-data">Milling Station Data</h2>
+<p>After a week of time studies and production log analysis, you collect the following data.</p>
+<h3 id="current-configuration">Current Configuration</h3>
+<ul>
+<li><strong>Number of CNC machines:</strong> 1</li>
+<li><strong>Buffer capacity:</strong> The staging area next to the machine holds at most <strong>8 parts</strong> waiting. Combined with the 1 part on the machine, the system capacity is <span class="math inline">\(K = 9\)</span>. When the buffer is full, arriving parts are diverted to a temporary overflow area, which disrupts the cutting station’s rhythm and incurs extra handling costs.</li>
+<li><strong>Parts arrive</strong> from the upstream cutting station following approximately a Poisson process at rate <span class="math inline">\(\lambda = 7\)</span> parts/hour.</li>
+<li><strong>Milling time</strong> per part is approximately exponentially distributed with mean 7.5 minutes, giving a service rate of <span class="math inline">\(\mu = 8\)</span> parts/hour.</li>
+</ul>
+<h3 id="cost-data">Cost Data</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 62%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Cost Item</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">WIP holding cost</td>
+<td style="text-align: left;">$12 per part per hour (material + space + tracking)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cost per blocked part (buffer full)</td>
+<td style="text-align: left;">$45 per occurrence (handling, disruption, delay)</td>
+</tr>
+<tr>
+<td style="text-align: left;">CNC machine operating cost</td>
+<td style="text-align: left;">$110/hour (depreciation + maintenance + power)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Overtime premium for CNC operator</td>
+<td style="text-align: left;">$65/hour (on top of regular pay, already in the $110)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cost of a 2nd CNC machine (lease + install)</td>
+<td style="text-align: left;">$4,200/month</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cost of expanding buffer from 8 to 15 spaces</td>
+<td style="text-align: left;">$800/month (one-time construction amortized)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The plant operates 8 hours/day, 22 days/month.</p>
+<hr />
+<h2 id="questions">Questions</h2>
+<h3 id="part-i-current-system-mm1k-analysis">Part I: Current System — M/M/1/K Analysis</h3>
+<p><strong>(a)</strong> Model the milling station as an <strong>M/M/1/<span class="math inline">\(K\)</span></strong> queue with <span class="math inline">\(\lambda = 7\)</span>, <span class="math inline">\(\mu = 8\)</span>, and <span class="math inline">\(K = 9\)</span>. Compute the traffic intensity <span class="math inline">\(\rho = \lambda/\mu\)</span>. Note that unlike the standard M/M/1, the M/M/1/<span class="math inline">\(K\)</span> model is stable for any <span class="math inline">\(\rho\)</span>. Explain why, in one or two sentences.</p>
+<p><strong>(b)</strong> Compute the steady-state probabilities <span class="math inline">\(P_0, P_1, \ldots, P_9\)</span> using the M/M/1/<span class="math inline">\(K\)</span> formula:</p>
+<p><span class="math display">\[P_n = \frac{(1 - \rho) \rho^n}{1 - \rho^{K+1}}, \quad n = 0, 1, \ldots, K\]</span></p>
+<p>Present the results in a table. Also create a bar chart of the distribution. What is the most probable number of parts in the system?</p>
+<p><strong>(c)</strong> Compute the following performance metrics: - <span class="math inline">\(P_K\)</span> — the probability the buffer is full (blocking probability) - <span class="math inline">\(\lambda_{\text{eff}} = \lambda(1 - P_K)\)</span> — the effective throughput - <span class="math inline">\(L\)</span> — average number of parts in the system - <span class="math inline">\(W = L / \lambda_{\text{eff}}\)</span> — average time a part spends at the station (via Little’s Law) - <span class="math inline">\(W_q = W - 1/\mu\)</span> — average waiting time before machining begins - <span class="math inline">\(L_q = \lambda_{\text{eff}} \cdot W_q\)</span> — average number of parts waiting</p>
+<p>Address Frank’s question: what percentage of parts achieve the 90-minute turnaround target? Compute <span class="math inline">\(P(W &gt; 90 \text{ min})\)</span>.</p>
+<p><strong>(d)</strong> Compute the <strong>hourly cost</strong> of the current configuration: - WIP cost: <span class="math inline">\(c_h \cdot L = \$12 \times L\)</span> - Blocking cost: <span class="math inline">\(c_b \cdot \lambda \cdot P_K = \$45 \times 7 \times P_K\)</span> (expected blocked parts per hour × cost per occurrence) - Machine cost: $110/hour (fixed)</p>
+<p>What is the total hourly operating cost? What fraction of the cost comes from blocking?</p>
+<h3 id="part-ii-improvement-option-a-expand-the-buffer">Part II: Improvement Option A — Expand the Buffer</h3>
+<p><strong>(e)</strong> Diane proposes expanding the buffer. Re-solve the M/M/1/<span class="math inline">\(K\)</span> model for buffer capacities <span class="math inline">\(K = 9, 12, 15, 18, 21, 25\)</span> (keeping <span class="math inline">\(\lambda = 7\)</span> and <span class="math inline">\(\mu = 8\)</span> fixed). For each <span class="math inline">\(K\)</span>, compute <span class="math inline">\(P_K\)</span> (blocking probability), <span class="math inline">\(\lambda_{\text{eff}}\)</span>, <span class="math inline">\(L\)</span>, and <span class="math inline">\(W\)</span>. Present results in a table and plot <span class="math inline">\(P_K\)</span> and <span class="math inline">\(W\)</span> as functions of <span class="math inline">\(K\)</span>.</p>
+<p><strong>(f)</strong> What is the <strong>minimum buffer size</strong> <span class="math inline">\(K^*\)</span> needed to ensure the blocking probability is below 1%? Below 0.1%? At these buffer sizes, what is the average number of parts waiting (<span class="math inline">\(L_q\)</span>)? Discuss the trade-off: a larger buffer reduces blocking but increases WIP inventory.</p>
+<h3 id="part-iii-improvement-option-b-add-a-second-machine">Part III: Improvement Option B — Add a Second Machine</h3>
+<p><strong>(g)</strong> Instead of expanding the buffer, Frank is considering leasing a <strong>2nd CNC machine</strong> (identical to the first). Model this as an <strong>M/M/2</strong> queue (infinite capacity, since with 2 machines the buffer is unlikely to fill). With <span class="math inline">\(\lambda = 7\)</span>, <span class="math inline">\(\mu = 8\)</span> per machine, and <span class="math inline">\(s = 2\)</span>:</p>
+<ul>
+<li>Compute <span class="math inline">\(\rho\)</span> (utilization per machine)</li>
+<li>Compute <span class="math inline">\(P_0\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W_q\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(W\)</span>, and <span class="math inline">\(C(s, \lambda/\mu)\)</span></li>
+</ul>
+<p>Compare the M/M/2 results to the current M/M/1/9 system in a side-by-side table. How much does the 2nd machine improve throughput, waiting time, and WIP?</p>
+<p><strong>(h)</strong> Now compute the <strong>total hourly cost</strong> for the 2-machine system. The blocking cost drops to essentially zero (infinite capacity model), but machine operating cost doubles. Include the lease cost converted to an hourly rate ($4,200/month ÷ 176 hours/month). Compare to the current system’s total cost from part (d). Is the 2nd machine cost-justified?</p>
+<h3 id="part-iv-improvement-option-c-faster-machine">Part IV: Improvement Option C — Faster Machine</h3>
+<p><strong>(i)</strong> A machine tool vendor offers an upgraded spindle that would reduce average milling time from 7.5 minutes to 6 minutes (increasing <span class="math inline">\(\mu\)</span> from 8 to 10 parts/hour). The upgrade costs $1,800/month. Keeping the single-machine, <span class="math inline">\(K = 9\)</span> configuration, re-solve the M/M/1/9 model with <span class="math inline">\(\mu = 10\)</span>. Compute all metrics and the total hourly cost (including the upgrade cost as an hourly rate). Compare to the baseline and to Options A and B.</p>
+<h3 id="part-v-comprehensive-comparison-and-recommendation">Part V: Comprehensive Comparison and Recommendation</h3>
+<p><strong>(j)</strong> Create a <strong>comprehensive comparison table</strong> showing all four configurations side by side:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 17%" />
+<col style="width: 26%" />
+<col style="width: 22%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Current (M/M/1/9)</th>
+<th style="text-align: left;">A: Expand buffer (M/M/1/K*)</th>
+<th style="text-align: left;">B: 2nd machine (M/M/2)</th>
+<th style="text-align: left;">C: Faster machine (M/M/1/9)</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Include: <span class="math inline">\(\rho\)</span>, <span class="math inline">\(P_K\)</span> (or <span class="math inline">\(P(\text{wait})\)</span>), <span class="math inline">\(\lambda_{\text{eff}}\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span>, <span class="math inline">\(L_q\)</span>, total hourly cost, and monthly investment cost.</p>
+<p><strong>(k)</strong> Using your analysis, write a recommendation for Diane and Frank (half a page). Address: Which option do you recommend and why? What is the expected return on investment? Are there risks or assumptions that should be monitored? What would you recommend if the arrival rate increases to <span class="math inline">\(\lambda = 10\)</span> parts/hour due to a new contract?</p>
+<hr />
+<h2 id="deliverables">Deliverables</h2>
+<ol type="1">
+<li>A written report (PDF or Word) containing your analysis, comparisons, and recommendations.</li>
+<li>A Google Colab notebook with all computational work, clearly organized with markdown headers for each part.</li>
+</ol>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

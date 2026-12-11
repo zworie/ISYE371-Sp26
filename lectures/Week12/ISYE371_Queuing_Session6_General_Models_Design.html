@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Week 12–14: Queuing systems – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE371_Queuing_Session6_General_Models_Design.pdf" download>PDF</a> <a class="pill" href="ISYE371_Queuing_Session6_General_Models_Design.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="queuing-systems-session-6-beyond-mm-models-general-queues-design-optimization">Queuing Systems — Session 6: Beyond M/M Models, General Queues &amp; Design Optimization</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Spring 2026</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h3 id="where-we-stand">Where We Stand</h3>
+<p>In Sessions 1–5, we built a complete toolkit for <strong>M/M-type queues</strong>: M/M/1, M/M/<span class="math inline">\(s\)</span>, and M/M/1/<span class="math inline">\(K\)</span>. These models assume exponential interarrival <em>and</em> service times — a powerful simplification that yields elegant formulas.</p>
+<p>But real systems often violate the exponential service assumption:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 47%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr>
+<th>System</th>
+<th>Service time distribution</th>
+<th>Why not exponential?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automated assembly</td>
+<td>Nearly constant (deterministic)</td>
+<td>Machines repeat the same operation</td>
+</tr>
+<tr>
+<td>Hospital consultation</td>
+<td>Long-tailed (lognormal or Pareto)</td>
+<td>Some patients need much more time</td>
+</tr>
+<tr>
+<td>Web server</td>
+<td>Bimodal (quick cache hit or slow database query)</td>
+<td>Two distinct processing modes</td>
+</tr>
+<tr>
+<td>TSA checkpoint</td>
+<td>High variance, right-skewed</td>
+<td>Families and secondary screening create outliers</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Today’s agenda:</strong> 1. The <strong>M/G/1 queue</strong> — Poisson arrivals, general service times, 1 server — and the <strong>Pollaczek-Khinchine (P-K) formula</strong> 2. How to handle <strong>G/G/1</strong> and other fully general models using approximations 3. A comprehensive framework for <strong>queuing system design</strong>: optimal servers, capacity sizing, and cost trade-offs</p>
+<hr />
+<h2 id="part-i-the-mg1-queue">Part I: The M/G/1 Queue</h2>
+<h3 id="why-move-beyond-exponential-service">1.1 Why Move Beyond Exponential Service?</h3>
+<p>The exponential distribution has a very specific property: its <strong>coefficient of variation</strong> (CV) is always exactly 1.</p>
+<p><span class="math display">\[CV = \frac{\sigma}{\mu_{\text{mean}}} = \frac{1/\mu}{1/\mu} = 1\]</span></p>
+<p>This means the standard deviation <em>equals</em> the mean. In many real systems, service times are either:</p>
+<ul>
+<li><strong>Less variable</strong> than exponential (<span class="math inline">\(CV &lt; 1\)</span>): e.g., automated processes, standardized procedures</li>
+<li><strong>More variable</strong> than exponential (<span class="math inline">\(CV &gt; 1\)</span>): e.g., repair times, medical consultations, customer service calls</li>
+</ul>
+<p>The M/G/1 model lets us capture any service time distribution, as long as we know its mean and variance.</p>
+<h3 id="setup">1.2 Setup</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>M/G/1 assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrivals</td>
+<td>Poisson with rate <span class="math inline">\(\lambda\)</span></td>
+</tr>
+<tr>
+<td>Service times</td>
+<td><strong>General</strong> distribution with mean <span class="math inline">\(E[S] = 1/\mu\)</span> and variance <span class="math inline">\(\text{Var}(S) = \sigma_S^2\)</span></td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Infinite</td>
+</tr>
+<tr>
+<td>Discipline</td>
+<td>FCFS</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td><span class="math inline">\(\rho = \lambda / \mu = \lambda \cdot E[S] &lt; 1\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The “G” means we don’t need to specify the exact distribution — only its first two moments (mean and variance).</p>
+<h3 id="the-pollaczek-khinchine-p-k-formula">1.3 The Pollaczek-Khinchine (P-K) Formula</h3>
+<p>The central result for M/G/1 is a formula for the average number in the queue:</p>
+<p><span class="math display">\[\boxed{L_q = \frac{\rho^2 + \lambda^2 \sigma_S^2}{2(1 - \rho)}}\]</span></p>
+<p>Equivalently, using the coefficient of variation <span class="math inline">\(C_S = \sigma_S / E[S] = \sigma_S \mu\)</span>:</p>
+<p><span class="math display">\[\boxed{L_q = \frac{\rho^2(1 + C_S^2)}{2(1 - \rho)}}\]</span></p>
+<p>This is the <strong>Pollaczek-Khinchine mean value formula</strong>, one of the most important results in queuing theory.</p>
+<p><strong>Once you have <span class="math inline">\(L_q\)</span>, everything else follows from Little’s Law and the standard relationships:</strong></p>
+<p><span class="math display">\[W_q = \frac{L_q}{\lambda}, \qquad W = W_q + \frac{1}{\mu}, \qquad L = \lambda W\]</span></p>
+<h3 id="what-the-p-k-formula-tells-us">1.4 What the P-K Formula Tells Us</h3>
+<p>Compare the M/G/1 formula to the M/M/1 formula for <span class="math inline">\(L_q\)</span>:</p>
+<p><span class="math display">\[L_q^{\text{M/M/1}} = \frac{\rho^2}{1 - \rho} \qquad \text{vs.} \qquad L_q^{\text{M/G/1}} = \frac{\rho^2}{1-\rho} \cdot \frac{1 + C_S^2}{2}\]</span></p>
+<p>The M/G/1 result is exactly the M/M/1 result <strong>multiplied by a correction factor</strong>:</p>
+<p><span class="math display">\[\boxed{\frac{1 + C_S^2}{2}}\]</span></p>
+<p>This correction factor captures the impact of service time variability:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 10%" />
+<col style="width: 40%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr>
+<th>Service distribution</th>
+<th><span class="math inline">\(C_S\)</span></th>
+<th>Correction factor <span class="math inline">\((1+C_S^2)/2\)</span></th>
+<th>Effect on <span class="math inline">\(L_q\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deterministic (constant)</td>
+<td>0</td>
+<td><span class="math inline">\(1/2\)</span></td>
+<td><strong>Half</strong> of M/M/1</td>
+</tr>
+<tr>
+<td>Exponential</td>
+<td>1</td>
+<td><span class="math inline">\(1\)</span></td>
+<td>Same as M/M/1</td>
+</tr>
+<tr>
+<td>Erlang-<span class="math inline">\(k\)</span></td>
+<td><span class="math inline">\(1/\sqrt{k}\)</span></td>
+<td><span class="math inline">\((1 + 1/k)/2\)</span></td>
+<td>Between constant and exponential</td>
+</tr>
+<tr>
+<td>Hyperexponential</td>
+<td><span class="math inline">\(&gt; 1\)</span></td>
+<td><span class="math inline">\(&gt; 1\)</span></td>
+<td><strong>Worse</strong> than M/M/1</td>
+</tr>
+<tr>
+<td>High-variance (e.g., <span class="math inline">\(C_S = 2\)</span>)</td>
+<td>2</td>
+<td><span class="math inline">\(5/2\)</span></td>
+<td><strong>2.5× worse</strong> than M/M/1</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Key insight:</strong> Variability in service time is costly. If you can reduce the variance of service (e.g., standardize procedures, automate steps), you can cut average queue length — even without changing the mean service time or adding servers.</p>
+</blockquote>
+<h3 id="special-cases-of-mg1">1.5 Special Cases of M/G/1</h3>
+<p><strong>M/D/1 (Deterministic service):</strong> <span class="math inline">\(C_S = 0\)</span></p>
+<p><span class="math display">\[L_q = \frac{\rho^2}{2(1 - \rho)}\]</span></p>
+<p>This is exactly half of M/M/1. Deterministic service is the best-case scenario for a single server.</p>
+<p><span class="math display">\[W_q^{\text{M/D/1}} = \frac{\rho}{2\mu(1-\rho)} = \frac{1}{2} W_q^{\text{M/M/1}}\]</span></p>
+<blockquote>
+<p><strong>Practical implication:</strong> If you can make your service process perfectly consistent (like an automated machine), you cut queue length in half compared to a variable process with the same average time.</p>
+</blockquote>
+<p><strong>M/E<span class="math inline">\(_k\)</span>/1 (Erlang-<span class="math inline">\(k\)</span> service):</strong> <span class="math inline">\(C_S = 1/\sqrt{k}\)</span></p>
+<p><span class="math display">\[L_q = \frac{\rho^2}{1-\rho} \cdot \frac{k+1}{2k}\]</span></p>
+<p>The Erlang-<span class="math inline">\(k\)</span> distribution interpolates between exponential (<span class="math inline">\(k=1\)</span>) and deterministic (<span class="math inline">\(k \to \infty\)</span>). As <span class="math inline">\(k\)</span> increases, service becomes more predictable and queues shrink.</p>
+<h3 id="worked-example-comparing-service-distributions">1.6 Worked Example: Comparing Service Distributions</h3>
+<p>A single CNC machine processes parts at an average rate of <span class="math inline">\(\mu = 12\)</span> parts/hour (mean service time = 5 minutes). Parts arrive at <span class="math inline">\(\lambda = 9\)</span>/hour (Poisson).</p>
+<p><span class="math inline">\(\rho = 9/12 = 0.75\)</span></p>
+<p>Compute <span class="math inline">\(W_q\)</span> under three different service time assumptions:</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Service type</th>
+<th><span class="math inline">\(C_S\)</span></th>
+<th><span class="math inline">\(L_q\)</span></th>
+<th><span class="math inline">\(W_q\)</span> (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deterministic (<span class="math inline">\(C_S = 0\)</span>)</td>
+<td>0</td>
+<td><span class="math inline">\(\frac{0.75^2}{2(0.25)} = 1.125\)</span></td>
+<td><span class="math inline">\(\frac{1.125}{9} \times 60 = 7.5\)</span></td>
+</tr>
+<tr>
+<td>Exponential (<span class="math inline">\(C_S = 1\)</span>)</td>
+<td>1</td>
+<td><span class="math inline">\(\frac{0.75^2}{0.25} = 2.25\)</span></td>
+<td><span class="math inline">\(\frac{2.25}{9} \times 60 = 15.0\)</span></td>
+</tr>
+<tr>
+<td>High-variance (<span class="math inline">\(C_S = 2\)</span>)</td>
+<td>2</td>
+<td><span class="math inline">\(\frac{0.75^2 \times 5}{2 \times 0.25} = 5.625\)</span></td>
+<td><span class="math inline">\(\frac{5.625}{9} \times 60 = 37.5\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Same arrival rate. Same average service time. But <span class="math inline">\(W_q\)</span> ranges from 7.5 to 37.5 minutes!</strong> The high-variance process creates 5× more waiting than the deterministic one.</p>
+<hr />
+<h2 id="part-ii-general-models-gg1-and-beyond">Part II: General Models (G/G/1 and Beyond)</h2>
+<h3 id="the-problem-with-full-generality">2.1 The Problem with Full Generality</h3>
+<p>When both arrival and service processes are general (not Poisson/exponential), the queuing system is no longer a Markov chain. Exact solutions are generally not available.</p>
+<p>For G/G/1 and beyond, we rely on:</p>
+<ol type="1">
+<li><strong>Approximation formulas</strong> (easy to compute, reasonably accurate)</li>
+<li><strong>Simulation</strong> (flexible, can model any complexity, but requires computation)</li>
+</ol>
+<h3 id="the-kingman-allen-cunneen-approximation-for-gg1">2.2 The Kingman (Allen-Cunneen) Approximation for G/G/1</h3>
+<p>For a single-server queue with general interarrival times (mean <span class="math inline">\(1/\lambda\)</span>, CV = <span class="math inline">\(C_A\)</span>) and general service times (mean <span class="math inline">\(1/\mu\)</span>, CV = <span class="math inline">\(C_S\)</span>):</p>
+<p><span class="math display">\[\boxed{W_q^{\text{G/G/1}} \approx \frac{\rho}{1-\rho} \cdot \frac{C_A^2 + C_S^2}{2} \cdot \frac{1}{\mu}}\]</span></p>
+<p>This is known as <strong>Kingman’s formula</strong> (or the VUT equation). It says the average wait is the product of three factors:</p>
+<p><span class="math display">\[W_q \approx \underbrace{\frac{\rho}{1-\rho}}_{\text{Utilization effect (U)}} \times \underbrace{\frac{C_A^2 + C_S^2}{2}}_{\text{Variability effect (V)}} \times \underbrace{\frac{1}{\mu}}_{\text{Time scale (T)}}\]</span></p>
+<p><strong>The VUT interpretation:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 28%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Meaning</th>
+<th>What drives it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>V</strong> (Variability)</td>
+<td>How unpredictable are arrivals and service?</td>
+<td><span class="math inline">\(C_A^2 + C_S^2\)</span>; more variability → longer waits</td>
+</tr>
+<tr>
+<td><strong>U</strong> (Utilization)</td>
+<td>How busy is the server?</td>
+<td><span class="math inline">\(\rho/(1-\rho)\)</span>; higher utilization → longer waits</td>
+</tr>
+<tr>
+<td><strong>T</strong> (Time)</td>
+<td>What’s the time scale of the process?</td>
+<td><span class="math inline">\(1/\mu\)</span>; longer average service → longer waits</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Why VUT matters for engineers:</strong> You have three levers to reduce waiting — reduce variability, reduce utilization (add capacity), or reduce service time. The VUT formula tells you which lever has the most impact in your specific situation.</p>
+</blockquote>
+<h3 id="checking-the-gg1-formula-against-known-results">2.3 Checking the G/G/1 Formula Against Known Results</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 33%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Queue</th>
+<th><span class="math inline">\(C_A\)</span></th>
+<th><span class="math inline">\(C_S\)</span></th>
+<th>VUT formula gives</th>
+<th>Exact formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M/M/1</td>
+<td>1</td>
+<td>1</td>
+<td><span class="math inline">\(\frac{\rho}{(1-\rho)\mu}\)</span></td>
+<td><span class="math inline">\(\frac{\rho}{(1-\rho)\mu}\)</span> ✓ exact</td>
+</tr>
+<tr>
+<td>M/D/1</td>
+<td>1</td>
+<td>0</td>
+<td><span class="math inline">\(\frac{\rho}{2(1-\rho)\mu}\)</span></td>
+<td><span class="math inline">\(\frac{\rho}{2(1-\rho)\mu}\)</span> ✓ exact</td>
+</tr>
+<tr>
+<td>M/G/1</td>
+<td>1</td>
+<td><span class="math inline">\(C_S\)</span></td>
+<td><span class="math inline">\(\frac{\rho(1+C_S^2)}{2(1-\rho)\mu}\)</span></td>
+<td><span class="math inline">\(\frac{\rho(1+C_S^2)}{2(1-\rho)\mu}\)</span> ✓ exact</td>
+</tr>
+<tr>
+<td>D/D/1</td>
+<td>0</td>
+<td>0</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span> ✓ (no randomness, no queue)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The formula is exact for all M/G/1 cases and reduces to the correct limit for deterministic systems. For general G/G/1, it’s an approximation — typically accurate within 10–20%.</p>
+<h3 id="the-ggs-approximation">2.4 The G/G/<span class="math inline">\(s\)</span> Approximation</h3>
+<p>For multi-server systems with general distributions, a practical approximation is:</p>
+<p><span class="math display">\[W_q^{\text{G/G/s}} \approx W_q^{\text{M/M/s}} \cdot \frac{C_A^2 + C_S^2}{2}\]</span></p>
+<p>That is: compute the M/M/<span class="math inline">\(s\)</span> result (which you know how to do from Session 5), then multiply by the variability correction factor. This is sometimes called the <strong>two-moment approximation</strong>.</p>
+<h3 id="when-formulas-arent-enough-simulation">2.5 When Formulas Aren’t Enough: Simulation</h3>
+<p>Approximation formulas work for single queues or simple networks. For complex systems — queuing networks, priority queues with multiple classes, queues with reneging/balking, time-varying arrivals — <strong>simulation</strong> is the primary tool.</p>
+<p>We’ve already been simulating throughout this course (Sessions 1–5 notebooks). The key advantage of simulation:</p>
+<ul>
+<li>Handles <strong>any</strong> arrival or service distribution</li>
+<li>Models <strong>complex behaviors</strong> (abandonment, jockeying, priorities, batch arrivals)</li>
+<li>Captures <strong>time-varying</strong> demand patterns (e.g., the TSA day-long profile)</li>
+<li>Produces <strong>distributions</strong>, not just averages (critical for service-level targets like “95% of customers wait &lt; 10 minutes”)</li>
+</ul>
+<p>The key disadvantage: requires careful design (warm-up periods, sufficient run length, replications for confidence intervals).</p>
+<hr />
+<h2 id="part-iii-queuing-system-design-a-comprehensive-framework">Part III: Queuing System Design — A Comprehensive Framework</h2>
+<p>Design problems in queuing ask: <strong>given what we want the system to achieve, what should we build or staff?</strong> This section organizes the major design decisions.</p>
+<h3 id="the-central-trade-off">3.1 The Central Trade-Off</h3>
+<p>Every queuing design problem involves the same fundamental tension:</p>
+<p><span class="math display">\[\text{Total Cost} = \underbrace{c_s \cdot (\text{capacity})}_{\text{Cost of providing service}} + \underbrace{c_w \cdot L}_{\text{Cost of customers waiting}}\]</span></p>
+<p>More capacity → less waiting → happier customers, but higher operating cost.</p>
+<p>Less capacity → more waiting → lower cost, but risk of losing customers, violating SLAs, or system instability.</p>
+<p>The <strong>optimal design</strong> minimizes total cost.</p>
+<h3 id="decision-type-1-how-many-servers-staffing-problem">3.2 Decision Type 1: How Many Servers? (Staffing Problem)</h3>
+<p><strong>Given:</strong> Arrival rate <span class="math inline">\(\lambda\)</span>, service rate <span class="math inline">\(\mu\)</span> per server, a service level target.</p>
+<p><strong>Find:</strong> Minimum <span class="math inline">\(s\)</span> such that the target is met.</p>
+<p><strong>Common service level targets:</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 24%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr>
+<th>Target type</th>
+<th>Formula</th>
+<th>Typical values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average wait</td>
+<td><span class="math inline">\(W_q \leq T\)</span></td>
+<td>“Average wait under 5 minutes”</td>
+</tr>
+<tr>
+<td>Probability of waiting</td>
+<td><span class="math inline">\(P(\text{wait} &gt; 0) \leq p\)</span></td>
+<td>“At most 20% of customers wait”</td>
+</tr>
+<tr>
+<td>Delay probability</td>
+<td><span class="math inline">\(P(W_q &gt; T) \leq p\)</span></td>
+<td>“95% served within 10 minutes”</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Solution approach for M/M/<span class="math inline">\(s\)</span>:</strong></p>
+<ol type="1">
+<li>Compute minimum <span class="math inline">\(s\)</span> for stability: <span class="math inline">\(s_{\min} = \lceil \lambda/\mu \rceil + 1\)</span></li>
+<li>For <span class="math inline">\(s = s_{\min}, s_{\min}+1, \ldots\)</span>, compute <span class="math inline">\(W_q\)</span> (or the relevant metric) using M/M/<span class="math inline">\(s\)</span> formulas</li>
+<li>Stop at the first <span class="math inline">\(s\)</span> that meets the target</li>
+</ol>
+<p><strong>For M/G/<span class="math inline">\(s\)</span> (general service):</strong> Use the approximation <span class="math inline">\(W_q^{\text{M/G/s}} \approx W_q^{\text{M/M/s}} \cdot (1+C_S^2)/2\)</span> and follow the same iterative approach.</p>
+<blockquote>
+<p><strong>Example (revisited).</strong> A hospital ER has <span class="math inline">\(\lambda = 10\)</span> patients/hour. Each doctor sees patients at rate <span class="math inline">\(\mu = 3\)</span>/hour. Target: <span class="math inline">\(W_q \leq 15\)</span> minutes.</p>
+<p>With exponential service (<span class="math inline">\(C_S = 1\)</span>): need <span class="math inline">\(s = 5\)</span> doctors.</p>
+<p>But if consultation times are high-variance (<span class="math inline">\(C_S = 1.5\)</span>): the correction factor is <span class="math inline">\((1 + 2.25)/2 = 1.625\)</span>. The same <span class="math inline">\(s = 5\)</span> gives <span class="math inline">\(W_q \approx 1.625 \times 15 = 24.4\)</span> minutes — target missed! Need <span class="math inline">\(s = 6\)</span>.</p>
+<p><strong>Lesson:</strong> Ignoring service variability leads to under-staffing.</p>
+</blockquote>
+<h3 id="decision-type-2-what-capacity-buffer-sizing">3.3 Decision Type 2: What Capacity? (Buffer Sizing)</h3>
+<p><strong>Given:</strong> <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(\mu\)</span>, <span class="math inline">\(s\)</span> (fixed), a loss rate target.</p>
+<p><strong>Find:</strong> Minimum system capacity <span class="math inline">\(K\)</span> such that <span class="math inline">\(P_K \leq \epsilon\)</span>.</p>
+<p>This applies to M/M/<span class="math inline">\(s\)</span>/<span class="math inline">\(K\)</span> systems (finite capacity) — parking lots, hospital beds, call center hold queues, manufacturing buffers.</p>
+<p><strong>Solution approach:</strong> Sweep <span class="math inline">\(K\)</span> upward from <span class="math inline">\(s\)</span> and compute <span class="math inline">\(P_K\)</span> until the target is met. (See Session 5, Section 3.2 for the M/M/1/<span class="math inline">\(K\)</span> version.)</p>
+<p><strong>Key insight:</strong> The required <span class="math inline">\(K\)</span> is very sensitive to <span class="math inline">\(\rho\)</span>:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><span class="math inline">\(\rho\)</span></th>
+<th><span class="math inline">\(K\)</span> for <span class="math inline">\(P_K \leq 1\%\)</span> (M/M/1/<span class="math inline">\(K\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td>7</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>11</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>15</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>29</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>58</td>
+</tr>
+</tbody>
+</table></div>
+<p>At high utilization, you need enormous buffers to keep the loss rate low. This is another manifestation of the nonlinear congestion effect.</p>
+<h3 id="decision-type-3-what-service-rate-speed-vs.-cost">3.4 Decision Type 3: What Service Rate? (Speed vs. Cost)</h3>
+<p><strong>Given:</strong> <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(s\)</span> (fixed), a performance target.</p>
+<p><strong>Find:</strong> Minimum <span class="math inline">\(\mu\)</span> such that the target is met.</p>
+<p>This arises when choosing between equipment options (faster machine at higher cost) or setting staffing standards.</p>
+<p><strong>For M/M/1 with <span class="math inline">\(W_q \leq T\)</span> target:</strong></p>
+<p><span class="math display">\[W_q = \frac{\rho}{\mu - \lambda} \leq T \quad \Longrightarrow \quad \mu \geq \frac{\lambda + \sqrt{\lambda^2 + 4\lambda/T}}{2}\]</span></p>
+<p>(From solving the quadratic <span class="math inline">\(\mu^2 - \lambda\mu - \lambda/T \leq 0\)</span>.)</p>
+<p><strong>With general service (M/G/1):</strong> The P-K formula gives:</p>
+<p><span class="math display">\[W_q = \frac{\lambda(E[S^2])}{2(1-\rho)} \leq T\]</span></p>
+<p>Since <span class="math inline">\(E[S^2] = \sigma_S^2 + (1/\mu)^2\)</span>, changing <span class="math inline">\(\mu\)</span> while keeping <span class="math inline">\(C_S\)</span> fixed changes both <span class="math inline">\(\rho\)</span> and <span class="math inline">\(E[S^2]\)</span>.</p>
+<h3 id="decision-type-4-optimal-cost-design">3.5 Decision Type 4: Optimal Cost Design</h3>
+<p><strong>Given:</strong> <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(\mu\)</span>, cost per server <span class="math inline">\(c_s\)</span>, cost of waiting per customer-hour <span class="math inline">\(c_w\)</span>.</p>
+<p><strong>Find:</strong> <span class="math inline">\(s^*\)</span> that minimizes total cost <span class="math inline">\(TC(s) = c_s \cdot s + c_w \cdot L(s)\)</span>.</p>
+<p><strong>Approach:</strong></p>
+<ol type="1">
+<li>Compute <span class="math inline">\(L(s)\)</span> for each feasible <span class="math inline">\(s\)</span> using the appropriate queuing model</li>
+<li>Compute <span class="math inline">\(TC(s) = c_s \cdot s + c_w \cdot L(s)\)</span></li>
+<li>Select <span class="math inline">\(s^* = \arg\min_s TC(s)\)</span></li>
+</ol>
+<p>This was introduced in Session 5, Section 3.3. Here we extend it:</p>
+<p><strong>Variation — including the cost of lost customers (M/M/<span class="math inline">\(s\)</span>/<span class="math inline">\(K\)</span>):</strong></p>
+<p><span class="math display">\[TC(s, K) = c_s \cdot s + c_w \cdot L + c_{\text{loss}} \cdot \lambda P_K\]</span></p>
+<p>where <span class="math inline">\(c_{\text{loss}}\)</span> is the cost per lost customer (e.g., lost revenue, goodwill cost). Now we optimize over <em>both</em> <span class="math inline">\(s\)</span> and <span class="math inline">\(K\)</span>.</p>
+<p><strong>Variation — including service rate choice:</strong></p>
+<p>If we can choose between server types with different <span class="math inline">\((\mu_i, c_{s,i})\)</span> pairs, the problem becomes:</p>
+<p><span class="math display">\[\min_i \left\{ c_{s,i} \cdot s_i^* + c_w \cdot L_i \right\}\]</span></p>
+<p>where <span class="math inline">\(s_i^*\)</span> is the optimal number of type-<span class="math inline">\(i\)</span> servers.</p>
+<h3 id="decision-type-5-pooling-vs.-separation">3.6 Decision Type 5: Pooling vs. Separation</h3>
+<p><strong>Given:</strong> Total demand <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(s\)</span> servers, two possible configurations: - <strong>Pooled:</strong> One queue feeding all <span class="math inline">\(s\)</span> servers (M/M/<span class="math inline">\(s\)</span>) - <strong>Separate:</strong> <span class="math inline">\(s\)</span> independent M/M/1 queues, each with arrival rate <span class="math inline">\(\lambda/s\)</span></p>
+<p><strong>Which is better?</strong> Always pooled — we proved this in Session 1 and quantified it in Session 5. The pooling benefit is:</p>
+<p><span class="math display">\[\frac{W_q^{\text{separate}}}{W_q^{\text{pooled}}} \approx s \quad \text{(for large $s$ and high $\rho$)}\]</span></p>
+<p><strong>But there are reasons to separate:</strong></p>
+<ul>
+<li><strong>Physical constraints:</strong> Servers are in different locations (e.g., different terminals at an airport)</li>
+<li><strong>Specialization:</strong> Different customer types need different service (e.g., PreCheck vs. standard screening)</li>
+<li><strong>Fairness:</strong> Customers perceive separate lines as “fairer” (no one joins behind you and gets served first)</li>
+</ul>
+<p>The design decision is: <strong>quantify the pooling benefit, then decide if the reasons to separate outweigh it.</strong></p>
+<h3 id="decision-type-6-what-variability-level-process-improvement">3.7 Decision Type 6: What Variability Level? (Process Improvement)</h3>
+<p>The P-K and VUT formulas reveal that <strong>reducing variability</strong> is often the cheapest way to reduce waiting.</p>
+<p><span class="math display">\[L_q^{\text{M/G/1}} = \frac{\rho^2(1 + C_S^2)}{2(1 - \rho)}\]</span></p>
+<p>If you can cut <span class="math inline">\(C_S\)</span> in half (e.g., from 1.5 to 0.75), you reduce <span class="math inline">\(L_q\)</span> by:</p>
+<p><span class="math display">\[\frac{1 + 0.75^2}{1 + 1.5^2} = \frac{1.5625}{3.25} = 0.48\]</span></p>
+<p>A 52% reduction in <span class="math inline">\(L_q\)</span> — <strong>without adding any capacity or changing the mean service time.</strong></p>
+<p><strong>Practical strategies to reduce <span class="math inline">\(C_S\)</span>:</strong></p>
+<ul>
+<li>Standardize procedures (checklists, SOPs)</li>
+<li>Automate repetitive tasks</li>
+<li>Separate simple and complex jobs into different streams (reduces within-stream variance)</li>
+<li>Train workers to reduce skill-dependent variability</li>
+<li>Pre-process (e.g., TSA PreCheck eliminates divesting steps, reducing both mean and variance)</li>
+</ul>
+<hr />
+<h2 id="summary-the-complete-queuing-design-toolkit">Summary: The Complete Queuing Design Toolkit</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 56%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Key formula / approach</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>How many servers?</strong></td>
+<td>Sweep <span class="math inline">\(s\)</span>: find min <span class="math inline">\(s\)</span> s.t. <span class="math inline">\(W_q \leq T\)</span></td>
+<td>M/M/<span class="math inline">\(s\)</span> or M/G/<span class="math inline">\(s\)</span> approx</td>
+</tr>
+<tr>
+<td><strong>What capacity?</strong></td>
+<td>Sweep <span class="math inline">\(K\)</span>: find min <span class="math inline">\(K\)</span> s.t. <span class="math inline">\(P_K \leq \epsilon\)</span></td>
+<td>M/M/<span class="math inline">\(s\)</span>/<span class="math inline">\(K\)</span></td>
+</tr>
+<tr>
+<td><strong>What service rate?</strong></td>
+<td>Solve <span class="math inline">\(W_q(\mu) \leq T\)</span> for <span class="math inline">\(\mu\)</span></td>
+<td>M/M/1 or M/G/1 (P-K)</td>
+</tr>
+<tr>
+<td><strong>Minimize cost?</strong></td>
+<td><span class="math inline">\(\min_s \; c_s \cdot s + c_w \cdot L(s)\)</span></td>
+<td>Any model</td>
+</tr>
+<tr>
+<td><strong>Pool or separate?</strong></td>
+<td>Compare M/M/<span class="math inline">\(s\)</span> vs. <span class="math inline">\(s \times\)</span> M/M/1</td>
+<td>Analytical + judgment</td>
+</tr>
+<tr>
+<td><strong>Reduce variability?</strong></td>
+<td><span class="math inline">\(L_q \propto (1 + C_S^2)/2\)</span>; target <span class="math inline">\(C_S\)</span> reduction</td>
+<td>M/G/1 (P-K)</td>
+</tr>
+<tr>
+<td><strong>Complex system?</strong></td>
+<td>Simulation</td>
+<td>SimPy, custom code</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="formula-reference-card">Formula Reference Card</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 30%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th><span class="math inline">\(L_q\)</span></th>
+<th>Stability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M/M/1</strong></td>
+<td><span class="math inline">\(\frac{\rho^2}{1-\rho}\)</span></td>
+<td><span class="math inline">\(\rho &lt; 1\)</span></td>
+</tr>
+<tr>
+<td><strong>M/M/<span class="math inline">\(s\)</span></strong></td>
+<td><span class="math inline">\(C(s,a) \cdot \frac{\rho}{1-\rho}\)</span></td>
+<td><span class="math inline">\(\rho = \lambda/(s\mu) &lt; 1\)</span></td>
+</tr>
+<tr>
+<td><strong>M/M/1/<span class="math inline">\(K\)</span></strong></td>
+<td><span class="math inline">\(L - (1 - P_0)\)</span>, where <span class="math inline">\(L = \frac{\rho}{1-\rho} - \frac{(K+1)\rho^{K+1}}{1-\rho^{K+1}}\)</span></td>
+<td>Always stable</td>
+</tr>
+<tr>
+<td><strong>M/G/1</strong></td>
+<td><span class="math inline">\(\frac{\rho^2(1+C_S^2)}{2(1-\rho)}\)</span></td>
+<td><span class="math inline">\(\rho &lt; 1\)</span></td>
+</tr>
+<tr>
+<td><strong>M/D/1</strong></td>
+<td><span class="math inline">\(\frac{\rho^2}{2(1-\rho)}\)</span></td>
+<td><span class="math inline">\(\rho &lt; 1\)</span></td>
+</tr>
+<tr>
+<td><strong>G/G/1</strong> (approx)</td>
+<td><span class="math inline">\(\frac{\rho^2(C_A^2+C_S^2)}{2(1-\rho)}\)</span></td>
+<td><span class="math inline">\(\rho &lt; 1\)</span></td>
+</tr>
+<tr>
+<td><strong>G/G/<span class="math inline">\(s\)</span></strong> (approx)</td>
+<td><span class="math inline">\(L_q^{\text{M/M/s}} \cdot \frac{C_A^2+C_S^2}{2}\)</span></td>
+<td><span class="math inline">\(\rho &lt; 1\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="practice-problems">Practice Problems</h2>
+<p><strong>Problem 1 — P-K formula.</strong> An automated teller machine (ATM) serves customers at a constant rate of 2 minutes per transaction (<span class="math inline">\(\mu = 30\)</span>/hr, <span class="math inline">\(C_S = 0\)</span>). Customers arrive at <span class="math inline">\(\lambda = 24\)</span>/hr.</p>
+<ol type="a">
+<li><p>Compute <span class="math inline">\(\rho\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(L_q\)</span> and <span class="math inline">\(W_q\)</span> using the M/G/1 formula with <span class="math inline">\(C_S = 0\)</span> (i.e., M/D/1).</p></li>
+<li><p>Compare to M/M/1 (<span class="math inline">\(C_S = 1\)</span>). How much worse is the variable system?</p></li>
+</ol>
+<p><strong>Problem 2 — Variability impact.</strong> A repair shop fixes machines with mean time 45 minutes (<span class="math inline">\(\mu = 80/60\)</span> per hr). Machines break down following a Poisson process at rate <span class="math inline">\(\lambda = 1\)</span>/hr. Compute <span class="math inline">\(W_q\)</span> for three scenarios: <span class="math inline">\(C_S = 0.5\)</span>, <span class="math inline">\(C_S = 1.0\)</span>, <span class="math inline">\(C_S = 2.0\)</span>.</p>
+<p><strong>Problem 3 — G/G/1 approximation.</strong> A factory workstation has interarrival times with mean 8 minutes and standard deviation 6 minutes (<span class="math inline">\(C_A = 6/8 = 0.75\)</span>). Service times have mean 6 minutes and standard deviation 4 minutes (<span class="math inline">\(C_S = 4/6 = 0.67\)</span>). Use Kingman’s formula to estimate <span class="math inline">\(W_q\)</span>.</p>
+<p><strong>Problem 4 — Staffing with variability.</strong> A call center has <span class="math inline">\(\lambda = 60\)</span> calls/hr. Average call duration is 4 minutes (<span class="math inline">\(\mu = 15\)</span>/hr), but the standard deviation is 6 minutes (<span class="math inline">\(C_S = 6/4 = 1.5\)</span>). Find the minimum <span class="math inline">\(s\)</span> such that <span class="math inline">\(W_q \leq 2\)</span> minutes, using the G/G/<span class="math inline">\(s\)</span> approximation.</p>
+<p><strong>Problem 5 — Design optimization.</strong> A warehouse has <span class="math inline">\(\lambda = 20\)</span> orders/hr. Picking time is exponential with mean 12 minutes (<span class="math inline">\(\mu = 5\)</span>/hr). Cost per picker is $25/hr. Cost of waiting is $40 per order-hour. Find the optimal number of pickers. Then re-solve assuming picking time has <span class="math inline">\(C_S = 0.5\)</span> (more standardized process). How does the optimal staffing change?</p>
+<p><strong>Problem 6 — Variability reduction.</strong> A hospital check-in desk has <span class="math inline">\(\lambda = 40\)</span> patients/hr, <span class="math inline">\(\mu = 50\)</span>/hr, and current <span class="math inline">\(C_S = 1.8\)</span> (high variability due to complex paperwork). A new electronic pre-registration system would reduce <span class="math inline">\(C_S\)</span> to 0.6 without changing the mean. Compute <span class="math inline">\(L_q\)</span> before and after. What is the percentage improvement?</p>
+<hr />
+<blockquote>
+<p><strong>This completes our queuing systems unit.</strong> You now have tools spanning from basic M/M/1 through general G/G/<span class="math inline">\(s\)</span> approximations, along with a systematic framework for designing queuing systems. The key lessons: variability matters as much as capacity, the P-K formula quantifies this precisely, and every design problem is ultimately a trade-off between cost and performance.</p>
+</blockquote>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written by the instructor for ISYE 371 (Spring 2026) with the assistance of Claude (Anthropic), as stated at the top. No passage is copied from a textbook. The subject matter is standard operations research, and the optional reference texts treat it at the locations below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Queues with nonexponential distributions, G/G/s approximations and design optimization: Hillier &amp; Lieberman, §17.7 (Queueing Models Involving Nonexponential Distributions) and Ch. 26 (The Application of Queueing Theory); Taha, Ch. 18 (Queuing Systems).</li>
+</ul>
+<p><strong>Specific results, examples and tools.</strong></p>
+<ul>
+<li>Kingman’s heavy-traffic approximation is from Kingman (1961).</li>
+</ul>
+<p>Full bibliographic details are in the course <a href="../../REFERENCES.html">REFERENCES</a> file.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

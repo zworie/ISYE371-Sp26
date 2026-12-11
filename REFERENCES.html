@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Consolidated references – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="index.html">Home</a></li><li><a href="weeks.html">Weeks</a></li><li><a href="homework.html">Homework</a></li><li><a href="resources.html" aria-current="page">Resources</a></li><li><a href="project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="resources.html">← Resources</a><span class="dl"><a class="pill" href="REFERENCES.pdf" download>PDF</a> <a class="pill" href="REFERENCES.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-consolidated-references">ISYE 371: Consolidated References</h1>
+<p>Northern Illinois University · Spring 2026 · Dr. Ziteng Wang</p>
+<p><em>This list was compiled with the assistance of Claude (Anthropic). It collects the sources cited in the Sources and References sections of the lecture notes in this repository. Each lecture note states which of these it uses and where.</em></p>
+<h2 id="reference-texts">Reference texts</h2>
+<p>The syllabus names Taha as the textbook and Hillier &amp; Lieberman as optional. No textbook content is reproduced in these materials. Homework sets assign reading and problems from Taha by chapter, section and problem number only.</p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+</ul>
+<p><strong>Where the reference texts treat each topic</strong> (chapter and section titles checked against each book’s table of contents or publisher materials):</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Hillier &amp; Lieberman (11th ed.)</th>
+<th>Taha (11th ed.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inventory: EOQ and (Q, r)</td>
+<td>§18.3 Deterministic Continuous-Review Models; §18.6 A Stochastic Continuous-Review Model</td>
+<td>Ch. 13 Inventory Modeling</td>
+</tr>
+<tr>
+<td>Inventory: newsvendor</td>
+<td>§18.7 A Stochastic Single-Period Model for Perishable Products</td>
+<td>Ch. 13 Inventory Modeling</td>
+</tr>
+<tr>
+<td>Probability review, Bayes’ theorem</td>
+<td>Ch. 24 Probability Theory (§24.4 Conditional Probability and Independent Events)</td>
+<td>Ch. 15 Decision Analysis and Games</td>
+</tr>
+<tr>
+<td>Decision analysis</td>
+<td>§§16.1–16.4 (prototype example, decision making without and with experimentation, decision trees)</td>
+<td>Ch. 15 Decision Analysis and Games</td>
+</tr>
+<tr>
+<td>Markov chains</td>
+<td>Ch. 28 Markov Chains (§§28.1–28.7)</td>
+<td>Ch. 16 Markov Chains</td>
+</tr>
+<tr>
+<td>Markov decision processes</td>
+<td>Ch. 19 Markov Decision Processes (§19.3 Linear Programming and Optimal Policies); Ch. 11 Dynamic Programming</td>
+<td>Ch. 17 Markovian Decision Process</td>
+</tr>
+<tr>
+<td>Queuing systems</td>
+<td>Ch. 17 Queueing Theory (§§17.1–17.7); Ch. 26 The Application of Queueing Theory</td>
+<td>Ch. 18 Queuing Systems</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="papers-and-books">Papers and books</h2>
+<ul>
+<li>Bayes, T. (1763). An essay towards solving a problem in the doctrine of chances. <em>Philosophical Transactions of the Royal Society of London, 53</em>, 370–418.</li>
+<li>Bellman, R. (1957). <em>Dynamic Programming.</em> Princeton University Press.</li>
+<li>Harris, F. W. (1913). How many parts to make at once. <em>Factory, The Magazine of Management, 10</em>(2), 135–136, 152.</li>
+<li>Howard, R. A. (1960). <em>Dynamic Programming and Markov Processes.</em> MIT Press.</li>
+<li>Kendall, D. G. (1953). Stochastic processes occurring in the theory of queues and their analysis by the method of the imbedded Markov chain. <em>The Annals of Mathematical Statistics, 24</em>(3), 338–354.</li>
+<li>Kingman, J. F. C. (1961). The single server queue in heavy traffic. <em>Mathematical Proceedings of the Cambridge Philosophical Society, 57</em>(4), 902–904.</li>
+<li>Little, J. D. C. (1961). A proof for the queuing formula: <span class="math inline">\(L = \lambda W\)</span>. <em>Operations Research, 9</em>(3), 383–387.</li>
+<li>Puterman, M. L. (1994). <em>Markov Decision Processes: Discrete Stochastic Dynamic Programming.</em> Wiley.</li>
+<li>Sutton, R. S., &amp; Barto, A. G. (2018). <em>Reinforcement Learning: An Introduction</em> (2nd ed.). MIT Press.</li>
+<li>Watkins, C. J. C. H., &amp; Dayan, P. (1992). Q-learning. <em>Machine Learning, 8</em>(3–4), 279–292.</li>
+</ul>
+<h2 id="software">Software</h2>
+<ul>
+<li>Google LLC. <em>Google Colaboratory.</em> https://colab.research.google.com</li>
+<li>Harris, C. R., et al. (2020). Array programming with NumPy. <em>Nature, 585</em>, 357–362.</li>
+<li>Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. <em>Computing in Science &amp; Engineering, 9</em>(3), 90–95.</li>
+<li>McKinney, W. (2010). Data structures for statistical computing in Python. In <em>Proceedings of the 9th Python in Science Conference (SciPy 2010).</em></li>
+<li>Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. <em>Nature Methods, 17</em>, 261–272.</li>
+</ul>
+<h2 id="sources-listed-inside-individual-documents">Sources listed inside individual documents</h2>
+<p>Three documents carry their own reading or reference lists, kept as written in Spring 2026:</p>
+<ul>
+<li>The Bayesian modeling notes (<code>lectures/Week03/Bayesian_Modeling_Lecture_Notes.md</code>) end with a Further Reading list.</li>
+<li>The TSA case discussion (<code>lectures/Week12/supplement/ISYE371_Queuing_CaseStudy_TSA_Crisis_2026.md</code>) lists the news and agency sources (CNN, NPR, Time, The Texas Tribune, Houston Airports, TSA.gov, Mead &amp; Hunt, DHS.gov, TakeoffTimer) with links and dates.</li>
+<li>The closing lecture (<code>lectures/Week15/lecture_what_now.md</code>) lists books and articles for further study.</li>
+</ul>
+<h2 id="origin-of-the-materials">Origin of the materials</h2>
+<p>The lecture notes, notebooks, case studies and prep guides were written for ISYE 371 (Spring 2026) by the instructor with the assistance of Claude (Anthropic). The Week 1 inventory notes and simulation guide were drafted with the assistance of Google Gemini, and the newsvendor and probability-review handouts were produced with ChatGPT (OpenAI) or Google Gemini, as each document states. The Goferbroke Company example in the decision-analysis notes follows the prototype example of Hillier &amp; Lieberman, §16.1.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>

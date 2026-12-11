@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Midterm prep guide – ISYE 371</title>
+<meta name="description" content="Operations Research Under Uncertainty">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">371</span><span class="brand-text"><b>ISYE 371</b><small>Probabilistic Models in Operations Research</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../index.html">Home</a></li><li><a href="../weeks.html">Weeks</a></li><li><a href="../homework.html">Homework</a></li><li><a href="../resources.html" aria-current="page">Resources</a></li><li><a href="../project/ISYE371_Project_Requirements.html">Project</a></li><li><a href="../syllabus/ISYE371_Syllabus_Spring2026.html">Syllabus</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../resources.html">← Resources</a><span class="dl"><a class="pill" href="ISYE371_Midterm_Prep_Guide.pdf" download>PDF</a> <a class="pill" href="ISYE371_Midterm_Prep_Guide.md" download>Markdown</a></span></div>
+<article class="prose">
+<h1 id="isye-371-probabilistic-operations-research">ISYE 371: Probabilistic Operations Research</h1>
+<h2 id="midterm-exam-preparation-guide-spring-2026">Midterm Exam Preparation Guide — Spring 2026</h2>
+<p><em>This guide was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<blockquote>
+<p><strong>Public edition.</strong> The Spring 2026 practice exams, exams and their keys are not part of this public edition. For practice, use the homework sets and the practice problems at the end of each lecture note.</p>
+</blockquote>
+<hr />
+<p><strong>Exam Format:</strong> 75 min, computer lab, open everything (notes, internet, AI). 100 points across 3 problems.</p>
+<p><strong>What Matters Most:</strong> The exam tests modeling judgment and interpretation, not just computation. You can use Python and AI to crunch numbers, but you must explain your reasoning and interpret results.</p>
+<hr />
+<h2 id="topic-priority-at-a-glance">Topic Priority at a Glance</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 26%" />
+<col style="width: 21%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: center;">Priority</th>
+<th style="text-align: center;">Rating</th>
+<th style="text-align: center;">Est. Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Markov Chains (structure, steady state, decisions)</td>
+<td style="text-align: center;"><strong>5/5</strong></td>
+<td style="text-align: center;">★★★★★</td>
+<td style="text-align: center;">~40%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bayesian Modeling &amp; Updating</td>
+<td style="text-align: center;"><strong>5/5</strong></td>
+<td style="text-align: center;">★★★★★</td>
+<td style="text-align: center;">~30%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Newsvendor Model</td>
+<td style="text-align: center;"><strong>4/5</strong></td>
+<td style="text-align: center;">★★★★☆</td>
+<td style="text-align: center;">~10–15%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\((Q, r)\)</span> Inventory Model / EOQ</td>
+<td style="text-align: center;"><strong>3/5</strong></td>
+<td style="text-align: center;">★★★☆☆</td>
+<td style="text-align: center;">~10–15%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Decision Analysis (EVPI, decision trees)</td>
+<td style="text-align: center;"><strong>2/5</strong></td>
+<td style="text-align: center;">★★☆☆☆</td>
+<td style="text-align: center;">~0–5%</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="discrete-time-markov-chains-critical">1. Discrete-Time Markov Chains — ★★★★★ CRITICAL</h2>
+<p><strong>Key Concepts:</strong> - <strong>Markov property:</strong> future depends only on current state, not history - <strong>Transition matrix <span class="math inline">\(P\)</span>:</strong> rows sum to 1; entry <span class="math inline">\(p_{ij} = P(X_{n+1} = j \mid X_n = i)\)</span> - <strong><span class="math inline">\(n\)</span>-step transitions:</strong> <span class="math inline">\(P^{(n)} = P^n\)</span>; Chapman-Kolmogorov equation: <span class="math inline">\(P^{(n)} = P^{(m)} \cdot P^{(n-m)}\)</span> - <strong>Communicating classes:</strong> states that can reach each other; irreducible = one class - <strong>Recurrent vs. transient:</strong> recurrent = chain always returns; transient = eventually leaves forever - <strong>Absorbing state:</strong> <span class="math inline">\(p_{ii} = 1\)</span>, never leaves once entered - <strong>Aperiodic:</strong> no strict cycling; self-loop (<span class="math inline">\(p_{ii} &gt; 0\)</span>) is sufficient - <strong>Ergodic = irreducible + aperiodic</strong> <span class="math inline">\(\Rightarrow\)</span> unique steady-state <span class="math inline">\(\pi\)</span> exists - <strong>Steady-state distribution <span class="math inline">\(\pi\)</span>:</strong> solve <span class="math inline">\(\pi P = \pi\)</span> with <span class="math inline">\(\sum_j \pi_j = 1\)</span>; long-run fraction of time in each state - <strong>Long-run average cost:</strong> <span class="math inline">\(\bar{c} = \sum_j \pi_j \cdot c(j)\)</span> - <strong>Mean return time:</strong> <span class="math inline">\(m_j = 1/\pi_j\)</span></p>
+<p><strong>What You Must Be Able to Do:</strong> - Given a transition matrix, determine communicating classes, irreducibility, aperiodicity, ergodicity - Compute <span class="math inline">\(P^2\)</span>, <span class="math inline">\(P^3\)</span>, <span class="math inline">\(P^n\)</span> (for example, <code>np.linalg.matrix_power(P, n)</code>) - Solve <span class="math inline">\(\pi P = \pi\)</span> for the steady-state distribution - Compute long-run average cost and use it to compare policies (e.g., with/without preventive maintenance) - Use <span class="math inline">\(P^n\)</span> to answer short-term prediction questions (e.g., <span class="math inline">\(P(X_3 = j \mid X_0 = i)\)</span>)</p>
+<blockquote>
+<p><strong>Exam Tip:</strong> Expect a full scenario: given a transition matrix, classify the chain, compute steady state, compare two policies using cost. You MUST be able to interpret results operationally, not just compute.</p>
+</blockquote>
+<hr />
+<h2 id="bayesian-modeling-updating-critical">2. Bayesian Modeling &amp; Updating — ★★★★★ CRITICAL</h2>
+<p><strong>Key Concepts:</strong> - <strong>Bayes’ Theorem:</strong> <span class="math inline">\(P(H \mid E) = \dfrac{P(E \mid H) \cdot P(H)}{P(E)}\)</span> - <strong>Prior <span class="math inline">\(\to\)</span> Likelihood <span class="math inline">\(\to\)</span> Posterior:</strong> identify each clearly in any problem - <strong>Law of Total Probability:</strong> <span class="math inline">\(P(E) = \sum_i P(E \mid H_i) \cdot P(H_i)\)</span> - <strong>Sensitivity &amp; Specificity:</strong> sensitivity <span class="math inline">\(= P(+ \mid \text{disease})\)</span>; specificity <span class="math inline">\(= P(- \mid \text{no disease})\)</span> - <strong>Base rate fallacy:</strong> high test accuracy <span class="math inline">\(\neq\)</span> high posterior when prevalence is low - <strong>Sequential updating:</strong> today’s posterior becomes tomorrow’s prior; order doesn’t affect final result</p>
+<p><strong>What You Must Be Able to Do:</strong> - Compute posterior probability given prior + likelihoods (the core calculation) - Perform multi-step sequential Bayesian updates - Explain the base rate fallacy in plain language - Connect posterior probabilities to cost-based decisions (e.g., inspect vs. ignore) - Identify which piece of evidence is stronger using likelihood ratios</p>
+<blockquote>
+<p><strong>Exam Tip:</strong> The exam will likely give you a real scenario with test accuracy data and ask you to compute the posterior AND explain what it means to a non-technical person. Practice the “explain the base rate fallacy” question.</p>
+</blockquote>
+<hr />
+<h2 id="newsvendor-model-high">3. Newsvendor Model — ★★★★☆ HIGH</h2>
+<p><strong>Key Concepts:</strong> - <strong>Single-period inventory:</strong> one order, one selling season, leftover salvaged - <strong>Underage cost:</strong> <span class="math inline">\(C_u = p - c\)</span> (cost of ordering too little — lost profit) - <strong>Overage cost:</strong> <span class="math inline">\(C_o = c - s\)</span> (cost of ordering too much — buy at <span class="math inline">\(c\)</span>, salvage at <span class="math inline">\(s\)</span>) - <strong>Critical ratio:</strong> <span class="math inline">\(\alpha = \dfrac{C_u}{C_u + C_o}\)</span> - <strong>Optimal order:</strong> <span class="math inline">\(F(Q^*) = \alpha\)</span>, i.e., <span class="math inline">\(Q^* = \mu + z_\alpha \cdot \sigma\)</span> for normal demand - <strong>Interpretation:</strong> order so that <span class="math inline">\(P(D \leq Q^*) = \alpha\)</span></p>
+<p><strong>What You Must Be Able to Do:</strong> - Compute <span class="math inline">\(C_u\)</span>, <span class="math inline">\(C_o\)</span>, and the critical ratio from given <span class="math inline">\(p\)</span>, <span class="math inline">\(c\)</span>, <span class="math inline">\(s\)</span> - Find <span class="math inline">\(Q^*\)</span> for normally distributed demand using the <span class="math inline">\(z\)</span>-table - Interpret what the critical ratio means (service-level target driven by economics)</p>
+<blockquote>
+<p><strong>Exam Tip:</strong> Understand the formula: <span class="math inline">\(C_u\)</span>, <span class="math inline">\(C_o\)</span>, critical ratio, <span class="math inline">\(Q^*\)</span>. Understand WHY asymmetric costs push <span class="math inline">\(Q^*\)</span> away from <span class="math inline">\(\mu\)</span>.</p>
+</blockquote>
+<hr />
+<h2 id="eoq-and-q-r-inventory-model-moderate">4. EOQ and <span class="math inline">\((Q, r)\)</span> Inventory Model — ★★★☆☆ MODERATE</h2>
+<p><strong>Key Concepts:</strong> - <strong>EOQ:</strong> <span class="math inline">\(Q^* = \sqrt{\dfrac{2DK}{h}}\)</span> — balances ordering cost vs. holding cost - <strong>Deterministic reorder point:</strong> <span class="math inline">\(R = d \times L\)</span> - <strong>Key danger:</strong> deterministic <span class="math inline">\(R\)</span> gives <strong>50% service level</strong> with random demand - <strong>Safety stock:</strong> <span class="math inline">\(ss = z_\alpha \cdot \sigma_L\)</span> where <span class="math inline">\(\sigma_L = \sigma_d \cdot \sqrt{L}\)</span> - <strong>Reorder point with safety stock:</strong> <span class="math inline">\(r = \mu_L + z_\alpha \cdot \sigma_L\)</span> - <strong>Cycle service level:</strong> <span class="math inline">\(\alpha = P(\text{no stockout during one lead time})\)</span> - <strong>Optimal service level:</strong> <span class="math inline">\(\alpha^* = 1 - \dfrac{hQ}{D \cdot C_s}\)</span> - <strong>Expected stockouts/year:</strong> <span class="math inline">\((1 - \alpha) \times \dfrac{D}{Q}\)</span></p>
+<p><strong>What You Must Be Able to Do:</strong> - Compute EOQ and deterministic reorder point - Compute <span class="math inline">\(\sigma_L\)</span>, safety stock, and <span class="math inline">\(r\)</span> for a target service level - Compute optimal <span class="math inline">\(\alpha^*\)</span> from cost parameters and compare to a given target - Explain what cycle service level means (it’s per-cycle, not per-week!)</p>
+<hr />
+<h2 id="decision-analysis-low-moderate">5. Decision Analysis — ★★☆☆☆ LOW-MODERATE</h2>
+<p><strong>Key Concepts:</strong> - <strong>Payoff table:</strong> alternatives <span class="math inline">\(\times\)</span> states of nature - <strong>Decision criteria:</strong> Maximin (pessimistic), Maximax (optimistic), Maximum Likelihood, Bayes’ Decision Rule (expected value) - <strong>EVPI:</strong> <span class="math inline">\(\text{EVPI} = E[\text{payoff with perfect info}] - E[\text{payoff without}]\)</span> - <strong>Decision trees:</strong> backward induction from right to left</p>
+<p><strong>What You Must Be Able to Do:</strong> - Apply Bayes’ Decision Rule to a payoff table - Compute EVPI - Understand what EVPI represents conceptually</p>
+<blockquote>
+<p><strong>Exam Tip:</strong> This topic is lower priority for the midterm. Focus your limited time on Markov chains and Bayesian updating first. If decision analysis appears, it will likely be folded into one of the other problems (e.g., cost-based decisions after computing a posterior).</p>
+</blockquote>
+<hr />
+<h2 id="key-formulas-quick-reference">Key Formulas Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 59%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">When / What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(P(H \mid E) = \dfrac{P(E \mid H) \cdot P(H)}{P(E)}\)</span></td>
+<td style="text-align: left;">Bayes’ Theorem — foundation of all Bayesian problems</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(P^{(n)} = P^n\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(n\)</span>-step transition probabilities for Markov chains</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\pi P = \pi, \quad \sum_j \pi_j = 1\)</span></td>
+<td style="text-align: left;">Steady-state equations — solve for long-run distribution</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\bar{c} = \sum_j \pi_j \cdot c(j)\)</span></td>
+<td style="text-align: left;">Long-run average cost per period</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(m_j = 1/\pi_j\)</span></td>
+<td style="text-align: left;">Mean return time to state <span class="math inline">\(j\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(Q^* = \sqrt{2DK / h}\)</span></td>
+<td style="text-align: left;">EOQ — optimal order quantity (deterministic)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(r = \mu_L + z_\alpha \cdot \sigma_L\)</span></td>
+<td style="text-align: left;">Reorder point with safety stock</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\sigma_L = \sigma_d \cdot \sqrt{L}\)</span></td>
+<td style="text-align: left;">Lead-time demand std dev (independent daily demands)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\alpha^* = 1 - \dfrac{hQ}{D \cdot C_s}\)</span></td>
+<td style="text-align: left;">Optimal service level from cost minimization</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(\alpha = \dfrac{C_u}{C_u + C_o}\)</span></td>
+<td style="text-align: left;">Newsvendor critical ratio</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="math inline">\(Q^* = \mu + z_\alpha \cdot \sigma\)</span></td>
+<td style="text-align: left;">Newsvendor optimal order (normal demand)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="final-reminders">Final Reminders</h2>
+<ul>
+<li><strong>Show your reasoning.</strong> Correct numbers without explanation = partial credit. Clear logic with minor errors = substantial credit.</li>
+<li><strong>AI is a tool, not a substitute.</strong> Use it to check calculations, but you must interpret results in your own words.</li>
+<li><strong>Have Python ready.</strong> Pre-load useful libraries and functinos in a Colab notebook before the exam starts.</li>
+<li><strong>Read before computing.</strong> Each problem has interpretation/discussion sub-questions worth significant points. Don’t skip them.</li>
+</ul>
+<p><em>Good luck! Focus on understanding, not memorization.</em></p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>NIU · Spring 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE371-Sp26">GitHub</a> · <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE371-Sp26/blob/main/LICENSE">MIT (code)</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
+</body>
+</html>
